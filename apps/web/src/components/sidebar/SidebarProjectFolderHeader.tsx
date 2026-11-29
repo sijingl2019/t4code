@@ -1,6 +1,7 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
 import type { ContextMenuSource } from "@t3tools/contracts";
 import { LinkIcon, SquarePenIcon, TicketIcon } from "lucide-react";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
@@ -47,8 +48,8 @@ export function sidebarFolderRowId(
 
 /**
  * A project folder in the boring sidebar. It reads like a shelf header: a trailing
- * count and a "…" menu, with the count and a status dot only while it is closed, so a
- * closed folder still says when a hidden thread needs you.
+ * count and a "…" menu, with the count only while closed and a status dot whenever hidden
+ * threads need you.
  */
 export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHeader(props: {
   group: SidebarProjectSnapshot;
@@ -75,7 +76,8 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
   const settings = useServerConfigs().get(group.environmentId)?.settings;
   const canLinkTracker = !hasIssueBinding && linkableIssueTrackers(settings).length > 0;
   const [linkOpen, setLinkOpen] = useState(false);
-  const dot = collapsed
+  const hasHiddenThreads = hiddenThreads.length > 0;
+  const dot = hasHiddenThreads
     ? resolveSidebarFolderDot(
         hiddenThreads.map((thread) => ({
           ...thread,
@@ -108,7 +110,11 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
         }}
         className="flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-(--control-radius) px-(--sidebar-row-content-inset) text-left outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
-        <ProjectFavicon project={group} className="size-4 shrink-0" />
+        <ProjectFavicon
+          project={group}
+          fallbackProjects={groupIconFallbacks(group.memberProjects, group)}
+          className="size-4 shrink-0"
+        />
         <span className="min-w-0 flex-1 truncate text-sm font-medium text-sidebar-foreground/90">
           {group.displayName}
         </span>
