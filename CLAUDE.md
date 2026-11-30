@@ -196,6 +196,12 @@ Features:
   shows a restart mark in the Actions menu (`ActionRestartMark.tsx`; `isActionRunning` passed `ChatView.tsx` →
   `ThreadDetailsPanel.tsx` → `ProjectScriptsControl.tsx` / `VscodeLaunchMenuItems.tsx`); clicking it reruns the
   Action in that terminal with `restart: true`.
+- File tabs beside the thread title: clicking a file in the Files panel no longer turns that panel into a
+  file view (so Files stays one panel); it opens the file as a tab after the thread title, with a chat
+  button that returns to the conversation (`threadFileTabsStore.ts`, session-only;
+  `components/files/ThreadFileTabs.tsx`). The tab's view covers the conversation area, which stays mounted.
+  Lines marked `t4code` in `ChatView.tsx` (Files `onOpenFile`, header `trailing`, overlay), `chat/ChatHeader.tsx`
+  (`trailing` prop) and `files/FilePreviewPanel.tsx` (`hideExplorer`). Chat file links still open in the right panel.
 - Terminal font picker: already upstream (`TypographySettings.tsx`, `FontFamilyPicker.tsx`).
 
 ## Desktop dev

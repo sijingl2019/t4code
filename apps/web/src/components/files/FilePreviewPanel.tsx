@@ -173,6 +173,8 @@ interface FilePreviewPanelProps {
   onPendingChange: (relativePath: string, pending: boolean) => void;
   selectedFilePending: boolean;
   workspaceMutationId: string | null;
+  /** t4code: a file tab in the main area; the Files panel beside it is the explorer. */
+  hideExplorer?: boolean;
 }
 
 const MermaidFilePreview = lazy(() =>
@@ -1301,6 +1303,7 @@ function FilePreviewPanelContent({
   onPendingChange,
   selectedFilePending,
   workspaceMutationId,
+  hideExplorer = false,
 }: FilePreviewPanelProps) {
   const relativePath =
     attachment === undefined ? resolveFilePreviewPath(requestedPath, cwd) : requestedPath;
@@ -1744,7 +1747,7 @@ function FilePreviewPanelContent({
               <DownloadIcon className="size-3.5" />
             </FileSurfaceAction>
           ) : null}
-          {!isHostFile && previewPath !== null ? (
+          {!isHostFile && previewPath !== null && !hideExplorer /* t4code */ ? (
             <FileSurfaceAction
               label={explorerOpen ? gt("Hide file explorer") : gt("Show file explorer")}
               pressed={explorerOpen}
@@ -1978,7 +1981,7 @@ function FilePreviewPanelContent({
             )
           ) : null}
         </div>
-        {showExplorer ? (
+        {showExplorer && !hideExplorer /* t4code */ ? (
           <FileExplorerPane resizable={Boolean(previewPath)}>
             <div
               className="contents"

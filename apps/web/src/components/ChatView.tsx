@@ -330,6 +330,8 @@ import { ProviderSubagentBar } from "./chat/ProviderSubagentBar";
 import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
 import { resolveScrollToEndClearance } from "./composerFooterLayout";
 import { ChatHeader } from "./chat/ChatHeader";
+import { ThreadFileTabStrip, ThreadFileTabView } from "./files/ThreadFileTabs"; // t4code
+import { useThreadFileTabs, useThreadFileTabsStore } from "../threadFileTabsStore"; // t4code
 import { useSideChat } from "./chat/useSideChat";
 import { sideThreadComposer, sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
 import { useOpenSurfaceInMainView } from "../hooks/useOpenSurfaceInMainView";
@@ -1902,6 +1904,11 @@ export default function ChatView(props: ChatViewProps) {
   const activeProjectCwd = activeProject?.workspaceRoot ?? null;
   const activeThreadWorktreePath = activeThread?.worktreePath ?? null;
   const activeWorkspaceRoot = activeThreadWorktreePath ?? activeProjectCwd ?? undefined;
+  const threadFileTabs = useThreadFileTabs(activeProject ? activeThreadRef : null); // t4code
+  const openThreadFileTabStable = useStableCallback((relativePath: string) => {
+    if (activeThreadRef && activeProject)
+      useThreadFileTabsStore.getState().open(activeThreadRef, relativePath);
+  }); // t4code
   const activeTerminalLaunchContext =
     terminalUiLaunchContext?.threadId === activeThreadId ? terminalUiLaunchContext : null;
   const liveIsGitRepo = gitStatusQuery.data?.isRepo;
@@ -2589,7 +2596,6 @@ export default function ChatView(props: ChatViewProps) {
     moveRightPanelSurfacesStable,
     onOpenToolDiffStable,
     openChangesFromThreadPanelStable,
-    openFileSurfaceStable,
     toggleRightPanelMaximizedStable,
     toggleRightPanelStable,
     toggleThreadPanelStable,
@@ -3540,7 +3546,7 @@ export default function ChatView(props: ChatViewProps) {
         workspaceRoot: activeWorkspaceRoot,
         availableEditors,
         pendingSurfaceIds: pendingFileSurfaceIds,
-        onOpenFile: openFileSurfaceStable,
+        onOpenFile: openThreadFileTabStable, // t4code: Files clicks open a tab beside the thread title
         onPendingChange: handleFilePendingChangeStable,
       }}
     />
@@ -3657,11 +3663,39 @@ export default function ChatView(props: ChatViewProps) {
                 ? { onOpenProjectSettings: handleOpenDraftProjectSettingsStable }
                 : {})}
               {...(threadFindEnabled ? { onFindInThread: openThreadFindStable } : {})}
+              {...(activeThreadRef && threadFileTabs.paths.length > 0
+                ? {
+                    trailing: (
+                      <ThreadFileTabStrip
+                        threadRef={activeThreadRef}
+                        tabs={threadFileTabs}
+                        pendingSurfaceIds={pendingFileSurfaceIds}
+                      />
+                    ),
+                  }
+                : {})}
             />
           </header>
         )}
 
         <div className="relative flex min-h-0 min-w-0 flex-1">
+          {activeThreadRef && activeProject && activeWorkspaceRoot && threadFileTabs.active ? (
+            <ThreadFileTabView
+              threadRef={activeThreadRef}
+              path={threadFileTabs.active}
+              revealRequestId={threadFileTabs.revealRequestId}
+              environmentId={activeThread.environmentId}
+              cwd={activeWorkspaceRoot}
+              projectName={activeProject.title}
+              projectId={activeProject.id}
+              composerDraftTarget={composerDraftTarget}
+              keybindings={keybindings}
+              availableEditors={availableEditors}
+              pendingSurfaceIds={pendingFileSurfaceIds}
+              workspaceMutationId={workspaceMutationId}
+              onPendingChange={handleFilePendingChangeStable}
+            />
+          ) : null}
           <ThreadFindCanvas
             findOptions={{
               skills: timelineSkills,
