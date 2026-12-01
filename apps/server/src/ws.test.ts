@@ -98,6 +98,7 @@ import * as MemoryService from "./memory/MemoryService.ts";
 import * as BotService from "./bots/BotService.ts";
 import * as BotItemService from "./bots/BotItemService.ts";
 import * as BotUpkeep from "./bots/BotUpkeep.ts";
+import * as FeishuConnector from "./bots/FeishuConnector.ts";
 import * as DocumentText from "./provider/DocumentText.ts";
 import * as DirectEndpoints from "./environment/DirectEndpoints.ts";
 import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
@@ -932,6 +933,7 @@ const layerUnusedConfigRpcServices = Layer.mergeAll(
   Layer.mock(BotService.BotService)({}),
   Layer.mock(BotItemService.BotItemService)({}),
   Layer.mock(BotUpkeep.BotUpkeep)({}),
+  Layer.mock(FeishuConnector.FeishuConnector)({}),
   FeatureFlags.layerTest(),
 );
 

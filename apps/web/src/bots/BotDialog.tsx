@@ -5,6 +5,7 @@ import {
   botTidyUp,
   DEFAULT_BOT_AVATAR,
   type Bot,
+  type BotFeishu,
   type EnvironmentId,
 } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
@@ -25,6 +26,7 @@ import { Textarea } from "~/components/ui/textarea";
 import { serverEnvironment } from "~/state/server";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { buildThreadRouteParams } from "~/threadRoutes";
+import { BotFeishuFields } from "./BotFeishuFields";
 import { BotUpkeepFields } from "./BotUpkeepFields";
 
 /**
@@ -52,6 +54,7 @@ export function BotDialog(props: {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [lookAround, setLookAround] = useState(bot ? botLookAround(bot) : null);
   const [tidyUp, setTidyUp] = useState(bot ? botTidyUp(bot) : null);
+  const [feishu, setFeishu] = useState<BotFeishu | null | undefined>(undefined);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads SOUL.md and MEMORY.md from the bot's home on the server when the dialog opens
   useEffect(() => {
@@ -93,6 +96,7 @@ export function BotDialog(props: {
         ...(memory !== null && memory !== loaded?.memory ? { memory } : {}),
         ...(lookAround && lookAround !== botLookAround(bot) ? { lookAround } : {}),
         ...(tidyUp && tidyUp !== botTidyUp(bot) ? { tidyUp } : {}),
+        ...(feishu === undefined ? {} : { feishu }),
       },
     });
     setBusy(false);
@@ -174,6 +178,15 @@ export function BotDialog(props: {
                 onLookAroundChange={setLookAround}
                 onTidyUpChange={setTidyUp}
                 onRan={props.onClose}
+              />
+            ) : null}
+            {bot ? (
+              <BotFeishuFields
+                environmentId={environmentId}
+                botId={bot.id}
+                saved={bot.feishu}
+                value={feishu}
+                onChange={setFeishu}
               />
             ) : null}
           </div>

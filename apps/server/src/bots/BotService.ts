@@ -29,6 +29,7 @@ import * as ServerConfig from "../config.ts";
 import * as ThreadLaunchService from "../orchestration-v2/ThreadLaunchService.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import { forkParked } from "../serverActivation.ts";
+import { SECRET_REDACTED } from "../settingsSecrets.ts";
 import * as ServerSettingsModule from "../serverSettings.ts";
 import {
   botFirstRunMessage,
@@ -154,7 +155,7 @@ export const layer = Layer.effect(
     const update: BotService["Service"]["update"] = Effect.fn("BotService.update")(
       function* (input) {
         const { settings, bot } = yield* findBot(input.id);
-        const next: Bot = {
+        const next: { -readonly [K in keyof Bot]: Bot[K] } = {
           ...bot,
           ...(input.name === undefined ? {} : { name: input.name }),
           ...(input.avatar === undefined
@@ -163,6 +164,17 @@ export const layer = Layer.effect(
           ...(input.lookAround === undefined ? {} : { lookAround: input.lookAround }),
           ...(input.tidyUp === undefined ? {} : { tidyUp: input.tidyUp }),
         };
+        if (input.feishu === null) delete next.feishu;
+        else if (input.feishu !== undefined) {
+          // The client sees the saved secret redacted and sends it back that way when unchanged.
+          next.feishu = {
+            ...input.feishu,
+            appSecret:
+              input.feishu.appSecret === SECRET_REDACTED
+                ? (bot.feishu?.appSecret ?? "")
+                : input.feishu.appSecret,
+          };
+        }
         const folder = home(next);
         yield* Effect.tryPromise({
           try: async () => {
@@ -187,7 +199,8 @@ export const layer = Layer.effect(
           next.name !== bot.name ||
           next.avatar !== bot.avatar ||
           input.lookAround !== undefined ||
-          input.tidyUp !== undefined
+          input.tidyUp !== undefined ||
+          input.feishu !== undefined
         ) {
           yield* saveBots(settings.bots.map((entry) => (entry.id === bot.id ? next : entry)));
         }

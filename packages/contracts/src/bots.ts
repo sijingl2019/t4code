@@ -8,6 +8,7 @@ import * as Schema from "effect/Schema";
 
 import { IsoDateTime, ProjectId, ThreadId, TrimmedNonEmptyString } from "./baseSchemas.ts";
 import { ModelSelection } from "./modelSelection.ts";
+import { SettingsSecretValue } from "./settingsSecretValue.ts";
 
 const BOT_NAME_MAX_LENGTH = 64;
 const UNNAMED_BOT_NAME = "New bot";
@@ -67,6 +68,23 @@ export const botLookAround = (bot: Pick<Bot, "lookAround">) =>
   bot.lookAround ?? LOOK_AROUND_DEFAULTS;
 export const botTidyUp = (bot: Pick<Bot, "tidyUp">) => bot.tidyUp ?? TIDY_UP_DEFAULTS;
 
+/**
+ * The bot's own Feishu (or Lark) self-built app. Events arrive over the app's long connection, so
+ * no public address is needed. `appSecret` is kept in the secret store and redacted for clients.
+ */
+export const BotFeishu = Schema.Struct({
+  enabled: Schema.Boolean,
+  domain: Schema.Literals(["feishu", "lark"]),
+  appId: Schema.String,
+  appSecret: SettingsSecretValue.pipe(
+    Schema.withDecodingDefault(Effect.succeed("")),
+    Schema.annotateKey({ settingsSecret: true }),
+  ),
+  /** Open ids allowed to ask; anyone else is told their id so the owner can add it. */
+  allowedOpenIds: Schema.Array(TrimmedNonEmptyString),
+});
+export type BotFeishu = typeof BotFeishu.Type;
+
 export const Bot = Schema.Struct({
   id: TrimmedNonEmptyString,
   name: BotName,
@@ -77,6 +95,7 @@ export const Bot = Schema.Struct({
   avatar: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed(DEFAULT_BOT_AVATAR))),
   lookAround: Schema.optional(BotLookAround),
   tidyUp: Schema.optional(BotTidyUp),
+  feishu: Schema.optional(BotFeishu),
   createdAt: IsoDateTime,
 });
 export type Bot = typeof Bot.Type;
@@ -99,6 +118,8 @@ export const BotUpdateInput = Schema.Struct({
   memory: Schema.optional(Schema.String),
   lookAround: Schema.optional(BotLookAround),
   tidyUp: Schema.optional(BotTidyUp),
+  /** Null unlinks the Feishu app. */
+  feishu: Schema.optional(Schema.NullOr(BotFeishu)),
 });
 export type BotUpdateInput = typeof BotUpdateInput.Type;
 
@@ -257,3 +278,10 @@ export const BotRunUpkeepInput = Schema.Struct({
   kind: Schema.Literals(["look", "tidy"]),
 });
 export type BotRunUpkeepInput = typeof BotRunUpkeepInput.Type;
+
+export const BotFeishuConnectResult = Schema.Struct({
+  /** Open in Feishu (or render as a QR code) to create and confirm the bot's app. */
+  url: Schema.String,
+  expireIn: Schema.Number,
+});
+export type BotFeishuConnectResult = typeof BotFeishuConnectResult.Type;

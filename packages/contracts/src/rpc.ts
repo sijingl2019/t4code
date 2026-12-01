@@ -497,6 +497,7 @@ import {
   BotItemSetStatusInput,
   BotItemsListInput,
   BotRunUpkeepInput,
+  BotFeishuConnectResult,
   BotSuggestion,
   BotSuggestionActInput,
   BotSuggestionsListInput,
@@ -795,6 +796,7 @@ export const WS_METHODS = {
   botSuggestionsList: "bots.suggestions.list",
   botSuggestionsAct: "bots.suggestions.act",
   botsRunUpkeep: "bots.runUpkeep",
+  botsFeishuConnect: "bots.feishu.connect",
   translationTranslate: "translation.translate",
   projectCloneStart: "projectClone.start",
   projectCloneCancel: "projectClone.cancel",
@@ -1808,6 +1810,12 @@ const WsBotSuggestionsActRpc = Rpc.make(WS_METHODS.botSuggestionsAct, {
 const WsBotsRunUpkeepRpc = Rpc.make(WS_METHODS.botsRunUpkeep, {
   payload: BotRunUpkeepInput,
   success: ThreadId,
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+
+const WsBotsFeishuConnectRpc = Rpc.make(WS_METHODS.botsFeishuConnect, {
+  payload: BotIdInput,
+  success: BotFeishuConnectResult,
   error: Schema.Union([BotError, EnvironmentAuthorizationError]),
 });
 
@@ -2889,6 +2897,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsBotSuggestionsListRpc,
   WsBotSuggestionsActRpc,
   WsBotsRunUpkeepRpc,
+  WsBotsFeishuConnectRpc,
   WsTranslationTranslateRpc,
   WsProjectCloneStartRpc,
   WsProjectCloneCancelRpc,

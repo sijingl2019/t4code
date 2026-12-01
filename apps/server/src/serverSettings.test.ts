@@ -2151,6 +2151,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
         // t4code: issue tracker credentials; only t4code clients read these.
         "ones.password",
         "issueTrackers.[].password",
+        "bots.[].feishu.appSecret",
         "translation.services.[].apiKey",
         "cloudSpeechCredentials.openai",
         "cloudSpeechCredentials.xai",

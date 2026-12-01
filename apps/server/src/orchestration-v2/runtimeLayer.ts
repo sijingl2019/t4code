@@ -23,6 +23,7 @@ import * as MemoryStore from "../memory/MemoryStore.ts";
 import * as BotService from "../bots/BotService.ts"; // t4code
 import * as BotItemService from "../bots/BotItemService.ts"; // t4code
 import * as BotUpkeep from "../bots/BotUpkeep.ts"; // t4code
+import * as FeishuConnector from "../bots/FeishuConnector.ts"; // t4code
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
 import * as ScratchThreadPromotion from "../project/ScratchThreadPromotion.ts";
@@ -458,6 +459,13 @@ export const layerProduction = Layer.mergeAll(
         ProjectionStore.layer,
       ),
     ),
+  ),
+  FeishuConnector.layer.pipe(
+    Layer.provide(layerThreadManagementProvided),
+    Layer.provide(layerThreadLaunchProvided),
+    Layer.provide(layerProjectService),
+    Layer.provide(layerOrchestratorProvided),
+    Layer.provide(ProjectionStore.layer),
   ),
   // t4code: one BotItemService, also used by BotUpkeep.
   BotUpkeep.layer.pipe(

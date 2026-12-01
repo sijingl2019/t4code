@@ -8,7 +8,6 @@ import {
   botLookAround,
   botTidyUp,
   CommandId,
-  DEFAULT_PROVIDER_INTERACTION_MODE,
   LOOK_AROUND_EVERY,
   MessageId,
   ThreadId,
@@ -17,22 +16,19 @@ import {
   type BotSuggestion,
   type BotTidyUp,
 } from "@t3tools/contracts";
-import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import * as Option from "effect/Option";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as SqlClient from "effect/sql/SqlClient";
 
-import * as ThreadLaunchService from "../orchestration-v2/ThreadLaunchService.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
-import * as ProjectService from "../project/ProjectService.ts";
 import * as Scheduler from "../scheduling/Scheduler.ts";
 import * as ServerSettingsModule from "../serverSettings.ts";
 import * as BotItemService from "./BotItemService.ts";
+import { makeBotChatLauncher } from "./botChats.ts";
 
 export type UpkeepKind = "look" | "tidy";
 
@@ -182,12 +178,11 @@ export const layer = Layer.effect(
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
     const settingsService = yield* ServerSettingsModule.ServerSettingsService;
-    const projects = yield* ProjectService.ProjectService;
-    const threadLaunch = yield* ThreadLaunchService.ThreadLaunchService;
     const threads = yield* ThreadManagementService.ThreadManagementService;
     const items = yield* BotItemService.BotItemService;
     const scheduler = yield* Scheduler.Scheduler;
     const random = yield* SecureRandom.SecureRandom;
+    const launchChat = yield* makeBotChatLauncher;
 
     yield* sql`
       CREATE TABLE IF NOT EXISTS t4_bot_upkeep (
@@ -263,9 +258,6 @@ export const layer = Layer.effect(
     });
 
     const run = Effect.fn("BotUpkeep.run")(function* (bot: Bot, kind: UpkeepKind) {
-      const { settings } = yield* findBot(bot.id);
-      const project = yield* projects.getById(bot.projectId).pipe(Effect.mapError(fail));
-      if (Option.isNone(project)) return yield* fail(`The home project of ${bot.name} is gone.`);
       const text = yield* promptFor(bot, kind);
       const id = yield* random.uuidV4();
       yield* ensureRow(bot.id);
@@ -291,31 +283,16 @@ export const layer = Layer.effect(
           .pipe(Effect.mapError(fail));
         return shell.id;
       }
-      const modelSelection = resolveProjectSettings(settings, project.value.id, project.value)
-        .settings.defaultModelSelection;
-      if (modelSelection === null) return yield* fail(`No model set for ${bot.name}.`);
-      const launched = yield* threadLaunch
-        .launch({
-          commandId: CommandId.make(`bot-upkeep:${id}`),
-          projectId: bot.projectId,
-          title: `${bot.name} · Upkeep`,
-          modelSelection,
-          runtimeMode: settings.defaultRuntimeMode,
-          interactionMode: DEFAULT_PROVIDER_INTERACTION_MODE,
-          workspaceStrategy: { type: "root" },
-          initialMessage: {
-            messageId: MessageId.make(`bot-upkeep:${id}`),
-            text,
-            attachments: [],
-          },
-          createdBy: "system",
-          creationSource: "server",
-        })
-        .pipe(Effect.mapError(fail));
-      yield* sql`UPDATE t4_bot_upkeep SET thread_id = ${launched.threadId} WHERE bot_id = ${bot.id}`.pipe(
+      const threadId = yield* launchChat(bot, {
+        id: `bot-upkeep:${id}`,
+        title: `${bot.name} · Upkeep`,
+        text,
+        createdBy: "system",
+      });
+      yield* sql`UPDATE t4_bot_upkeep SET thread_id = ${threadId} WHERE bot_id = ${bot.id}`.pipe(
         Effect.mapError(fail),
       );
-      return launched.threadId;
+      return threadId;
     });
 
     const runNow: BotUpkeep["Service"]["runNow"] = Effect.fn("BotUpkeep.runNow")(
@@ -405,31 +382,13 @@ export const layer = Layer.effect(
         WHERE id = ${id}
       `.pipe(Effect.mapError(fail));
       if (action === "dismiss") return null;
-      const { settings, bot } = yield* findBot(row.bot_id);
-      const project = yield* projects.getById(bot.projectId).pipe(Effect.mapError(fail));
-      if (Option.isNone(project)) return yield* fail(`The home project of ${bot.name} is gone.`);
-      const modelSelection = resolveProjectSettings(settings, project.value.id, project.value)
-        .settings.defaultModelSelection;
-      if (modelSelection === null) return yield* fail(`No model set for ${bot.name}.`);
-      const launched = yield* threadLaunch
-        .launch({
-          commandId: CommandId.make(`bot-suggestion:${id}`),
-          projectId: bot.projectId,
-          title: row.title.slice(0, 200),
-          modelSelection,
-          runtimeMode: settings.defaultRuntimeMode,
-          interactionMode: DEFAULT_PROVIDER_INTERACTION_MODE,
-          workspaceStrategy: { type: "root" },
-          initialMessage: {
-            messageId: MessageId.make(`bot-suggestion:${id}`),
-            text: row.ask,
-            attachments: [],
-          },
-          createdBy: "user",
-          creationSource: "server",
-        })
-        .pipe(Effect.mapError(fail));
-      return launched.threadId;
+      const { bot } = yield* findBot(row.bot_id);
+      return yield* launchChat(bot, {
+        id: `bot-suggestion:${id}`,
+        title: row.title,
+        text: row.ask,
+        createdBy: "user",
+      });
     });
 
     return BotUpkeep.of({ runNow, suggest, suggestions, act });

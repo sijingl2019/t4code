@@ -2186,6 +2186,10 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:bots:run-upkeep",
       tag: WS_METHODS.botsRunUpkeep,
     }),
+    connectBotFeishu: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:feishu-connect",
+      tag: WS_METHODS.botsFeishuConnect,
+    }),
     translateText: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:translation:translate",
       tag: WS_METHODS.translationTranslate,

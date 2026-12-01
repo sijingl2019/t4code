@@ -1,5 +1,6 @@
 import {
   AntigravitySettings,
+  BotFeishu,
   ClaudeSettings,
   CloudSpeechCredentials,
   OnesSettings,
@@ -58,6 +59,7 @@ const textGeneratorSecretFields = secretSettingsFields(TextGeneratorConfig);
 const voiceSecretFields = secretSettingsFields(CloudSpeechCredentials);
 const onesSecretFields = secretSettingsFields(OnesSettings);
 const translationSecretFields = secretSettingsFields(TranslationService);
+const botFeishuSecretFields = secretSettingsFields(BotFeishu); // t4code
 const easDeviceHostSecretFields = secretSettingsFields(EasDeviceHostConfig);
 const simlockDeviceHostSecretFields = secretSettingsFields(SimlockDeviceHostConfig);
 const encode = (value: string) => Buffer.from(value, "utf8").toString("base64url");
@@ -289,6 +291,19 @@ function mapSecretFieldGroups(
           ) as TranslationService,
       ),
     },
+    // t4code: each bot's Feishu app secret.
+    bots: settings.bots.map((bot) =>
+      bot.feishu === undefined
+        ? bot
+        : {
+            ...bot,
+            feishu: mapFields(
+              bot.feishu,
+              botFeishuSecretFields,
+              (field) => `bot-${encode(bot.id)}-feishu-${field}`,
+            ) as BotFeishu,
+          },
+    ),
     providerInstances,
     sourceControlHosts,
     usageLimitSources,

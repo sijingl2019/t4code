@@ -223,6 +223,14 @@ Features:
   leave Suggestions via MCP `t4_bot_suggest` (`t4_bot_suggestions` table); the Bot items page lists them with
   Start (sends the ask to a new bot chat) / Dismiss, and the bot dialog edits the schedules and runs either now
   (`BotUpkeepFields.tsx`, RPCs `bots.suggestions.*`, `bots.runUpkeep`).
+  Feishu (Orca's Slack connector on Feishu; the only external channel so far): `bots/FeishuConnector.ts` on
+  `@larksuiteoapi/node-sdk` (`protobufjs: false` in `pnpm-workspace.yaml` `allowBuilds`). Bot field `feishu`
+  (app id, `appSecret` in the secret store as `bot-<id>-feishu-appSecret`, `allowedOpenIds`). "Connect Feishu"
+  in the bot dialog (`BotFeishuFields.tsx`, RPC `bots.feishu.connect`) runs `registerApp`: the owner scans a QR
+  with their Feishu account, the app is saved and their open id allowed. A `LarkChannel` per bot (long
+  connection, synced on the `Scheduler`) turns DMs / group @mentions into bot chats (one per DM or group topic,
+  `t4_bot_feishu_threads`; user message id `bot-feishu:<botId>:<chatId>:<messageId>`), and each finished run's
+  final message is replied there (NO_REPLY posts nothing; failures and waits get a short note).
 - Terminal font picker: already upstream (`TypographySettings.tsx`, `FontFamilyPicker.tsx`).
 
 ## Desktop dev
