@@ -3913,7 +3913,21 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         botProjectKeys.has(`${folder.group.environmentId}:${folder.group.id}`);
                       const activeFolders =
                         projectFolders?.filter((folder) => !folder.group.archived) ?? null;
-                      const botFolders = activeFolders?.filter(isBotFolder) ?? [];
+                      // A bot's Home Chat leads its folder, as in Orca.
+                      const botFolders = (activeFolders?.filter(isBotFolder) ?? []).map(
+                        (folder) => {
+                          const home = botProjectKeys.get(
+                            `${folder.group.environmentId}:${folder.group.id}`,
+                          );
+                          return {
+                            ...folder,
+                            threads: [
+                              ...folder.threads.filter((thread) => thread.id === home),
+                              ...folder.threads.filter((thread) => thread.id !== home),
+                            ],
+                          };
+                        },
+                      );
                       if (folderSection === "active" && projectFolders !== null) {
                         items.push(<SidebarBotsShelfHeader key="bots-shelf-header" />);
                       }

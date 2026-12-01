@@ -15,7 +15,7 @@ import {
   RefreshCwIcon,
   XIcon,
 } from "lucide-react";
-import { useNavigate } from "@tanstack/react-router"; // t4code
+import { useLocation, useNavigate } from "@tanstack/react-router"; // t4code
 import { lazy, Suspense, useState } from "react";
 
 import { useComposerDraftStore } from "../../composerDraftStore";
@@ -59,7 +59,7 @@ import { Input } from "../ui/input";
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
 import { toastManager } from "../ui/toast";
 import { useHasIssueBinding } from "./OnesIssuePickerDialog";
-import { botForProject } from "@t3tools/contracts"; // t4code
+import { botForProject, type EnvironmentId, type ProjectId } from "@t3tools/contracts"; // t4code
 
 const ProjectIconPickerDialog = lazy(() =>
   import("../settings/ProjectIconPickerDialog").then((module) => ({
@@ -147,6 +147,7 @@ function ProjectFolderMenuItems({
   const config = useServerConfigs().get(group.environmentId);
   const openInEditor = useAtomCommand(shellEnvironment.openInEditor, "open in editor");
   const removeProject = useRemoveProjectGroup(group);
+  const removeBot = useRemoveBot(group); // t4code
   const isLocal = group.environmentId === primaryEnvironmentId;
   const canReveal = isLocal && config?.availableEditors.includes("file-manager") === true;
   const canOpenVsCode = isLocal && config?.availableEditors.includes("vscode") === true;
@@ -185,7 +186,7 @@ function ProjectFolderMenuItems({
           Link Trackers
         </MenuItem>
       ) : null}
-      {hasIssueBinding ? (
+      {!isBot && hasIssueBinding ? (
         <MenuItem onClick={() => void pull()}>
           <RefreshCwIcon />
           Pull Issues Now
@@ -218,7 +219,7 @@ function ProjectFolderMenuItems({
           Open in VS Code
         </MenuItem>
       ) : null}
-      {isBot ? null : <MenuSeparator />}
+      <MenuSeparator />
       {!isBot && canOrganizeProjectGroup(group.memberProjects) ? (
         <MenuItem
           onClick={() =>
@@ -233,7 +234,13 @@ function ProjectFolderMenuItems({
           {group.archived ? "Unarchive project" : "Archive project"}
         </MenuItem>
       ) : null}
-      {isBot ? null : (
+      {isBot ? (
+        // t4code: a bot is deleted as a bot; its home folder stays on disk.
+        <MenuItem variant="destructive" onClick={() => void removeBot()}>
+          <XIcon />
+          Delete bot
+        </MenuItem>
+      ) : (
         <MenuItem variant="destructive" onClick={() => void removeProject()}>
           <XIcon />
           Remove project
@@ -241,6 +248,52 @@ function ProjectFolderMenuItems({
       )}
     </>
   );
+}
+
+/** Releases draft uploads and clears draft threads after a project has been deleted on the server. */
+async function cleanupRemovedProjectDrafts(
+  environmentId: EnvironmentId,
+  projectId: ProjectId,
+  threads: ReturnType<typeof useThreadShells>,
+) {
+  const projectRef = scopeProjectRef(environmentId, projectId);
+  await waitForProjectRemoval(projectRef);
+  releaseProjectDraftUploads(
+    projectRef,
+    threads
+      .filter((thread) => thread.environmentId === environmentId && thread.projectId === projectId)
+      .map((thread) => scopeThreadRef(thread.environmentId, thread.id)),
+  );
+  const draftStore = useComposerDraftStore.getState();
+  const draft = draftStore.getDraftThreadByProjectRef(projectRef);
+  if (draft) draftStore.clearDraftThread(draft.draftId);
+  draftStore.clearProjectDraftThreadId(projectRef);
+}
+
+/** t4code: deletes the bot whose home this folder is, with its chats; SOUL.md and MEMORY.md stay. */
+function useRemoveBot(group: SidebarProjectSnapshot) {
+  const bot = botForProject(useServerConfigs().get(group.environmentId)?.settings.bots, group.id);
+  const threads = useThreadShells();
+  const deleteBot = useAtomCommand(serverEnvironment.deleteBot, { reportFailure: true });
+  const navigate = useNavigate();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  return async () => {
+    const api = readLocalApi();
+    if (!api || !bot) return;
+    const confirmed = await settlePromise(() =>
+      api.dialogs.confirm(
+        `Delete the bot "${bot.name}" and its chats? Its home folder, with SOUL.md and MEMORY.md, stays on disk.`,
+        { variant: "destructive" },
+      ),
+    );
+    if (confirmed._tag === "Failure" || !confirmed.value) return;
+    const result = await deleteBot({ environmentId: group.environmentId, input: { id: bot.id } });
+    if (result._tag !== "Success") return;
+    await cleanupRemovedProjectDrafts(group.environmentId, bot.projectId, threads);
+    if (pathname === `/bots/${encodeURIComponent(bot.id)}` || pathname === `/bots/${bot.id}`) {
+      void navigate({ to: "/" });
+    }
+  };
 }
 
 /** Same removal as Settings → Project → Danger, for the whole group. */
@@ -266,7 +319,6 @@ function useRemoveProjectGroup(group: SidebarProjectSnapshot) {
       api.dialogs.confirm(confirmationMessage, { variant: "destructive" }),
     );
     if (confirmed._tag === "Failure" || !confirmed.value) return;
-    const draftStore = useComposerDraftStore.getState();
     for (const member of members) {
       if (checkProjectAccess([member], "Failed to remove project")) return;
       const result = mapAtomCommandResult(
@@ -280,20 +332,7 @@ function useRemoveProjectGroup(group: SidebarProjectSnapshot) {
         reportProjectFailure(`Failed to remove "${member.title}"`, result);
         return;
       }
-      const projectRef = scopeProjectRef(member.environmentId, member.id);
-      await waitForProjectRemoval(projectRef);
-      releaseProjectDraftUploads(
-        projectRef,
-        projectThreads
-          .filter(
-            (thread) =>
-              thread.environmentId === member.environmentId && thread.projectId === member.id,
-          )
-          .map((thread) => scopeThreadRef(thread.environmentId, thread.id)),
-      );
-      const draft = draftStore.getDraftThreadByProjectRef(projectRef);
-      if (draft) draftStore.clearDraftThread(draft.draftId);
-      draftStore.clearProjectDraftThreadId(projectRef);
+      await cleanupRemovedProjectDrafts(member.environmentId, member.id, projectThreads);
     }
   };
 }

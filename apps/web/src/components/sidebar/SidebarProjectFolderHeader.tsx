@@ -77,6 +77,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
   // t4code: unbound projects get a "Link trackers" button in the issue button's place.
   const settings = useServerConfigs().get(group.environmentId)?.settings;
   const bot = botForProject(settings?.bots, group.id); // t4code
+  const showIssueBinding = !bot && hasIssueBinding;
   const canLinkTracker = !bot && !hasIssueBinding && linkableIssueTrackers(settings).length > 0;
   const [linkOpen, setLinkOpen] = useState(false);
   const hasHiddenThreads = hiddenThreads.length > 0;
@@ -136,12 +137,12 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
         {/* Room for the always-visible buttons that sit over this slot. */}
         <span
           aria-hidden
-          className={cn("shrink-0", hasIssueBinding || canLinkTracker || bot ? "w-18" : "w-12")}
+          className={cn("shrink-0", showIssueBinding || canLinkTracker || bot ? "w-18" : "w-12")}
         />
       </button>
       {/* Always visible, on the same line as the project name. */}
       <span className="absolute inset-y-0 right-1 flex items-center">
-        {hasIssueBinding ? (
+        {showIssueBinding ? (
           <Tooltip>
             <TooltipTrigger
               render={
@@ -198,7 +199,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
           <SquarePenIcon aria-hidden />
         </SharedTooltipTrigger>
       </span>
-      {hasIssueBinding ? (
+      {showIssueBinding ? (
         <OnesIssuePickerDialog
           open={issuePickerOpen}
           onOpenChange={setIssuePickerOpen}
@@ -207,7 +208,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
           projectName={group.displayName}
         />
       ) : null}
-      {linkOpen ? (
+      {canLinkTracker && linkOpen ? (
         <IssueProjectLinkDialog
           environmentId={group.environmentId}
           workspaceRoot={group.workspaceRoot}

@@ -16,11 +16,13 @@ import { Button } from "../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 
-/** `environmentId:projectId` of every bot's home project, across connected environments. */
-export function useBotProjectKeys(): ReadonlySet<string> {
-  const keys = new Set<string>();
+/** Every bot's Home Chat id (if any) by `environmentId:projectId` of its home project. */
+export function useBotProjectKeys(): ReadonlyMap<string, string | undefined> {
+  const keys = new Map<string, string | undefined>();
   for (const [environmentId, config] of useServerConfigs()) {
-    for (const bot of config.settings.bots ?? []) keys.add(`${environmentId}:${bot.projectId}`);
+    for (const bot of config.settings.bots ?? []) {
+      keys.set(`${environmentId}:${bot.projectId}`, bot.homeThreadId);
+    }
   }
   return keys;
 }

@@ -141,6 +141,7 @@ import {
   SidebarThreadHostPressureLine,
 } from "./SidebarThreadHostPressure";
 import { MiddleTruncate } from "../ui/middle-truncate";
+import { BotChatSourceIcon } from "../../bots/BotChatSourceIcon"; // t4code
 import {
   resolveSidebarRowLines,
   sidebarRowItemFlexClassName,
@@ -1201,6 +1202,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       )}
       dir={textDirection(thread.title)}
     >
+      <BotChatSourceIcon thread={thread} environmentId={thread.environmentId} /> {/* t4code */}
       {thread.title}
       {isRegeneratingTitle ? (
         <ActivityShimmerOverlay className="truncate">{thread.title}</ActivityShimmerOverlay>
