@@ -15,6 +15,7 @@ import {
   RefreshCwIcon,
   XIcon,
 } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router"; // t4code
 import { lazy, Suspense, useState } from "react";
 
 import { useComposerDraftStore } from "../../composerDraftStore";
@@ -59,7 +60,6 @@ import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/men
 import { toastManager } from "../ui/toast";
 import { useHasIssueBinding } from "./OnesIssuePickerDialog";
 import { botForProject } from "@t3tools/contracts"; // t4code
-import { BotDialog } from "../../bots/BotDialog"; // t4code
 
 const ProjectIconPickerDialog = lazy(() =>
   import("../settings/ProjectIconPickerDialog").then((module) => ({
@@ -74,7 +74,8 @@ export function ProjectFolderMenu(props: {
 }) {
   const [editOpen, setEditOpen] = useState(false);
   const [onesOpen, setOnesOpen] = useState(false);
-  // t4code: a bot's folder edits the bot.
+  // t4code: a bot's folder opens the bot's page.
+  const navigate = useNavigate();
   const bot = botForProject(
     useServerConfigs().get(props.group.environmentId)?.settings.bots,
     props.group.id,
@@ -97,19 +98,17 @@ export function ProjectFolderMenu(props: {
           {/* Mounted only while open, so idle folder rows carry no extra subscriptions. */}
           <ProjectFolderMenuItems
             group={props.group}
-            onEdit={() => setEditOpen(true)}
+            onEdit={() =>
+              bot // t4code
+                ? void navigate({ to: "/bots/$botId", params: { botId: bot.id } })
+                : setEditOpen(true)
+            }
             onLinkOnes={() => setOnesOpen(true)}
             isBot={bot !== undefined} // t4code
           />
         </MenuPopup>
       </Menu>
-      {editOpen && bot ? ( // t4code
-        <BotDialog
-          environmentId={props.group.environmentId}
-          bot={bot}
-          onClose={() => setEditOpen(false)}
-        />
-      ) : editOpen ? (
+      {editOpen ? (
         <EditProjectDialog
           group={props.group}
           onClose={() => setEditOpen(false)}

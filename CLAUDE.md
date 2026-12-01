@@ -209,7 +209,10 @@ Features:
   with the bot's emoji as its icon, so its chats are that project's threads and cross-project work goes through
   `t3_thread_launch`. Create launches a first chat with Orca's first-run kickoff. Sidebar: bot folders lead the
   folder list under a "Bots" header with a New bot button (`sidebar/SidebarBotsShelf.tsx`, lines marked
-  `t4code` in `Sidebar.tsx`); a bot folder's "…" → Edit opens `bots/BotDialog.tsx` (`ProjectFolderMenu.tsx`).
+  `t4code` in `Sidebar.tsx`). `bots/BotDialog.tsx` only creates a blank bot; everything else is on the bot's page
+  `/bots/$botId` (`bots/BotPage.tsx`, route `_chat.bots.$botId.tsx`; tabs Overview / Identity / Memory /
+  Automations / Tools / Channels), opened by the gear on a bot's folder (`BotPageButton`, in place of the tracker
+  link button in `SidebarProjectFolderHeader.tsx`) or its "…" → Edit (`ProjectFolderMenu.tsx`).
   Wiring follows the `memory.*` RPC lines. Delete removes the project and threads but keeps the home folder.
   Items (Orca's bot items): `bots/BotItemService.ts`, self-created `t4_bot_items` / `t4_bot_item_events`
   tables in `statev2.sqlite`; statuses planned/working/waiting/needs_you/done/canceled, asks with option

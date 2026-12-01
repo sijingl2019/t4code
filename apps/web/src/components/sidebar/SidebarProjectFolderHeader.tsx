@@ -21,7 +21,7 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { OnesIssuePickerDialog, useHasIssueBinding } from "./OnesIssuePickerDialog";
 import { ProjectFolderMenu } from "./ProjectFolderMenu";
 import { botForProject } from "@t3tools/contracts"; // t4code
-import { BotNeedsYouBadge } from "./SidebarBotsShelf"; // t4code
+import { BotNeedsYouBadge, BotPageButton } from "./SidebarBotsShelf"; // t4code
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 const FOLDER_DOT_CLASS_NAME = {
@@ -76,7 +76,8 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
   const [issuePickerOpen, setIssuePickerOpen] = useState(false);
   // t4code: unbound projects get a "Link trackers" button in the issue button's place.
   const settings = useServerConfigs().get(group.environmentId)?.settings;
-  const canLinkTracker = !hasIssueBinding && linkableIssueTrackers(settings).length > 0;
+  const bot = botForProject(settings?.bots, group.id); // t4code
+  const canLinkTracker = !bot && !hasIssueBinding && linkableIssueTrackers(settings).length > 0;
   const [linkOpen, setLinkOpen] = useState(false);
   const hasHiddenThreads = hiddenThreads.length > 0;
   const dot = hasHiddenThreads
@@ -121,7 +122,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
           {group.displayName}
         </span>
         {/* t4code: a bot's items waiting on you. */}
-        <BotNeedsYouBadge count={botForProject(settings?.bots, group.id)?.needsYou} />
+        <BotNeedsYouBadge count={bot?.needsYou} />
         {dot ? (
           <span className={cn("size-1.5 shrink-0 rounded-full", FOLDER_DOT_CLASS_NAME[dot])}>
             <span className="sr-only">{m(FOLDER_DOT_LABEL[dot])}</span>
@@ -135,7 +136,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
         {/* Room for the always-visible buttons that sit over this slot. */}
         <span
           aria-hidden
-          className={cn("shrink-0", hasIssueBinding || canLinkTracker ? "w-18" : "w-12")}
+          className={cn("shrink-0", hasIssueBinding || canLinkTracker || bot ? "w-18" : "w-12")}
         />
       </button>
       {/* Always visible, on the same line as the project name. */}
@@ -174,6 +175,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
             <TooltipPopup>Link trackers</TooltipPopup>
           </Tooltip>
         ) : null}
+        {bot ? <BotPageButton botId={bot.id} name={bot.name} /> : null /* t4code */}
         <ProjectFolderMenu group={group} onOpenSettings={props.onOpenSettings} />
         <SharedTooltipTrigger
           render={

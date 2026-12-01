@@ -84,7 +84,7 @@ export function BotTemplatesDialog(props: { environmentId: EnvironmentId; onClos
   const categories = [...new Set((templates ?? []).map((template) => template.category))];
   return (
     <Dialog open onOpenChange={(open) => !open && props.onClose()}>
-      <DialogPopup className="w-full sm:w-[44rem]">
+      <DialogPopup className="max-w-3xl">
         <DialogHeader>
           <DialogTitle>New bot from a template</DialogTitle>
           <DialogDescription>
@@ -92,7 +92,7 @@ export function BotTemplatesDialog(props: { environmentId: EnvironmentId; onClos
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
-          <div className="grid gap-4 sm:grid-cols-[16rem_1fr]">
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <div className="grid max-h-96 content-start gap-3 overflow-y-auto">
               {templates === null ? (
                 <p className="text-xs text-muted-foreground">Loading…</p>

@@ -1,6 +1,6 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
 import { useNavigate } from "@tanstack/react-router";
-import { ListTodoIcon, PlusIcon, UsersIcon } from "lucide-react";
+import { ListTodoIcon, PlusIcon, Settings2Icon, UsersIcon } from "lucide-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { useRef, useState } from "react";
 
@@ -14,6 +14,7 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { buildThreadRouteParams } from "../../threadRoutes";
 import { Button } from "../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 
 /** `environmentId:projectId` of every bot's home project, across connected environments. */
 export function useBotProjectKeys(): ReadonlySet<string> {
@@ -34,6 +35,28 @@ export function BotNeedsYouBadge(props: { count: number | undefined }) {
     >
       {props.count}
     </span>
+  );
+}
+
+/** Opens a bot's page: who it is, its memory, automations, tools and channels. */
+export function BotPageButton(props: { botId: string; name: string }) {
+  const navigate = useNavigate();
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            size="icon-xs"
+            variant="ghost-muted"
+            aria-label={`Settings for ${props.name}`}
+            onClick={() => void navigate({ to: "/bots/$botId", params: { botId: props.botId } })}
+          />
+        }
+      >
+        <Settings2Icon aria-hidden />
+      </TooltipTrigger>
+      <TooltipPopup>Bot settings</TooltipPopup>
+    </Tooltip>
   );
 }
 
