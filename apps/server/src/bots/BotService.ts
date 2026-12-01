@@ -14,6 +14,11 @@ import {
   type BotCreateInput,
   type BotCreateResult,
   type BotDetails,
+  type BotTool,
+  type BotToolSetInput,
+  type McpServerName,
+  type McpServerTransport,
+  type ServerSettings,
   type BotUpdateInput,
 } from "@t3tools/contracts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
@@ -50,6 +55,9 @@ export class BotService extends Context.Service<
     /** Removes the bot and its project; the home folder stays on disk with its soul and memory. */
     readonly remove: (id: string) => Effect.Effect<void, BotError>;
     readonly get: (id: string) => Effect.Effect<BotDetails, BotError>;
+    /** The MCP servers its chats get: its own, then this machine's it inherits. */
+    readonly tools: (id: string) => Effect.Effect<ReadonlyArray<BotTool>, BotError>;
+    readonly setTool: (input: BotToolSetInput) => Effect.Effect<ReadonlyArray<BotTool>, BotError>;
   }
 >()("t3/bots/BotService") {}
 
@@ -248,6 +256,73 @@ export const layer = Layer.effect(
       ),
     );
 
-    return BotService.of({ create, update, remove, get });
+    const targetOf = (transport: McpServerTransport) =>
+      transport.type === "http" ? transport.url : [transport.command, ...transport.args].join(" ");
+
+    const toolsOf = (settings: ServerSettings, bot: Bot): ReadonlyArray<BotTool> => {
+      const own = settings.projectSettingsOverrides[bot.projectId]?.mcpServers ?? {};
+      return [
+        ...Object.entries(own).flatMap(([name, server]) =>
+          server.transport === undefined
+            ? []
+            : [
+                {
+                  name,
+                  source: "bot" as const,
+                  enabled: server.enabled,
+                  target: targetOf(server.transport),
+                },
+              ],
+        ),
+        ...Object.entries(settings.mcpServers)
+          .filter(([name]) => own[name as McpServerName]?.transport === undefined)
+          .map(([name, server]) => ({
+            name,
+            source: "machine" as const,
+            enabled: server.enabled && own[name as McpServerName]?.enabled !== false,
+            target: targetOf(server.transport),
+          })),
+      ];
+    };
+
+    const tools: BotService["Service"]["tools"] = Effect.fn("BotService.tools")(function* (id) {
+      const { settings, bot } = yield* findBot(id);
+      return toolsOf(settings, bot);
+    });
+
+    const setTool: BotService["Service"]["setTool"] = Effect.fn("BotService.setTool")(
+      function* (input) {
+        const { settings, bot } = yield* findBot(input.id);
+        const change = input.change;
+        const ownTransport =
+          settings.projectSettingsOverrides[bot.projectId]?.mcpServers?.[input.name]?.transport;
+        const entry =
+          change.kind === "remove"
+            ? null
+            : change.kind === "enabled"
+              ? {
+                  enabled: change.enabled,
+                  ...(ownTransport === undefined ? {} : { transport: ownTransport }),
+                }
+              : {
+                  enabled: true,
+                  transport:
+                    change.kind === "http"
+                      ? { type: "http" as const, url: change.url, headers: [] }
+                      : {
+                          type: "stdio" as const,
+                          command: change.command,
+                          args: [...change.args],
+                          env: [],
+                        },
+                };
+        const saved = yield* settingsService
+          .updateProjectMcpServer(bot.projectId, input.name, entry)
+          .pipe(Effect.mapError(fail));
+        return toolsOf(saved, bot);
+      },
+    );
+
+    return BotService.of({ create, update, remove, get, tools, setTool });
   }),
 );

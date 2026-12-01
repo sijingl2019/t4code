@@ -9,6 +9,7 @@ import * as Schema from "effect/Schema";
 import { IsoDateTime, ProjectId, ThreadId, TrimmedNonEmptyString } from "./baseSchemas.ts";
 import { ModelSelection } from "./modelSelection.ts";
 import { SettingsSecretValue } from "./settingsSecretValue.ts";
+import { McpServerName } from "./agentTools.ts";
 
 const BOT_NAME_MAX_LENGTH = 64;
 const UNNAMED_BOT_NAME = "New bot";
@@ -370,3 +371,33 @@ export function mentionedBotIds(
     })
     .map((bot) => bot.id);
 }
+
+/** One MCP server a bot's chats get: its own (on its home project) or this machine's, inherited. */
+export const BotTool = Schema.Struct({
+  name: Schema.String,
+  source: Schema.Literals(["bot", "machine"]),
+  enabled: Schema.Boolean,
+  /** A URL, or the command line that starts it. */
+  target: Schema.String,
+});
+export type BotTool = typeof BotTool.Type;
+
+export const BotToolChange = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("remove") }),
+  /** Switches the bot's own server, or one it inherits, on or off for the bot. */
+  Schema.Struct({ kind: Schema.Literal("enabled"), enabled: Schema.Boolean }),
+  Schema.Struct({ kind: Schema.Literal("http"), url: TrimmedNonEmptyString }),
+  Schema.Struct({
+    kind: Schema.Literal("stdio"),
+    command: TrimmedNonEmptyString,
+    args: Schema.Array(Schema.String),
+  }),
+]);
+export type BotToolChange = typeof BotToolChange.Type;
+
+export const BotToolSetInput = Schema.Struct({
+  id: TrimmedNonEmptyString,
+  name: McpServerName,
+  change: BotToolChange,
+});
+export type BotToolSetInput = typeof BotToolSetInput.Type;

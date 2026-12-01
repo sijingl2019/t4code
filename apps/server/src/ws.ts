@@ -3174,6 +3174,8 @@ export const layerWsRpc = (
         [WS_METHODS.botGroupsDelete]: (input) => botGroups.remove(input.id),
         [WS_METHODS.botGroupsRoom]: (input) => botGroups.room(input.id, input.after),
         [WS_METHODS.botGroupsPost]: (input) => botGroups.post(input.id, input.text),
+        [WS_METHODS.botToolsList]: (input) => botService.tools(input.id),
+        [WS_METHODS.botToolsSet]: (input) => botService.setTool(input),
         [WS_METHODS.botItemsSetStatus]: (input) =>
           botItems.update(input.botId, input.number, "owner", { status: input.status }),
         [WS_METHODS.translationTranslate]: (input) =>

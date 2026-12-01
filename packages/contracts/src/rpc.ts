@@ -505,6 +505,8 @@ import {
   BotGroupRoom,
   BotGroupRoomInput,
   BotGroupUpdateInput,
+  BotTool,
+  BotToolSetInput,
   BotSuggestion,
   BotSuggestionActInput,
   BotSuggestionsListInput,
@@ -809,6 +811,8 @@ export const WS_METHODS = {
   botGroupsDelete: "bots.groups.delete",
   botGroupsRoom: "bots.groups.room",
   botGroupsPost: "bots.groups.post",
+  botToolsList: "bots.tools.list",
+  botToolsSet: "bots.tools.set",
   translationTranslate: "translation.translate",
   projectCloneStart: "projectClone.start",
   projectCloneCancel: "projectClone.cancel",
@@ -1854,6 +1858,17 @@ const WsBotGroupsRoomRpc = Rpc.make(WS_METHODS.botGroupsRoom, {
 const WsBotGroupsPostRpc = Rpc.make(WS_METHODS.botGroupsPost, {
   payload: BotGroupPostInput,
   success: BotGroupPost,
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+
+const WsBotToolsListRpc = Rpc.make(WS_METHODS.botToolsList, {
+  payload: BotIdInput,
+  success: Schema.Array(BotTool),
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+const WsBotToolsSetRpc = Rpc.make(WS_METHODS.botToolsSet, {
+  payload: BotToolSetInput,
+  success: Schema.Array(BotTool),
   error: Schema.Union([BotError, EnvironmentAuthorizationError]),
 });
 
@@ -2941,6 +2956,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsBotGroupsDeleteRpc,
   WsBotGroupsRoomRpc,
   WsBotGroupsPostRpc,
+  WsBotToolsListRpc,
+  WsBotToolsSetRpc,
   WsTranslationTranslateRpc,
   WsProjectCloneStartRpc,
   WsProjectCloneCancelRpc,

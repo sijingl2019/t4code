@@ -246,6 +246,11 @@ Features:
   (message id `bot-group:<groupId>:<hop>:…`), its final message is posted back, and members it @-mentions are
   asked next, up to 4 hops. Page `/bot-groups` (`bots/BotGroupsPage.tsx`, polls the open room every 2.5 s),
   opened from the Bots header; RPCs `bots.groups.*`.
+  Per-bot tools (Orca's `bot tools`): a bot's own MCP servers are upstream's per-project MCP overrides on its
+  home project (`settings.updateProjectMcpServer`); `BotService.tools` / `setTool` (RPCs `bots.tools.*`) list
+  them with the machine's inherited servers, which can be switched off for the bot (`BotToolsFields.tsx` in the
+  bot dialog). The bot itself uses `t3_mcp_server_update` with its `projectId` (named in AGENTS.md). OAuth is
+  upstream's MCP sign-in: a server that needs it shows a Sign in button in the chat that uses it.
 - Terminal font picker: already upstream (`TypographySettings.tsx`, `FontFamilyPicker.tsx`).
 
 ## Desktop dev

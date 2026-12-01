@@ -134,6 +134,8 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.botGroupsDelete]: AuthSettingsWriteScope,
   [WS_METHODS.botGroupsRoom]: AuthOrchestrationReadScope,
   [WS_METHODS.botGroupsPost]: AuthSettingsWriteScope,
+  [WS_METHODS.botToolsList]: AuthOrchestrationReadScope,
+  [WS_METHODS.botToolsSet]: AuthSettingsWriteScope,
   [WS_METHODS.translationTranslate]: AuthOrchestrationOperateScope,
   [WS_METHODS.serverSearchAcpRegistry]: AuthOrchestrationReadScope,
   [WS_METHODS.serverPrepareAcpRegistryAgent]: AuthProvidersManageScope,

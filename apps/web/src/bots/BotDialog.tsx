@@ -27,6 +27,7 @@ import { serverEnvironment } from "~/state/server";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { buildThreadRouteParams } from "~/threadRoutes";
 import { BotFeishuFields } from "./BotFeishuFields";
+import { BotToolsFields } from "./BotToolsFields";
 import { BotUpkeepFields } from "./BotUpkeepFields";
 
 /**
@@ -180,6 +181,7 @@ export function BotDialog(props: {
                 onRan={props.onClose}
               />
             ) : null}
+            {bot ? <BotToolsFields environmentId={environmentId} botId={bot.id} /> : null}
             {bot ? (
               <BotFeishuFields
                 environmentId={environmentId}

@@ -2210,6 +2210,14 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:bots:groups-post",
       tag: WS_METHODS.botGroupsPost,
     }),
+    listBotTools: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:tools-list",
+      tag: WS_METHODS.botToolsList,
+    }),
+    setBotTool: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:tools-set",
+      tag: WS_METHODS.botToolsSet,
+    }),
     translateText: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:translation:translate",
       tag: WS_METHODS.translationTranslate,
