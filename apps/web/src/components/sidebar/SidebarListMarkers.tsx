@@ -8,6 +8,8 @@ import {
   sidebarMarkerId,
   type SidebarListMarker,
 } from "../Sidebar.logic";
+import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
+import { ProjectAvatarStack } from "./SidebarBotsShelf";
 import { SIDEBAR_SORTABLE_DRAG_DISABLED } from "./SidebarThreadRow";
 
 function SortableSidebarMarker(props: {
@@ -115,6 +117,8 @@ export function SidebarSectionHeader(props: {
   label: string;
   /** A muted trailing count. */
   count: number;
+  /** t4code: when given, shown as a project icon stack after the chevron instead of the far count. */
+  projects?: readonly SidebarProjectSnapshot[] | undefined;
   className?: string;
   dragging?: boolean;
   isDropTarget?: boolean;
@@ -139,7 +143,16 @@ export function SidebarSectionHeader(props: {
         chevronFirst
         tone={props.isDropTarget ? "accent" : props.dragging ? "emphasized" : "muted"}
         data-testid={`sidebar-${shelf}-shelf-toggle`}
-        accessory={<span className="font-normal tabular-nums">{props.count}</span>}
+        afterChevron={
+          props.projects ? (
+            <ProjectAvatarStack projects={props.projects} count={props.count} />
+          ) : undefined
+        }
+        accessory={
+          props.projects?.length ? undefined : (
+            <span className="font-normal tabular-nums">{props.count}</span>
+          )
+        }
       >
         <span className="text-2xs font-semibold uppercase tracking-wider">{props.label}</span>
       </CollapsibleSectionHeader>

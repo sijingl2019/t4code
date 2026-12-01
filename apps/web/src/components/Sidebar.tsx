@@ -4152,6 +4152,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               )}
                               label={gt("Settled", { $context: "sidebar section" })}
                               count={settledCount}
+                              projects={settledProjectFolders?.map((f) => f.group)} // t4code
                               dragging={from !== null}
                               isDropTarget={dragTargetSection === "settled"}
                               toggle={{

@@ -15,10 +15,12 @@ export function CollapsibleSectionHeader({
   variant = "default",
   accessory,
   chevronFirst,
+  afterChevron,
   ...buttonProps
 }: Omit<ComponentProps<"button">, "className" | "style" | "aria-expanded"> & {
   /** t4code: chevron right after the label, accessory at the far end. */
   chevronFirst?: boolean;
+  afterChevron?: ReactNode; // t4code
   expanded: boolean;
   tone?: keyof typeof tones;
   variant?: "default" | "panel";
@@ -43,6 +45,7 @@ export function CollapsibleSectionHeader({
     >
       <span className="min-w-0 truncate">{children}</span>
       {chevronFirst ? chevron : null}
+      {afterChevron}
       <span
         aria-hidden
         // A header with a trailing count drops its rule so it doesn't read as a leader.
