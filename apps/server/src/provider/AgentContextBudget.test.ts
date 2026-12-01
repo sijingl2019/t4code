@@ -58,6 +58,7 @@ import { ProviderRegistry } from "./ProviderRegistry.ts";
 import budget from "./agentContextBudget.json" with { type: "json" };
 import { MemoryService } from "../memory/MemoryService.ts";
 import { BotItemService } from "../bots/BotItemService.ts";
+import { BotUpkeep } from "../bots/BotUpkeep.ts";
 
 // Registration only stores tool definitions, so the handlers' services are never called.
 const toolHandlerServices = Layer.mergeAll(
@@ -75,6 +76,7 @@ const toolHandlerServices = Layer.mergeAll(
   Layer.mock(McpProviderSessions)({}),
   Layer.mock(MemoryService)({}),
   Layer.mock(BotItemService)({}),
+  Layer.mock(BotUpkeep)({}),
   Layer.mock(OrchestratorV2)({}),
   Layer.mock(PeerForwarding)({}),
   Layer.mock(PeerLinkRequests)({}),

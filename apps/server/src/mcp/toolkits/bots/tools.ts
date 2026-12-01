@@ -3,6 +3,7 @@ import {
   BotItemAsk,
   BotItemDetails,
   BotItemStatus,
+  BotSuggestion,
   OrchestratorMcpFailure,
   TrimmedNonEmptyString,
 } from "@t3tools/contracts";
@@ -10,6 +11,7 @@ import * as Schema from "effect/Schema";
 import { McpSchema, Tool, Toolkit } from "effect/ai";
 
 import * as BotItemService from "../../../bots/BotItemService.ts";
+import * as BotUpkeep from "../../../bots/BotUpkeep.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as ServerSettingsModule from "../../../serverSettings.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
@@ -22,6 +24,7 @@ const shared = {
     ThreadManagementService.ThreadManagementService,
     ServerSettingsModule.ServerSettingsService,
     BotItemService.BotItemService,
+    BotUpkeep.BotUpkeep,
   ],
 };
 
@@ -102,10 +105,28 @@ const BotItemLinkTool = Tool.make("t4_bot_item_link", {
   .annotate(Tool.Destructive, false)
   .annotate(Tool.Idempotent, true);
 
+const BotSuggestTool = Tool.make("t4_bot_suggest", {
+  ...shared,
+  success: BotSuggestion,
+  description:
+    "Bots, in a look-around run only. Add a next step to your owner's Suggestions; the same title updates it.",
+  parameters: Schema.Struct({
+    title: TrimmedNonEmptyString,
+    why: TrimmedNonEmptyString,
+    ask: TrimmedNonEmptyString,
+    link: Schema.optional(Schema.String),
+  }),
+})
+  .annotate(Tool.Title, "Suggest next step")
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients)
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.Idempotent, true);
+
 export const BotsToolkit = Toolkit.make(
   BotItemAddTool,
   BotItemListTool,
   BotItemShowTool,
   BotItemSetTool,
   BotItemLinkTool,
+  BotSuggestTool,
 );

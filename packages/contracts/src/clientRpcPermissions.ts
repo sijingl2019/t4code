@@ -44,6 +44,8 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.botsDelete]: AuthSettingsWriteScope,
   [WS_METHODS.botItemsComment]: AuthSettingsWriteScope,
   [WS_METHODS.botItemsSetStatus]: AuthSettingsWriteScope,
+  [WS_METHODS.botSuggestionsAct]: AuthSettingsWriteScope,
+  [WS_METHODS.botsRunUpkeep]: AuthSettingsWriteScope,
   // Spends the stored translation API keys.
   [WS_METHODS.translationTranslate]: AuthOrchestrationOperateScope,
   [WS_METHODS.serverCheckSecretSource]: AuthSettingsWriteScope,

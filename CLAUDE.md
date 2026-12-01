@@ -217,6 +217,12 @@ Features:
   registered in `McpHttpServer.ts`, mocked in `AgentContextBudget.test.ts`). The owner uses the `/bot-items`
   page (`bots/BotItemsPage.tsx`, route `_chat.bot-items.tsx`, opened from the Bots header) via RPCs
   `bots.items.*`; an owner comment or status change is queued into the item's chat as "[T4 item mail]".
+  Upkeep (Orca's Look around and Tidy-up): `bots/BotUpkeep.ts`, ticking on the `Scheduler` ("bot-upkeep").
+  Bot fields `lookAround` / `tidyUp` (absent = on with defaults, as in Orca); each local-time slot runs once
+  (recorded in `t4_bot_upkeep`) in one "<bot> · Upkeep" chat per bot, as a fresh session. Look-around runs
+  leave Suggestions via MCP `t4_bot_suggest` (`t4_bot_suggestions` table); the Bot items page lists them with
+  Start (sends the ask to a new bot chat) / Dismiss, and the bot dialog edits the schedules and runs either now
+  (`BotUpkeepFields.tsx`, RPCs `bots.suggestions.*`, `bots.runUpkeep`).
 - Terminal font picker: already upstream (`TypographySettings.tsx`, `FontFamilyPicker.tsx`).
 
 ## Desktop dev

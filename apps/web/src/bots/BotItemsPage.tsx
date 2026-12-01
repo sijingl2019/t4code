@@ -6,10 +6,11 @@ import {
   type BotItem,
   type BotItemDetails,
   type BotItemStatus,
+  type BotSuggestion,
   type EnvironmentId,
 } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
-import { MessageSquareIcon, RefreshCwIcon } from "lucide-react";
+import { LightbulbIcon, MessageSquareIcon, RefreshCwIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "../components/ui/button";
@@ -75,6 +76,7 @@ function BotItemsList({ environmentId }: { environmentId: EnvironmentId }) {
   const [items, setItems] = useState<ReadonlyArray<BotItem> | null>(null);
   const [includeClosed, setIncludeClosed] = useState(false);
   const [openKey, setOpenKey] = useState<string | null>(null);
+  const suggestions = useBotSuggestions(environmentId);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- items live in the server's store; read them when the page opens or the filter changes
   useEffect(() => {
@@ -88,9 +90,12 @@ function BotItemsList({ environmentId }: { environmentId: EnvironmentId }) {
   }, [environmentId, includeClosed, listItems]);
 
   const refresh = () =>
-    void listItems({ environmentId, input: { includeClosed } }).then((result) => {
-      if (result._tag === "Success") setItems(result.value);
-    });
+    void Promise.all([
+      listItems({ environmentId, input: { includeClosed } }).then((result) => {
+        if (result._tag === "Success") setItems(result.value);
+      }),
+      suggestions.reload(),
+    ]);
 
   const replace = (next: BotItem) =>
     setItems(
@@ -130,6 +135,15 @@ function BotItemsList({ environmentId }: { environmentId: EnvironmentId }) {
               <h2 className="text-sm font-medium">
                 {bot.avatar} {bot.name}
               </h2>
+              {suggestions.list
+                .filter((suggestion) => suggestion.botId === bot.id)
+                .map((suggestion) => (
+                  <BotSuggestionRow
+                    key={suggestion.id}
+                    suggestion={suggestion}
+                    onAct={(action) => void suggestions.act(suggestion.id, action)}
+                  />
+                ))}
               {own.length === 0 ? (
                 <p className="text-xs text-muted-foreground">Nothing in progress.</p>
               ) : (
@@ -151,6 +165,72 @@ function BotItemsList({ environmentId }: { environmentId: EnvironmentId }) {
           );
         })
       )}
+    </div>
+  );
+}
+
+/** Open suggestions from look-around runs; Start sends one's ask to a new chat of its bot. */
+function useBotSuggestions(environmentId: EnvironmentId) {
+  const listSuggestions = useAtomCommand(serverEnvironment.listBotSuggestions);
+  const actOn = useAtomCommand(serverEnvironment.actOnBotSuggestion, { reportFailure: true });
+  const navigate = useNavigate();
+  const [list, setList] = useState<ReadonlyArray<BotSuggestion>>([]);
+  const reload = () =>
+    listSuggestions({ environmentId, input: {} }).then((result) => {
+      if (result._tag === "Success") setList(result.value);
+    });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- suggestions live in the server's store; read them when the page opens
+  useEffect(() => {
+    let cancelled = false;
+    void listSuggestions({ environmentId, input: {} }).then((result) => {
+      if (!cancelled && result._tag === "Success") setList(result.value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [environmentId, listSuggestions]);
+  const act = async (id: number, action: "start" | "dismiss") => {
+    const result = await actOn({ environmentId, input: { id, action } });
+    if (result._tag !== "Success") return;
+    setList((current) => current.filter((suggestion) => suggestion.id !== id));
+    if (result.value !== null) {
+      void navigate({
+        to: "/$environmentId/$threadId",
+        params: buildThreadRouteParams(scopeThreadRef(environmentId, result.value)),
+      });
+    }
+  };
+  return { list, reload, act };
+}
+
+function BotSuggestionRow(props: {
+  suggestion: BotSuggestion;
+  onAct: (action: "start" | "dismiss") => void;
+}) {
+  const { suggestion } = props;
+  return (
+    <div className="flex items-start gap-2 rounded-md border border-dashed px-3 py-2 text-sm">
+      <LightbulbIcon className="mt-0.5 size-4 shrink-0 text-warning" />
+      <div className="min-w-0 flex-1">
+        <p className="font-medium">{suggestion.title}</p>
+        <p className="text-xs text-muted-foreground">{suggestion.why}</p>
+        {suggestion.link ? (
+          <a
+            href={suggestion.link}
+            target="_blank"
+            rel="noreferrer"
+            className="block truncate text-xs underline"
+          >
+            {suggestion.link}
+          </a>
+        ) : null}
+      </div>
+      <Button size="sm" onClick={() => props.onAct("start")}>
+        Start
+      </Button>
+      <Button size="sm" variant="ghost" onClick={() => props.onAct("dismiss")}>
+        Dismiss
+      </Button>
     </div>
   );
 }

@@ -54,6 +54,7 @@ const BOT_RULES = [
   "- Unless SOUL.md says otherwise, hand code work to a worker instead of doing it yourself: work out the project (`t3_project_list`), check for a thread already on it (`t3_thread_list`), then start a worker there with `t3_thread_launch` or message the one already on it. Do not read that project's files yourself first. A vague bug report is code work too: start a worker that only investigates. Ask one short question only if you can't tell which project.",
   "- Answer questions and small lookups yourself; don't start a worker for them.",
   "- Whoever opens a pull request owns it until it is ready to merge (checks green, review asks answered). Normally that is the worker: say so in its task.",
+  "- Look around: on a schedule, a separate read-only run of you suggests next steps for your owner's Suggestions list (`t4_bot_suggest`, only in that run). Overnight, a Tidy-up run tidies MEMORY.md. Your owner sets both in the bot's settings; if they ask you to change them, tell them where.",
   "- For anything later or recurring, use a scheduled task, never your own loop or sleep (it stops when this session ends). Confirm in plain words what will start it and where its results go.",
   `- To stay silent (for example a scheduled run that found nothing), your entire final message is exactly ${BOT_QUIET_MARKER}. One short line for your owner may come before it.`,
 ];

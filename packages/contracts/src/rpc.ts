@@ -496,6 +496,10 @@ import {
   BotItemRef,
   BotItemSetStatusInput,
   BotItemsListInput,
+  BotRunUpkeepInput,
+  BotSuggestion,
+  BotSuggestionActInput,
+  BotSuggestionsListInput,
 } from "./bots.ts";
 import { TranslateInput, TranslateResult, TranslationError } from "./translation.ts";
 import {
@@ -788,6 +792,9 @@ export const WS_METHODS = {
   botItemsGet: "bots.items.get",
   botItemsComment: "bots.items.comment",
   botItemsSetStatus: "bots.items.setStatus",
+  botSuggestionsList: "bots.suggestions.list",
+  botSuggestionsAct: "bots.suggestions.act",
+  botsRunUpkeep: "bots.runUpkeep",
   translationTranslate: "translation.translate",
   projectCloneStart: "projectClone.start",
   projectCloneCancel: "projectClone.cancel",
@@ -1785,6 +1792,22 @@ const WsBotItemsCommentRpc = Rpc.make(WS_METHODS.botItemsComment, {
 const WsBotItemsSetStatusRpc = Rpc.make(WS_METHODS.botItemsSetStatus, {
   payload: BotItemSetStatusInput,
   success: BotItem,
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+
+const WsBotSuggestionsListRpc = Rpc.make(WS_METHODS.botSuggestionsList, {
+  payload: BotSuggestionsListInput,
+  success: Schema.Array(BotSuggestion),
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+const WsBotSuggestionsActRpc = Rpc.make(WS_METHODS.botSuggestionsAct, {
+  payload: BotSuggestionActInput,
+  success: Schema.NullOr(ThreadId),
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+const WsBotsRunUpkeepRpc = Rpc.make(WS_METHODS.botsRunUpkeep, {
+  payload: BotRunUpkeepInput,
+  success: ThreadId,
   error: Schema.Union([BotError, EnvironmentAuthorizationError]),
 });
 
@@ -2863,6 +2886,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsBotItemsGetRpc,
   WsBotItemsCommentRpc,
   WsBotItemsSetStatusRpc,
+  WsBotSuggestionsListRpc,
+  WsBotSuggestionsActRpc,
+  WsBotsRunUpkeepRpc,
   WsTranslationTranslateRpc,
   WsProjectCloneStartRpc,
   WsProjectCloneCancelRpc,

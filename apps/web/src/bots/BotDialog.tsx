@@ -1,6 +1,12 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { DEFAULT_BOT_AVATAR, type Bot, type EnvironmentId } from "@t3tools/contracts";
+import {
+  botLookAround,
+  botTidyUp,
+  DEFAULT_BOT_AVATAR,
+  type Bot,
+  type EnvironmentId,
+} from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -19,6 +25,7 @@ import { Textarea } from "~/components/ui/textarea";
 import { serverEnvironment } from "~/state/server";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { buildThreadRouteParams } from "~/threadRoutes";
+import { BotUpkeepFields } from "./BotUpkeepFields";
 
 /**
  * Creates a bot (`bot` omitted) or edits one: its name and avatar, and the SOUL.md and MEMORY.md in
@@ -43,6 +50,8 @@ export function BotDialog(props: {
   const [loaded, setLoaded] = useState<{ soul: string; memory: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [lookAround, setLookAround] = useState(bot ? botLookAround(bot) : null);
+  const [tidyUp, setTidyUp] = useState(bot ? botTidyUp(bot) : null);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads SOUL.md and MEMORY.md from the bot's home on the server when the dialog opens
   useEffect(() => {
@@ -82,6 +91,8 @@ export function BotDialog(props: {
         ...(avatar !== bot.avatar ? { avatar } : {}),
         ...(soul !== null && soul !== loaded?.soul ? { soul } : {}),
         ...(memory !== null && memory !== loaded?.memory ? { memory } : {}),
+        ...(lookAround && lookAround !== botLookAround(bot) ? { lookAround } : {}),
+        ...(tidyUp && tidyUp !== botTidyUp(bot) ? { tidyUp } : {}),
       },
     });
     setBusy(false);
@@ -153,6 +164,17 @@ export function BotDialog(props: {
                   onChange={(event) => setMemory(event.target.value)}
                 />
               </label>
+            ) : null}
+            {bot && lookAround && tidyUp ? (
+              <BotUpkeepFields
+                environmentId={environmentId}
+                botId={bot.id}
+                lookAround={lookAround}
+                tidyUp={tidyUp}
+                onLookAroundChange={setLookAround}
+                onTidyUpChange={setTidyUp}
+                onRan={props.onClose}
+              />
             ) : null}
           </div>
         </DialogPanel>

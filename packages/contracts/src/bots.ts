@@ -23,6 +23,50 @@ const BotName = TrimmedNonEmptyString.check(
 
 const BotFolder = TrimmedNonEmptyString.check(Schema.isPattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/));
 
+/** Local hours each Look around preset runs at; nothing runs at night. */
+export const LOOK_AROUND_EVERY = {
+  "every-4h": [8, 12, 16, 20],
+  "every-2h": [8, 10, 12, 14, 16, 18, 20],
+  "twice-daily": [8, 13],
+  mornings: [8],
+} as const satisfies Record<string, ReadonlyArray<number>>;
+export const LOOK_AROUND_EVERY_LABELS: Record<keyof typeof LOOK_AROUND_EVERY, string> = {
+  "every-4h": "Every 4 hours, 8 AM to 8 PM",
+  "every-2h": "Every 2 hours, 8 AM to 8 PM",
+  "twice-daily": "Twice a day, 8 AM and 1 PM",
+  mornings: "Each morning at 8 AM",
+};
+
+/** Look around: a read-only run of the bot that leaves Suggestions for its owner. */
+export const BotLookAround = Schema.Struct({
+  on: Schema.Boolean,
+  every: Schema.Literals(["every-4h", "every-2h", "twice-daily", "mornings"]),
+  weekdaysOnly: Schema.Boolean,
+  /** What to look for, in the owner's words; empty means anything waiting on them. */
+  focus: Schema.String.check(Schema.isMaxLength(500)),
+});
+export type BotLookAround = typeof BotLookAround.Type;
+
+/** Tidy-up: the bot tidies its own MEMORY.md between 3 and 8 AM. */
+export const BotTidyUp = Schema.Struct({
+  on: Schema.Boolean,
+  every: Schema.Literals(["night", "week"]),
+});
+export type BotTidyUp = typeof BotTidyUp.Type;
+
+const LOOK_AROUND_DEFAULTS: BotLookAround = {
+  on: true,
+  every: "every-4h",
+  weekdaysOnly: true,
+  focus: "",
+};
+const TIDY_UP_DEFAULTS: BotTidyUp = { on: true, every: "night" };
+
+/** Absent means on with the defaults, as in Orca. */
+export const botLookAround = (bot: Pick<Bot, "lookAround">) =>
+  bot.lookAround ?? LOOK_AROUND_DEFAULTS;
+export const botTidyUp = (bot: Pick<Bot, "tidyUp">) => bot.tidyUp ?? TIDY_UP_DEFAULTS;
+
 export const Bot = Schema.Struct({
   id: TrimmedNonEmptyString,
   name: BotName,
@@ -31,6 +75,8 @@ export const Bot = Schema.Struct({
   /** The T4 project whose workspace root is the home folder. */
   projectId: ProjectId,
   avatar: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed(DEFAULT_BOT_AVATAR))),
+  lookAround: Schema.optional(BotLookAround),
+  tidyUp: Schema.optional(BotTidyUp),
   createdAt: IsoDateTime,
 });
 export type Bot = typeof Bot.Type;
@@ -51,6 +97,8 @@ export const BotUpdateInput = Schema.Struct({
   avatar: Schema.optional(Schema.String),
   soul: Schema.optional(Schema.String),
   memory: Schema.optional(Schema.String),
+  lookAround: Schema.optional(BotLookAround),
+  tidyUp: Schema.optional(BotTidyUp),
 });
 export type BotUpdateInput = typeof BotUpdateInput.Type;
 
@@ -178,3 +226,34 @@ export const BotItemSetStatusInput = Schema.Struct({
   status: BotItemStatus,
 });
 export type BotItemSetStatusInput = typeof BotItemSetStatusInput.Type;
+
+/** A next step a look-around run left for the owner. */
+export const BotSuggestion = Schema.Struct({
+  id: Schema.Int,
+  botId: TrimmedNonEmptyString,
+  title: Schema.String,
+  why: Schema.String,
+  /** The message the owner would send the bot to do it; Start sends it to a new chat. */
+  ask: Schema.String,
+  link: Schema.String,
+  state: Schema.Literals(["open", "started", "dismissed"]),
+  createdAt: IsoDateTime,
+});
+export type BotSuggestion = typeof BotSuggestion.Type;
+
+export const BotSuggestionsListInput = Schema.Struct({
+  botId: Schema.optional(TrimmedNonEmptyString),
+});
+export type BotSuggestionsListInput = typeof BotSuggestionsListInput.Type;
+
+export const BotSuggestionActInput = Schema.Struct({
+  id: Schema.Int,
+  action: Schema.Literals(["start", "dismiss"]),
+});
+export type BotSuggestionActInput = typeof BotSuggestionActInput.Type;
+
+export const BotRunUpkeepInput = Schema.Struct({
+  id: TrimmedNonEmptyString,
+  kind: Schema.Literals(["look", "tidy"]),
+});
+export type BotRunUpkeepInput = typeof BotRunUpkeepInput.Type;

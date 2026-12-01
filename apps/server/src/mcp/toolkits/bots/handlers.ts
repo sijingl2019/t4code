@@ -7,6 +7,7 @@ import {
 import * as Effect from "effect/Effect";
 
 import * as BotItemService from "../../../bots/BotItemService.ts";
+import * as BotUpkeep from "../../../bots/BotUpkeep.ts";
 import * as ServerSettingsModule from "../../../serverSettings.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import { loadCaller, unavailable } from "../../threadAccess.ts";
@@ -74,6 +75,13 @@ export const layer = McpToolAccess.toLayer(BotsToolkit, {
       return yield* items
         .update(bot.id, input.number, "bot", { links: input.refs.map(linkOf) })
         .pipe(Effect.mapError(refused));
+    }),
+  ),
+  t4_bot_suggest: McpToolAccess.actsAsCaller((input) =>
+    Effect.gen(function* () {
+      const { bot } = yield* callingBot();
+      const upkeep = yield* BotUpkeep.BotUpkeep;
+      return yield* upkeep.suggest(bot.id, input).pipe(Effect.mapError(refused));
     }),
   ),
 });

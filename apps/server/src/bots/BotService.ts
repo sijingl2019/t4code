@@ -160,6 +160,8 @@ export const layer = Layer.effect(
           ...(input.avatar === undefined
             ? {}
             : { avatar: input.avatar.trim() || DEFAULT_BOT_AVATAR }),
+          ...(input.lookAround === undefined ? {} : { lookAround: input.lookAround }),
+          ...(input.tidyUp === undefined ? {} : { tidyUp: input.tidyUp }),
         };
         const folder = home(next);
         yield* Effect.tryPromise({
@@ -180,6 +182,13 @@ export const layer = Layer.effect(
               projectIcon: emojiIcon(next.avatar),
             })
             .pipe(Effect.mapError(fail));
+        }
+        if (
+          next.name !== bot.name ||
+          next.avatar !== bot.avatar ||
+          input.lookAround !== undefined ||
+          input.tidyUp !== undefined
+        ) {
           yield* saveBots(settings.bots.map((entry) => (entry.id === bot.id ? next : entry)));
         }
         return next;
