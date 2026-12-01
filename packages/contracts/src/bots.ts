@@ -91,3 +91,90 @@ export function botForProject(
 ): Bot | undefined {
   return bots?.find((bot) => bot.projectId === projectId);
 }
+
+/** Waiting: its work waits on something outside the bot and its owner; Needs you waits on the owner. */
+export const BOT_ITEM_STATUSES = [
+  "planned",
+  "working",
+  "waiting",
+  "needs_you",
+  "done",
+  "canceled",
+] as const;
+export const BotItemStatus = Schema.Literals(BOT_ITEM_STATUSES);
+export type BotItemStatus = typeof BotItemStatus.Type;
+export const isOpenBotItemStatus = (status: BotItemStatus) =>
+  status !== "done" && status !== "canceled";
+
+/** One decision put to the owner; each option becomes a quick-reply button. */
+export const BotItemAsk = Schema.Struct({
+  question: TrimmedNonEmptyString,
+  options: Schema.Array(TrimmedNonEmptyString),
+  /** Index into `options`. */
+  recommended: Schema.optional(Schema.Int),
+});
+export type BotItemAsk = typeof BotItemAsk.Type;
+
+export const BotItemLink = Schema.Struct({
+  kind: Schema.Literals(["thread", "url", "file"]),
+  ref: TrimmedNonEmptyString,
+});
+export type BotItemLink = typeof BotItemLink.Type;
+
+export const BotItemEvent = Schema.Struct({
+  id: Schema.Int,
+  kind: Schema.Literals(["created", "status", "comment", "edit", "link"]),
+  actor: Schema.Literals(["bot", "owner"]),
+  text: Schema.String,
+  status: Schema.optional(BotItemStatus),
+  createdAt: IsoDateTime,
+});
+export type BotItemEvent = typeof BotItemEvent.Type;
+
+export const BotItem = Schema.Struct({
+  botId: TrimmedNonEmptyString,
+  number: Schema.Int,
+  title: TrimmedNonEmptyString,
+  description: Schema.String,
+  doneMeans: Schema.String,
+  status: BotItemStatus,
+  /** What a Waiting item waits on. */
+  waitingOn: Schema.String,
+  /** The bot chat that owns the item; the owner's comments are mailed there. */
+  threadId: Schema.NullOr(ThreadId),
+  /** Questions still waiting on the owner. */
+  asks: Schema.Array(BotItemAsk),
+  links: Schema.Array(BotItemLink),
+  version: Schema.Int,
+  createdAt: IsoDateTime,
+  updatedAt: IsoDateTime,
+});
+export type BotItem = typeof BotItem.Type;
+
+export const BotItemDetails = Schema.Struct({
+  item: BotItem,
+  events: Schema.Array(BotItemEvent),
+});
+export type BotItemDetails = typeof BotItemDetails.Type;
+
+export const BotItemsListInput = Schema.Struct({
+  /** Omitted lists every bot's items. */
+  botId: Schema.optional(TrimmedNonEmptyString),
+  includeClosed: Schema.optional(Schema.Boolean),
+});
+export type BotItemsListInput = typeof BotItemsListInput.Type;
+
+export const BotItemRef = Schema.Struct({ botId: TrimmedNonEmptyString, number: Schema.Int });
+export type BotItemRef = typeof BotItemRef.Type;
+
+export const BotItemCommentInput = Schema.Struct({
+  ...BotItemRef.fields,
+  text: TrimmedNonEmptyString,
+});
+export type BotItemCommentInput = typeof BotItemCommentInput.Type;
+
+export const BotItemSetStatusInput = Schema.Struct({
+  ...BotItemRef.fields,
+  status: BotItemStatus,
+});
+export type BotItemSetStatusInput = typeof BotItemSetStatusInput.Type;

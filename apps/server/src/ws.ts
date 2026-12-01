@@ -255,6 +255,7 @@ import * as ProjectCloneTracker from "./project/ProjectCloneTracker.ts";
 import * as OnesIssueService from "./issues/IssueService.ts";
 import * as MemoryService from "./memory/MemoryService.ts";
 import * as BotService from "./bots/BotService.ts"; // t4code
+import * as BotItemService from "./bots/BotItemService.ts"; // t4code
 import { translateText } from "./translation/translate.ts";
 import * as RepositoryIdentityResolver from "./project/RepositoryIdentityResolver.ts";
 import * as WorktreeSetupTracker from "./project/WorktreeSetupTracker.ts";
@@ -1564,6 +1565,7 @@ export const layerWsRpc = (
       const issueService = yield* OnesIssueService.IssueService;
       const memoryService = yield* MemoryService.MemoryService;
       const botService = yield* BotService.BotService; // t4code
+      const botItems = yield* BotItemService.BotItemService; // t4code
       const repositoryIdentityResolver =
         yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
       const projectEnrichment = yield* ProjectEnrichmentService.ProjectEnrichmentService;
@@ -3153,6 +3155,12 @@ export const layerWsRpc = (
         [WS_METHODS.botsUpdate]: (input) => botService.update(input),
         [WS_METHODS.botsDelete]: (input) => botService.remove(input.id),
         [WS_METHODS.botsGet]: (input) => botService.get(input.id),
+        [WS_METHODS.botItemsList]: (input) => botItems.list(input),
+        [WS_METHODS.botItemsGet]: (input) => botItems.get(input.botId, input.number),
+        [WS_METHODS.botItemsComment]: (input) =>
+          botItems.update(input.botId, input.number, "owner", { comment: input.text }),
+        [WS_METHODS.botItemsSetStatus]: (input) =>
+          botItems.update(input.botId, input.number, "owner", { status: input.status }),
         [WS_METHODS.translationTranslate]: (input) =>
           serverSettings.getSettings.pipe(
             Effect.mapError((cause) => new TranslationError({ detail: String(cause) })),

@@ -291,6 +291,10 @@ const RPC_AGGREGATES = {
   [WS_METHODS.botsUpdate]: "bots",
   [WS_METHODS.botsDelete]: "bots",
   [WS_METHODS.botsGet]: "bots",
+  [WS_METHODS.botItemsList]: "bots",
+  [WS_METHODS.botItemsGet]: "bots",
+  [WS_METHODS.botItemsComment]: "bots",
+  [WS_METHODS.botItemsSetStatus]: "bots",
   [WS_METHODS.translationTranslate]: "translation",
 } as const satisfies Readonly<Record<WsRpcMethod, string>>;
 

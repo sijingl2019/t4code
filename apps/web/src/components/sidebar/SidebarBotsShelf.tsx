@@ -1,5 +1,6 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
-import { PlusIcon } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
+import { ListTodoIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { BotDialog } from "../../bots/BotDialog";
@@ -21,6 +22,7 @@ export function useBotProjectKeys(): ReadonlySet<string> {
 export function SidebarBotsShelfHeader(props: { className?: string | undefined }) {
   const environmentId = usePrimaryEnvironmentId();
   const [creating, setCreating] = useState(false);
+  const navigate = useNavigate();
   return (
     <li
       className={cn(
@@ -30,14 +32,24 @@ export function SidebarBotsShelfHeader(props: { className?: string | undefined }
     >
       Bots
       {environmentId ? (
-        <Button
-          size="icon-xs"
-          variant="ghost-muted"
-          aria-label="New bot"
-          onClick={() => setCreating(true)}
-        >
-          <PlusIcon aria-hidden />
-        </Button>
+        <span className="flex items-center">
+          <Button
+            size="icon-xs"
+            variant="ghost-muted"
+            aria-label="Bot items"
+            onClick={() => void navigate({ to: "/bot-items" })}
+          >
+            <ListTodoIcon aria-hidden />
+          </Button>
+          <Button
+            size="icon-xs"
+            variant="ghost-muted"
+            aria-label="New bot"
+            onClick={() => setCreating(true)}
+          >
+            <PlusIcon aria-hidden />
+          </Button>
+        </span>
       ) : null}
       {creating && environmentId ? (
         <BotDialog environmentId={environmentId} onClose={() => setCreating(false)} />

@@ -211,6 +211,12 @@ Features:
   folder list under a "Bots" header with a New bot button (`sidebar/SidebarBotsShelf.tsx`, lines marked
   `t4code` in `Sidebar.tsx`); a bot folder's "…" → Edit opens `bots/BotDialog.tsx` (`ProjectFolderMenu.tsx`).
   Wiring follows the `memory.*` RPC lines. Delete removes the project and threads but keeps the home folder.
+  Items (Orca's bot items): `bots/BotItemService.ts`, self-created `t4_bot_items` / `t4_bot_item_events`
+  tables in `statev2.sqlite`; statuses planned/working/waiting/needs_you/done/canceled, asks with option
+  buttons. Bots use MCP tools `t4_bot_item_add/list/show/set/link` (`mcp/toolkits/bots/`, thread-only;
+  registered in `McpHttpServer.ts`, mocked in `AgentContextBudget.test.ts`). The owner uses the `/bot-items`
+  page (`bots/BotItemsPage.tsx`, route `_chat.bot-items.tsx`, opened from the Bots header) via RPCs
+  `bots.items.*`; an owner comment or status change is queued into the item's chat as "[T4 item mail]".
 - Terminal font picker: already upstream (`TypographySettings.tsx`, `FontFamilyPicker.tsx`).
 
 ## Desktop dev

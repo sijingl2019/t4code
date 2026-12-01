@@ -1,0 +1,111 @@
+import {
+  BotItem,
+  BotItemAsk,
+  BotItemDetails,
+  BotItemStatus,
+  OrchestratorMcpFailure,
+  TrimmedNonEmptyString,
+} from "@t3tools/contracts";
+import * as Schema from "effect/Schema";
+import { McpSchema, Tool, Toolkit } from "effect/ai";
+
+import * as BotItemService from "../../../bots/BotItemService.ts";
+import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
+import * as ServerSettingsModule from "../../../serverSettings.ts";
+import * as McpInvocationContext from "../../McpInvocationContext.ts";
+
+const shared = {
+  failure: OrchestratorMcpFailure,
+  failureMode: "return" as const,
+  dependencies: [
+    McpInvocationContext.McpInvocationContext,
+    ThreadManagementService.ThreadManagementService,
+    ServerSettingsModule.ServerSettingsService,
+    BotItemService.BotItemService,
+  ],
+};
+
+const ItemNumber = Schema.Int.annotate({ description: "The item's number." });
+
+const BotItemAddTool = Tool.make("t4_bot_item_add", {
+  ...shared,
+  success: BotItem,
+  description:
+    "Bots only. Add an item for one deliverable or decision your owner cares about; this chat owns it. Starts In progress.",
+  parameters: Schema.Struct({
+    title: TrimmedNonEmptyString,
+    doneMeans: Schema.optional(Schema.String),
+    description: Schema.optional(Schema.String),
+  }),
+})
+  .annotate(Tool.Title, "Add bot item")
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients)
+  .annotate(Tool.Destructive, false);
+
+const BotItemListTool = Tool.make("t4_bot_item_list", {
+  ...shared,
+  success: Schema.Array(BotItem),
+  description: "Bots only. Your open items; `all` adds done and canceled ones.",
+  parameters: Schema.Struct({ all: Schema.optional(Schema.Boolean) }),
+})
+  .annotate(Tool.Title, "List bot items")
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients)
+  .annotate(Tool.Readonly, true)
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.Idempotent, true);
+
+const BotItemShowTool = Tool.make("t4_bot_item_show", {
+  ...shared,
+  success: BotItemDetails,
+  description: "Bots only. One item with its comments and history, and its `version`.",
+  parameters: Schema.Struct({ number: ItemNumber }),
+})
+  .annotate(Tool.Title, "Show bot item")
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients)
+  .annotate(Tool.Readonly, true)
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.Idempotent, true);
+
+const BotItemSetTool = Tool.make("t4_bot_item_set", {
+  ...shared,
+  success: BotItem,
+  description:
+    "Bots only. Change an item. `status` needs_you with `asks` puts questions to your owner (one decision each, options become buttons); waiting needs `waitingOn`; done when its done-means is met; canceled with a `comment` saying why. `comment` adds a comment. Pass `expectedVersion` from t4_bot_item_show when the update depends on what you read.",
+  parameters: Schema.Struct({
+    number: ItemNumber,
+    status: Schema.optional(BotItemStatus),
+    comment: Schema.optional(TrimmedNonEmptyString),
+    asks: Schema.optional(Schema.Array(BotItemAsk)),
+    waitingOn: Schema.optional(TrimmedNonEmptyString),
+    title: Schema.optional(TrimmedNonEmptyString),
+    description: Schema.optional(Schema.String),
+    doneMeans: Schema.optional(Schema.String),
+    expectedVersion: Schema.optional(Schema.Int),
+  }),
+})
+  .annotate(Tool.Title, "Set bot item")
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients)
+  .annotate(Tool.Destructive, false);
+
+const BotItemLinkTool = Tool.make("t4_bot_item_link", {
+  ...shared,
+  success: BotItem,
+  description:
+    "Bots only. Link an item to the threads working on it (thread ids), pull requests or pages (URLs), or files (absolute paths).",
+  parameters: Schema.Struct({
+    number: ItemNumber,
+    refs: Schema.Array(TrimmedNonEmptyString),
+  }),
+})
+  .annotate(Tool.Title, "Link bot item")
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients)
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.Idempotent, true);
+
+export const BotsToolkit = Toolkit.make(
+  BotItemAddTool,
+  BotItemListTool,
+  BotItemShowTool,
+  BotItemSetTool,
+  BotItemLinkTool,
+);

@@ -96,6 +96,7 @@ import * as DeviceService from "./device/DeviceService.ts";
 import * as OnesIssueService from "./issues/IssueService.ts";
 import * as MemoryService from "./memory/MemoryService.ts";
 import * as BotService from "./bots/BotService.ts";
+import * as BotItemService from "./bots/BotItemService.ts";
 import * as DocumentText from "./provider/DocumentText.ts";
 import * as DirectEndpoints from "./environment/DirectEndpoints.ts";
 import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
@@ -928,6 +929,7 @@ const layerUnusedConfigRpcServices = Layer.mergeAll(
   Layer.mock(OnesIssueService.IssueService)({}),
   Layer.mock(MemoryService.MemoryService)({}),
   Layer.mock(BotService.BotService)({}),
+  Layer.mock(BotItemService.BotItemService)({}),
   FeatureFlags.layerTest(),
 );
 

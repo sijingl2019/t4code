@@ -1,0 +1,79 @@
+import {
+  botForProject,
+  OrchestratorMcpFailure,
+  type BotError,
+  type BotItemLink,
+} from "@t3tools/contracts";
+import * as Effect from "effect/Effect";
+
+import * as BotItemService from "../../../bots/BotItemService.ts";
+import * as ServerSettingsModule from "../../../serverSettings.ts";
+import * as McpToolAccess from "../../McpToolAccess.ts";
+import { loadCaller, unavailable } from "../../threadAccess.ts";
+import { BotsToolkit } from "./tools.ts";
+
+const refused = (error: BotError) =>
+  new OrchestratorMcpFailure({ code: "invalid_request", message: error.message });
+
+/** The bot whose home project the calling chat runs in. */
+const callingBot = Effect.fn("mcp.bots.callingBot")(function* () {
+  const { caller } = yield* loadCaller();
+  const settings = yield* (yield* ServerSettingsModule.ServerSettingsService).getSettings.pipe(
+    Effect.mapError(unavailable),
+  );
+  const bot = caller ? botForProject(settings.bots, caller.projectId) : undefined;
+  if (caller === undefined || bot === undefined) {
+    return yield* new OrchestratorMcpFailure({
+      code: "invalid_request",
+      message: "Only a bot's chat can use bot items.",
+    });
+  }
+  return { bot, threadId: caller.id };
+});
+
+const linkOf = (ref: string): BotItemLink => ({
+  kind: /^https?:\/\//.test(ref) ? "url" : /[\\/]/.test(ref) ? "file" : "thread",
+  ref,
+});
+
+export const layer = McpToolAccess.toLayer(BotsToolkit, {
+  t4_bot_item_add: McpToolAccess.actsAsCaller((input) =>
+    Effect.gen(function* () {
+      const { bot, threadId } = yield* callingBot();
+      const items = yield* BotItemService.BotItemService;
+      return yield* items.add(bot.id, threadId, input).pipe(Effect.mapError(refused));
+    }),
+  ),
+  t4_bot_item_list: McpToolAccess.readsAsCaller((input) =>
+    Effect.gen(function* () {
+      const { bot } = yield* callingBot();
+      const items = yield* BotItemService.BotItemService;
+      return yield* items
+        .list({ botId: bot.id, includeClosed: input.all })
+        .pipe(Effect.mapError(refused));
+    }),
+  ),
+  t4_bot_item_show: McpToolAccess.readsAsCaller((input) =>
+    Effect.gen(function* () {
+      const { bot } = yield* callingBot();
+      const items = yield* BotItemService.BotItemService;
+      return yield* items.get(bot.id, input.number).pipe(Effect.mapError(refused));
+    }),
+  ),
+  t4_bot_item_set: McpToolAccess.actsAsCaller(({ number, ...patch }) =>
+    Effect.gen(function* () {
+      const { bot } = yield* callingBot();
+      const items = yield* BotItemService.BotItemService;
+      return yield* items.update(bot.id, number, "bot", patch).pipe(Effect.mapError(refused));
+    }),
+  ),
+  t4_bot_item_link: McpToolAccess.actsAsCaller((input) =>
+    Effect.gen(function* () {
+      const { bot } = yield* callingBot();
+      const items = yield* BotItemService.BotItemService;
+      return yield* items
+        .update(bot.id, input.number, "bot", { links: input.refs.map(linkOf) })
+        .pipe(Effect.mapError(refused));
+    }),
+  ),
+});

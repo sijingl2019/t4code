@@ -2158,6 +2158,22 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:bots:get",
       tag: WS_METHODS.botsGet,
     }),
+    listBotItems: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:items-list",
+      tag: WS_METHODS.botItemsList,
+    }),
+    getBotItem: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:items-get",
+      tag: WS_METHODS.botItemsGet,
+    }),
+    commentBotItem: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:items-comment",
+      tag: WS_METHODS.botItemsComment,
+    }),
+    setBotItemStatus: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:items-set-status",
+      tag: WS_METHODS.botItemsSetStatus,
+    }),
     translateText: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:translation:translate",
       tag: WS_METHODS.translationTranslate,

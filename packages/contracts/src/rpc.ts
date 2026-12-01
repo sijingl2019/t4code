@@ -490,6 +490,12 @@ import {
   BotError,
   BotIdInput,
   BotUpdateInput,
+  BotItem,
+  BotItemCommentInput,
+  BotItemDetails,
+  BotItemRef,
+  BotItemSetStatusInput,
+  BotItemsListInput,
 } from "./bots.ts";
 import { TranslateInput, TranslateResult, TranslationError } from "./translation.ts";
 import {
@@ -778,6 +784,10 @@ export const WS_METHODS = {
   botsUpdate: "bots.update",
   botsDelete: "bots.delete",
   botsGet: "bots.get",
+  botItemsList: "bots.items.list",
+  botItemsGet: "bots.items.get",
+  botItemsComment: "bots.items.comment",
+  botItemsSetStatus: "bots.items.setStatus",
   translationTranslate: "translation.translate",
   projectCloneStart: "projectClone.start",
   projectCloneCancel: "projectClone.cancel",
@@ -1754,6 +1764,27 @@ const WsBotsDeleteRpc = Rpc.make(WS_METHODS.botsDelete, {
 const WsBotsGetRpc = Rpc.make(WS_METHODS.botsGet, {
   payload: BotIdInput,
   success: BotDetails,
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+
+const WsBotItemsListRpc = Rpc.make(WS_METHODS.botItemsList, {
+  payload: BotItemsListInput,
+  success: Schema.Array(BotItem),
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+const WsBotItemsGetRpc = Rpc.make(WS_METHODS.botItemsGet, {
+  payload: BotItemRef,
+  success: BotItemDetails,
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+const WsBotItemsCommentRpc = Rpc.make(WS_METHODS.botItemsComment, {
+  payload: BotItemCommentInput,
+  success: BotItem,
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+const WsBotItemsSetStatusRpc = Rpc.make(WS_METHODS.botItemsSetStatus, {
+  payload: BotItemSetStatusInput,
+  success: BotItem,
   error: Schema.Union([BotError, EnvironmentAuthorizationError]),
 });
 
@@ -2828,6 +2859,10 @@ export const WsRpcGroup = RpcGroup.make(
   WsBotsUpdateRpc,
   WsBotsDeleteRpc,
   WsBotsGetRpc,
+  WsBotItemsListRpc,
+  WsBotItemsGetRpc,
+  WsBotItemsCommentRpc,
+  WsBotItemsSetStatusRpc,
   WsTranslationTranslateRpc,
   WsProjectCloneStartRpc,
   WsProjectCloneCancelRpc,
