@@ -16,6 +16,7 @@ import {
   type BotFromTemplateInput,
   type BotImportSource,
   type BotTemplate,
+  type ModelSelection,
 } from "@t3tools/contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -283,9 +284,9 @@ export const layer = Layer.effect(
         }
       });
 
-    const createFrom = (pkg: BotPackage, kickoff: string) =>
+    const createFrom = (pkg: BotPackage, kickoff: string, modelSelection?: ModelSelection | null) =>
       bots.create(
-        { name: pkg.name, avatar: pkg.avatar, soul: pkg.soul },
+        { name: pkg.name, avatar: pkg.avatar, soul: pkg.soul, modelSelection },
         { kickoff, prepare: applyPackage(pkg) },
       );
 
@@ -312,6 +313,7 @@ export const layer = Layer.effect(
           setup: templateSetup(template),
         },
         sourceKickoff(`you were made from the ${template.name} template.`),
+        input.modelSelection,
       );
     });
 

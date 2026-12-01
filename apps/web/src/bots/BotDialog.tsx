@@ -1,9 +1,10 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { DEFAULT_BOT_AVATAR, type EnvironmentId } from "@t3tools/contracts";
+import { DEFAULT_BOT_AVATAR, type EnvironmentId, type ModelSelection } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { BotAgentPicker } from "./BotAgentPicker";
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
@@ -31,13 +32,19 @@ export function BotDialog(props: { environmentId: EnvironmentId; onClose: () => 
   const [name, setName] = useState("");
   const [avatar, setAvatar] = useState(DEFAULT_BOT_AVATAR);
   const [soul, setSoul] = useState("");
+  const [agent, setAgent] = useState<ModelSelection | null>(null);
   const [busy, setBusy] = useState(false);
 
   const create = async () => {
     setBusy(true);
     const result = await createBot({
       environmentId,
-      input: { name, avatar, ...(soul.trim() ? { soul } : {}) },
+      input: {
+        name,
+        avatar,
+        ...(soul.trim() ? { soul } : {}),
+        ...(agent ? { modelSelection: agent } : {}),
+      },
     });
     setBusy(false);
     if (result._tag !== "Success") return;
@@ -76,6 +83,7 @@ export function BotDialog(props: { environmentId: EnvironmentId; onClose: () => 
                 onChange={(event) => setName(event.target.value)}
               />
             </div>
+            <BotAgentPicker environmentId={environmentId} value={agent} onChange={setAgent} />
             <label className="grid gap-1.5">
               <span className="text-xs font-medium text-muted-foreground">
                 SOUL.md: what it is for, how it talks, what it must never do

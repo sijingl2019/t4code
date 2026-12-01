@@ -5,7 +5,9 @@ import type {
   BotImportSource,
   BotTemplate,
   EnvironmentId,
+  ModelSelection,
 } from "@t3tools/contracts";
+import { BotAgentPicker } from "./BotAgentPicker";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -49,6 +51,7 @@ export function BotTemplatesDialog(props: { environmentId: EnvironmentId; onClos
   const [picked, setPicked] = useState<BotTemplate | null>(null);
   const [name, setName] = useState("");
   const [skills, setSkills] = useState<ReadonlyArray<string>>([]);
+  const [agent, setAgent] = useState<ModelSelection | null>(null);
   const [busy, setBusy] = useState(false);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the catalog ships with the server; read it when the dialog opens
@@ -73,7 +76,7 @@ export function BotTemplatesDialog(props: { environmentId: EnvironmentId; onClos
     setBusy(true);
     const result = await createFromTemplate({
       environmentId: props.environmentId,
-      input: { templateId: picked.id, name, skills },
+      input: { templateId: picked.id, name, skills, ...(agent ? { modelSelection: agent } : {}) },
     });
     setBusy(false);
     if (result._tag !== "Success") return;
@@ -131,6 +134,11 @@ export function BotTemplatesDialog(props: { environmentId: EnvironmentId; onClos
                   ))}
                 </div>
                 <Input value={name} onChange={(event) => setName(event.target.value)} />
+                <BotAgentPicker
+                  environmentId={props.environmentId}
+                  value={agent}
+                  onChange={setAgent}
+                />
                 {picked.skills.length > 0 ? (
                   <div className="grid gap-1">
                     <span className="text-xs text-muted-foreground">Skills</span>

@@ -26,6 +26,8 @@ import { useQuietThreadShells, useServerConfigs } from "../state/entities";
 import { serverEnvironment } from "../state/server";
 import { useAtomCommand } from "../state/use-atom-command";
 import { buildThreadRouteParams } from "../threadRoutes";
+import { ProjectDefaultsSettings } from "../components/settings/ProjectDefaultsSettings";
+import { SettingsScopeProvider } from "../components/settings/SettingsScopeContext";
 import { BotFeishuFields } from "./BotFeishuFields";
 import { BotToolsFields } from "./BotToolsFields";
 import { BotUpkeepFields } from "./BotUpkeepFields";
@@ -172,8 +174,21 @@ function OverviewTab(props: { environmentId: EnvironmentId; bot: Bot }) {
   }, [bot.id, environmentId, listItems, listSuggestions]);
 
   const needsYou = items.filter((item) => item.status === "needs_you");
+  const projectKey = useSidebarProjectGroups().find(
+    (entry) => entry.id === bot.projectId && entry.environmentId === environmentId,
+  )?.projectKey;
   return (
     <div className="grid gap-5">
+      {projectKey ? (
+        // The bot's agent is its home project's default model and permissions.
+        <SettingsScopeProvider
+          search={{ project: projectKey }}
+          onChange={() => {}}
+          singleEnvironment
+        >
+          <ProjectDefaultsSettings category="general" />
+        </SettingsScopeProvider>
+      ) : null}
       <div className="flex flex-wrap gap-2">
         {bot.homeThreadId ? (
           <Button size="sm" onClick={() => openThread(bot.homeThreadId!)}>

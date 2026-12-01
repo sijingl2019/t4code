@@ -302,6 +302,8 @@ import {
   SidebarBotsShelfHeader,
   SidebarProjectsLabel,
   useBotProjectKeys,
+  useBotsShelfExpanded,
+  useProjectsShelfExpanded,
 } from "./sidebar/SidebarBotsShelf"; // t4code
 import { BotWorkerRows } from "../bots/BotWorkerRows"; // t4code
 import {
@@ -521,6 +523,8 @@ function useSidebarThreads(input: {
   // Shared with the old per-project sidebar, so folders keep their open state.
   const projectExpandedById = useUiStateStore((store) => store.projectExpandedById);
   const [archivedShelfExpanded, setArchivedShelfExpanded] = useArchivedShelfExpanded(); // t4code
+  const [botsExpanded, setBotsExpanded] = useBotsShelfExpanded(); // t4code
+  const [projectsExpanded, setProjectsExpanded] = useProjectsShelfExpanded(); // t4code
   const setProjectExpanded = useUiStateStore((store) => store.setProjectExpanded);
   const [showAllFolderKeys, setShowAllFolderKeys] = useState<ReadonlySet<string>>(() => new Set());
   const [settledTail, setSettledTail] = useState({
@@ -705,6 +709,10 @@ function useSidebarThreads(input: {
     toggleAllProjectFolders,
     archivedShelfExpanded,
     toggleArchivedShelf: () => setArchivedShelfExpanded((value) => !value),
+    botsExpanded, // t4code
+    setBotsExpanded, // t4code
+    projectsExpanded, // t4code
+    setProjectsExpanded, // t4code
     toggleProjectFolder: (group: SidebarProjectSnapshot) => {
       if (runningOnly) {
         toggleRunningProjectFolder(group.projectKey);
@@ -1528,6 +1536,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     toggleAllProjectFolders,
     archivedShelfExpanded,
     toggleArchivedShelf,
+    botsExpanded, // t4code
+    setBotsExpanded, // t4code
+    projectsExpanded, // t4code
+    setProjectsExpanded, // t4code
     toggleProjectFolder,
     toggleSettledProjectFolder,
     settledProjectFolders,
@@ -3930,13 +3942,22 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         },
                       );
                       if (folderSection === "active" && projectFolders !== null) {
-                        items.push(<SidebarBotsShelfHeader key="bots-shelf-header" />);
+                        items.push(
+                          <SidebarBotsShelfHeader
+                            key="bots-shelf-header"
+                            expanded={botsExpanded}
+                            onToggle={() => setBotsExpanded((value) => !value)}
+                          />,
+                        );
                       }
+                      const projectFoldersOnly =
+                        activeFolders?.filter((folder) => !isBotFolder(folder)) ?? [];
+                      let projectsLabelPushed = false;
                       const folderGroups =
                         folderSection === "active"
                           ? activeFolders && [
-                              ...botFolders,
-                              ...activeFolders.filter((folder) => !isBotFolder(folder)),
+                              ...(botsExpanded ? botFolders : []),
+                              ...(projectsExpanded ? projectFoldersOnly : []),
                             ]
                           : folderSection === "archived"
                             ? archivedFolders
@@ -3947,10 +3968,17 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         for (const folder of folderGroups) {
                           if (
                             folderSection === "active" &&
-                            botFolders.length > 0 &&
-                            folder === folderGroups[botFolders.length]
+                            !projectsLabelPushed &&
+                            !isBotFolder(folder)
                           ) {
-                            items.push(<SidebarProjectsLabel key="projects-label" />); // t4code
+                            projectsLabelPushed = true;
+                            items.push(
+                              <SidebarProjectsLabel
+                                key="projects-label"
+                                expanded={projectsExpanded}
+                                onToggle={() => setProjectsExpanded((value) => !value)}
+                              />,
+                            ); // t4code
                           }
                           const folderRow = sidebarFolderRowId(
                             folder.group.projectKey,
@@ -4023,6 +4051,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               </li>,
                             );
                           }
+                        }
+                        if (folderSection === "active" && !projectsLabelPushed) {
+                          items.push(
+                            <SidebarProjectsLabel
+                              key="projects-label"
+                              expanded={projectsExpanded}
+                              onToggle={() => setProjectsExpanded((value) => !value)}
+                            />,
+                          ); // t4code
                         }
                         if (item.marker === "active-placeholder") continue;
                         if (item.marker === "settled-placeholder" && folderGroups.length > 0) {

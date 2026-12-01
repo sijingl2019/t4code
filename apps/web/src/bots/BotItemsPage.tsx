@@ -9,8 +9,8 @@ import {
   type BotSuggestion,
   type EnvironmentId,
 } from "@t3tools/contracts";
-import { useNavigate } from "@tanstack/react-router";
-import { LightbulbIcon, MessageSquareIcon, RefreshCwIcon } from "lucide-react";
+import { useNavigate, useRouter } from "@tanstack/react-router";
+import { ArrowLeftIcon, LightbulbIcon, MessageSquareIcon, RefreshCwIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "../components/ui/button";
@@ -56,10 +56,21 @@ const STATUS_ORDER: Record<BotItemStatus, number> = {
 /** The /bot-items page: every bot's items on the primary environment. */
 export function BotItemsPage() {
   const environmentId = usePrimaryEnvironmentId();
+  const router = useRouter();
   return (
     <SidebarInset className="h-dvh min-h-0 overflow-y-auto overscroll-y-none">
       <WorkspacePageContainer width="expanded">
-        <h1 className="text-lg font-semibold">Bot items</h1>
+        <div className="flex items-center gap-2">
+          <Button
+            size="icon-xs"
+            variant="ghost-muted"
+            aria-label="Back"
+            onClick={() => router.history.back()}
+          >
+            <ArrowLeftIcon aria-hidden />
+          </Button>
+          <h1 className="text-lg font-semibold">Bot items</h1>
+        </div>
         {environmentId ? (
           <BotItemsList environmentId={environmentId} />
         ) : (

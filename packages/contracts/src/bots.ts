@@ -451,6 +451,7 @@ export const BotFromTemplateInput = Schema.Struct({
   name: Schema.optional(Schema.String),
   /** The template's skills to keep; omitted keeps them all. */
   skills: Schema.optional(Schema.Array(Schema.String)),
+  modelSelection: Schema.optional(Schema.NullOr(ModelSelection)),
 });
 export type BotFromTemplateInput = typeof BotFromTemplateInput.Type;
 

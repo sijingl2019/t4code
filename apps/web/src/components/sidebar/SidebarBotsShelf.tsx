@@ -1,8 +1,12 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
 import { useNavigate } from "@tanstack/react-router";
-import { ListTodoIcon, PlusIcon, Settings2Icon, UsersIcon } from "lucide-react";
+import { ChevronDownIcon, ListTodoIcon, PlusIcon, Settings2Icon, UsersIcon } from "lucide-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import * as Schema from "effect/Schema";
 import { useRef, useState } from "react";
+
+import { useLocalStorage } from "../../hooks/useLocalStorage";
+import { CollapsibleSectionHeader } from "../ui/collapsible-section-header";
 
 import { BotDialog } from "../../bots/BotDialog";
 import { BotImportAppDialog, BotTemplatesDialog } from "../../bots/BotSourcesDialogs";
@@ -63,7 +67,11 @@ export function BotPageButton(props: { botId: string; name: string }) {
 }
 
 /** Header of the Bots shelf at the top of the folders, with its New bot button. */
-export function SidebarBotsShelfHeader(props: { className?: string | undefined }) {
+export function SidebarBotsShelfHeader(props: {
+  className?: string | undefined;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
   const environmentId = usePrimaryEnvironmentId();
   const [creating, setCreating] = useState<"blank" | "template" | "app" | null>(null);
   const navigate = useNavigate();
@@ -92,7 +100,18 @@ export function SidebarBotsShelfHeader(props: { className?: string | undefined }
         props.className,
       )}
     >
-      Bots
+      <button
+        type="button"
+        aria-expanded={props.expanded}
+        onClick={props.onToggle}
+        className="flex h-8 cursor-pointer items-center gap-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
+      >
+        Bots
+        <ChevronDownIcon
+          aria-hidden
+          className={cn("size-3 shrink-0 transition-transform", !props.expanded && "-rotate-90")}
+        />
+      </button>
       {environmentId ? (
         <span className="flex items-center gap-1">
           <BotNeedsYouBadge count={needsYou} />
@@ -151,11 +170,21 @@ export function SidebarBotsShelfHeader(props: { className?: string | undefined }
   );
 }
 
-/** Label above the plain project folders, shown only under a Bots shelf. */
-export function SidebarProjectsLabel() {
+/** Collapsible header above the plain project folders. */
+export function SidebarProjectsLabel(props: { expanded: boolean; onToggle: () => void }) {
   return (
-    <li className="relative mx-0.5 mt-3 flex h-8 list-none items-center px-(--sidebar-row-content-inset) text-xs font-medium text-sidebar-muted-foreground">
-      Projects
+    <li className="relative mx-0.5 mt-3 h-8 list-none">
+      <CollapsibleSectionHeader onClick={props.onToggle} expanded={props.expanded}>
+        Projects
+      </CollapsibleSectionHeader>
     </li>
   );
+}
+
+export function useBotsShelfExpanded() {
+  return useLocalStorage("t4code:sidebar:bots-expanded", true, Schema.Boolean);
+}
+
+export function useProjectsShelfExpanded() {
+  return useLocalStorage("t4code:sidebar:projects-expanded", true, Schema.Boolean);
 }

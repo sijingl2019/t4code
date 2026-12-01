@@ -7,7 +7,8 @@ import type {
   BotGroupReplyMode,
   EnvironmentId,
 } from "@t3tools/contracts";
-import { PlusIcon, SendIcon, Trash2Icon } from "lucide-react";
+import { useRouter } from "@tanstack/react-router";
+import { ArrowLeftIcon, PlusIcon, SendIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "../components/ui/button";
@@ -34,6 +35,7 @@ const ROOM_POLL_MS = 2500;
 /** The /bot-groups page: rooms where the owner and several bots talk. */
 export function BotGroupsPage() {
   const environmentId = usePrimaryEnvironmentId();
+  const router = useRouter();
   const settings = useServerConfigs().get(environmentId ?? ("" as EnvironmentId))?.settings;
   const groups = settings?.botGroups ?? [];
   const bots = settings?.bots ?? [];
@@ -45,7 +47,17 @@ export function BotGroupsPage() {
     <SidebarInset className="flex h-dvh min-h-0 flex-row">
       <aside className="flex w-56 shrink-0 flex-col gap-1 border-r p-3">
         <div className="flex items-center justify-between">
-          <h1 className="text-sm font-semibold">Bot groups</h1>
+          <span className="flex items-center gap-1">
+            <Button
+              size="icon-xs"
+              variant="ghost-muted"
+              aria-label="Back"
+              onClick={() => router.history.back()}
+            >
+              <ArrowLeftIcon aria-hidden />
+            </Button>
+            <h1 className="text-sm font-semibold">Bot groups</h1>
+          </span>
           <Button
             size="icon-xs"
             variant="ghost-muted"
