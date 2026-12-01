@@ -71,6 +71,7 @@ function ProjectsShelfHarness() {
         expanded={expanded}
         onToggle={() => setExpanded((value) => !value)}
         onAddProject={vi.fn()}
+        projects={[]}
       />
     </ul>
   );

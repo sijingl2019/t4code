@@ -3977,6 +3977,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 expanded={projectsExpanded}
                                 onToggle={() => setProjectsExpanded((value) => !value)}
                                 onAddProject={openAddProjectCommandPalette}
+                                projects={projectFoldersOnly.map((f) => f.group)}
                               />,
                             ); // t4code
                           }
@@ -4059,6 +4060,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               expanded={projectsExpanded}
                               onToggle={() => setProjectsExpanded((value) => !value)}
                               onAddProject={openAddProjectCommandPalette}
+                              projects={projectFoldersOnly.map((f) => f.group)}
                             />,
                           ); // t4code
                         }

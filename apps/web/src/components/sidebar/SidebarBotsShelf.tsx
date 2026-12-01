@@ -6,7 +6,10 @@ import { DEFAULT_BOT_AVATAR, type Bot } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 import { useRef, useState } from "react";
 
+import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
+import { ProjectFavicon } from "../ProjectFavicon";
+import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 
 import { BotDialog } from "../../bots/BotDialog";
 import { BotImportAppDialog, BotTemplatesDialog } from "../../bots/BotSourcesDialogs";
@@ -70,6 +73,7 @@ const SHELF_ROW_CLASS_NAME =
   "relative mx-0.5 flex h-8 list-none items-center justify-between px-2 text-xs font-medium text-sidebar-muted-foreground";
 
 const MAX_STACKED_BOT_AVATARS = 4;
+const MAX_STACKED_PROJECT_AVATARS = 10;
 
 function ShelfToggleButton(props: { label: string; expanded: boolean; onToggle: () => void }) {
   return (
@@ -209,10 +213,45 @@ export function SidebarProjectsLabel(props: {
   expanded: boolean;
   onToggle: () => void;
   onAddProject: () => void;
+  projects: readonly SidebarProjectSnapshot[];
 }) {
+  const visible = props.projects.slice(0, MAX_STACKED_PROJECT_AVATARS);
+  const extra = props.projects.length - visible.length;
   return (
     <li className={cn(SHELF_ROW_CLASS_NAME, "mt-3")}>
-      <ShelfToggleButton label="Projects" expanded={props.expanded} onToggle={props.onToggle} />
+      <span className="flex min-w-0 items-center gap-1.5">
+        <ShelfToggleButton label="Projects" expanded={props.expanded} onToggle={props.onToggle} />
+        {props.projects.length > 0 ? (
+          <span
+            data-testid="sidebar-projects-avatar-stack"
+            aria-label={`${props.projects.length} ${props.projects.length === 1 ? "project" : "projects"}`}
+            className="inline-flex min-w-0 shrink items-center gap-1"
+          >
+            <span className="flex shrink-0 items-center -space-x-1.5" aria-hidden>
+              {visible.map((project) => (
+                <span
+                  key={project.projectKey}
+                  className="relative inline-flex size-4.5 items-center justify-center rounded-full bg-sidebar-control-surface ring-1 ring-sidebar"
+                >
+                  <ProjectFavicon
+                    project={project}
+                    fallbackProjects={groupIconFallbacks(project.memberProjects, project)}
+                    className="size-3 shrink-0"
+                  />
+                </span>
+              ))}
+              {extra > 0 ? (
+                <span className="relative inline-flex size-4.5 items-center justify-center rounded-full bg-sidebar-control-surface ring-1 ring-sidebar">
+                  <PlusIcon className="size-3" />
+                </span>
+              ) : null}
+            </span>
+            <span className="shrink-0 text-2xs tabular-nums text-sidebar-muted-foreground">
+              {props.projects.length}
+            </span>
+          </span>
+        ) : null}
+      </span>
       <Button
         size="icon-xs"
         variant="ghost-muted"
