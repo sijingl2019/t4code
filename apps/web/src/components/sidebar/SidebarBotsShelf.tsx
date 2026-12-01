@@ -2,11 +2,11 @@
 import { useNavigate } from "@tanstack/react-router";
 import { ChevronDownIcon, ListTodoIcon, PlusIcon, Settings2Icon, UsersIcon } from "lucide-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { DEFAULT_BOT_AVATAR, type Bot } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 import { useRef, useState } from "react";
 
 import { useLocalStorage } from "../../hooks/useLocalStorage";
-import { CollapsibleSectionHeader } from "../ui/collapsible-section-header";
 
 import { BotDialog } from "../../bots/BotDialog";
 import { BotImportAppDialog, BotTemplatesDialog } from "../../bots/BotSourcesDialogs";
@@ -66,6 +66,59 @@ export function BotPageButton(props: { botId: string; name: string }) {
   );
 }
 
+const SHELF_ROW_CLASS_NAME =
+  "relative mx-0.5 flex h-8 list-none items-center justify-between px-2 text-xs font-medium text-sidebar-muted-foreground";
+
+const MAX_STACKED_BOT_AVATARS = 4;
+
+function ShelfToggleButton(props: { label: string; expanded: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-expanded={props.expanded}
+      onClick={props.onToggle}
+      className="flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
+    >
+      <span className="text-2xs font-semibold uppercase tracking-wider">{props.label}</span>
+      <ChevronDownIcon
+        aria-hidden
+        className={cn("size-3 shrink-0 transition-transform", !props.expanded && "-rotate-90")}
+      />
+    </button>
+  );
+}
+
+interface BotAvatarEntry {
+  readonly key: string;
+  readonly bot: Bot;
+}
+
+function BotAvatarStack(props: { bots: readonly BotAvatarEntry[] }) {
+  if (props.bots.length === 0) return null;
+  const visibleBots = props.bots.slice(0, MAX_STACKED_BOT_AVATARS);
+  return (
+    <span
+      data-testid="sidebar-bots-avatar-stack"
+      aria-label={`${props.bots.length} ${props.bots.length === 1 ? "bot" : "bots"}`}
+      className="inline-flex min-w-0 shrink items-center gap-1"
+    >
+      <span className="flex shrink-0 items-center -space-x-1.5" aria-hidden>
+        {visibleBots.map(({ key, bot }) => (
+          <span
+            key={key}
+            className="relative inline-flex size-4.5 items-center justify-center rounded-full bg-sidebar-control-surface text-3xs leading-none ring-1 ring-sidebar"
+          >
+            {bot.avatar.trim() || DEFAULT_BOT_AVATAR}
+          </span>
+        ))}
+      </span>
+      <span className="shrink-0 text-2xs tabular-nums text-sidebar-muted-foreground">
+        {props.bots.length}
+      </span>
+    </span>
+  );
+}
+
 /** Header of the Bots shelf at the top of the folders, with its New bot button. */
 export function SidebarBotsShelfHeader(props: {
   className?: string | undefined;
@@ -87,6 +140,12 @@ export function SidebarBotsShelfHeader(props: {
     });
   };
   const configs = useServerConfigs();
+  const botEntries: BotAvatarEntry[] = [];
+  for (const [envId, config] of configs) {
+    for (const bot of config.settings.bots ?? []) {
+      botEntries.push({ key: `${envId}:${bot.id}`, bot });
+    }
+  }
   const needsYou = environmentId
     ? (configs.get(environmentId)?.settings.bots ?? []).reduce(
         (sum, bot) => sum + (bot.needsYou ?? 0),
@@ -94,26 +153,13 @@ export function SidebarBotsShelfHeader(props: {
       )
     : 0;
   return (
-    <li
-      className={cn(
-        "relative mx-0.5 flex h-8 list-none items-center justify-between px-(--sidebar-row-content-inset) text-xs font-medium text-sidebar-muted-foreground",
-        props.className,
-      )}
-    >
-      <button
-        type="button"
-        aria-expanded={props.expanded}
-        onClick={props.onToggle}
-        className="flex h-8 cursor-pointer items-center gap-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
-      >
-        Bots
-        <ChevronDownIcon
-          aria-hidden
-          className={cn("size-3 shrink-0 transition-transform", !props.expanded && "-rotate-90")}
-        />
-      </button>
+    <li className={cn(SHELF_ROW_CLASS_NAME, props.className)}>
+      <span className="flex min-w-0 items-center gap-1.5">
+        <ShelfToggleButton label="Bots" expanded={props.expanded} onToggle={props.onToggle} />
+        <BotAvatarStack bots={botEntries} />
+      </span>
       {environmentId ? (
-        <span className="flex items-center gap-1">
+        <span className="flex shrink-0 items-center gap-1">
           <BotNeedsYouBadge count={needsYou} />
           <Button
             size="icon-xs"
@@ -171,12 +217,22 @@ export function SidebarBotsShelfHeader(props: {
 }
 
 /** Collapsible header above the plain project folders. */
-export function SidebarProjectsLabel(props: { expanded: boolean; onToggle: () => void }) {
+export function SidebarProjectsLabel(props: {
+  expanded: boolean;
+  onToggle: () => void;
+  onAddProject: () => void;
+}) {
   return (
-    <li className="relative mx-0.5 mt-3 h-8 list-none">
-      <CollapsibleSectionHeader onClick={props.onToggle} expanded={props.expanded}>
-        Projects
-      </CollapsibleSectionHeader>
+    <li className={cn(SHELF_ROW_CLASS_NAME, "mt-3")}>
+      <ShelfToggleButton label="Projects" expanded={props.expanded} onToggle={props.onToggle} />
+      <Button
+        size="icon-xs"
+        variant="ghost-muted"
+        aria-label="Add project"
+        onClick={props.onAddProject}
+      >
+        <PlusIcon aria-hidden />
+      </Button>
     </li>
   );
 }

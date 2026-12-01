@@ -4787,6 +4787,17 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         );
       }
     }
+    // Like VS Code's Sync: a diverged branch is reconciled (the user's pull.rebase, else merge) so Push follows.
+    if (result.exitCode !== 0 && /not possible to fast-forward/i.test(result.stderr)) {
+      const configured = yield* readConfigValue(cwd, "pull.rebase");
+      args = configured ? ["pull", "--no-edit"] : ["pull", "--no-rebase", "--no-edit"];
+      result = yield* executeGitWithStableDiagnostics(
+        "GitVcsDriver.pullCurrentBranch.pull",
+        cwd,
+        args,
+        options,
+      );
+    }
     if (result.exitCode !== 0) {
       const reason = classifyGitFailure(result.stderr);
       return yield* new GitCommandError({

@@ -3,7 +3,11 @@ import * as Schema from "effect/Schema";
 import { ProjectId, ThreadId, TrimmedNonEmptyString } from "./baseSchemas.ts";
 
 /** Marker at the start of an issue's plain-text description that opts it into auto development. */
-const ISSUE_AUTO_DEV_MARKER = "#!t4code";
+const ISSUE_AUTO_DEV_MARKERS = ["#!t4code", "@t4code"];
+
+function markerOf(text: string): string | undefined {
+  return ISSUE_AUTO_DEV_MARKERS.find((marker) => text.startsWith(marker));
+}
 
 export const IssueAttachmentRef = Schema.Struct({
   name: Schema.String,
@@ -107,9 +111,9 @@ export class IssueTrackerError extends Schema.TaggedError<IssueTrackerError>()(
   { message: Schema.String },
 ) {}
 
-/** True when the description opts into auto development (`#!t4code` at its start). */
+/** True when the description opts into auto development (`#!t4code` or `@t4code` at its start). */
 export function hasAutoDevMarker(descriptionText: string): boolean {
-  return descriptionText.trimStart().startsWith(ISSUE_AUTO_DEV_MARKER);
+  return markerOf(descriptionText.trimStart()) !== undefined;
 }
 
 /**
@@ -118,8 +122,9 @@ export function hasAutoDevMarker(descriptionText: string): boolean {
  */
 export function autoDevProjectName(descriptionText: string): string | null {
   const text = descriptionText.trimStart();
-  if (!text.startsWith(ISSUE_AUTO_DEV_MARKER)) return null;
-  const tail = text.slice(ISSUE_AUTO_DEV_MARKER.length);
+  const marker = markerOf(text);
+  if (!marker) return null;
+  const tail = text.slice(marker.length);
   if (tail === "" || !/^\s/.test(tail)) return null;
   const firstLine = tail.split(/\r?\n/, 1)[0]!.trim();
   return firstLine !== "" && !/\s/.test(firstLine) ? firstLine : null;
@@ -134,8 +139,9 @@ export function autoDevProjectMatches(descriptionText: string, projectName: stri
 /** Description without the auto-dev marker and optional target project. */
 export function stripAutoDevDirective(descriptionText: string): string {
   const text = descriptionText.trimStart();
-  if (!text.startsWith(ISSUE_AUTO_DEV_MARKER)) return descriptionText.trim();
-  const rest = text.slice(ISSUE_AUTO_DEV_MARKER.length);
+  const marker = markerOf(text);
+  if (!marker) return descriptionText.trim();
+  const rest = text.slice(marker.length);
   if (autoDevProjectName(text) === null) return rest.trim();
   const newline = rest.search(/\r?\n/);
   return newline === -1 ? "" : rest.slice(newline).trim();

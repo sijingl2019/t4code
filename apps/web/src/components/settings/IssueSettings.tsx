@@ -548,11 +548,12 @@ function AutoDevField(props: { environmentId: EnvironmentId; canEdit: boolean })
         <span className="text-xs text-muted-foreground">minutes</span>
       </div>
       <p className="text-xs text-muted-foreground">
-        Issues assigned to you whose description starts with <code>#!t4code</code> start a thread
-        automatically using the project's default model. When a run finishes, its summary is posted
-        as an issue comment and the changes are committed and pushed with the issue number, title
-        and that summary. Other commits from a thread started from an issue use the issue number and
-        title as the message, with the description as the body.
+        Issues assigned to you whose description starts with <code>#!t4code</code> or{" "}
+        <code>@t4code</code> start a thread automatically using the project's default model. When a
+        run finishes, its summary is posted as an issue comment and the changes are committed and
+        pushed with the issue number, title and that summary. Other commits from a thread started
+        from an issue use the issue number and title as the message, with the description as the
+        body.
       </p>
     </div>
   );

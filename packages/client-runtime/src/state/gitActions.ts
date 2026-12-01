@@ -252,16 +252,8 @@ export function resolveQuickAction(
     };
   }
 
-  if (isDiverged) {
-    return {
-      label: resolve(msg("Sync branch")),
-      disabled: true,
-      kind: "show_hint",
-      hint: resolve(msg("Branch has diverged from upstream. Rebase/merge first.")),
-    };
-  }
-
-  if (isBehind) {
+  // t4code: diverged also pulls (merge/rebase), then Push shows, like VS Code's Sync.
+  if (isBehind || isDiverged) {
     return {
       label: resolve(msg("Pull", { $context: "verb, git action" })),
       disabled: false,

@@ -136,11 +136,12 @@ export function SidebarSectionHeader(props: {
         data-sidebar-row={`shelf:${shelf}`}
         onClick={props.toggle.onToggle}
         expanded={props.toggle.expanded}
+        chevronFirst
         tone={props.isDropTarget ? "accent" : props.dragging ? "emphasized" : "muted"}
         data-testid={`sidebar-${shelf}-shelf-toggle`}
         accessory={<span className="font-normal tabular-nums">{props.count}</span>}
       >
-        {props.label}
+        <span className="text-2xs font-semibold uppercase tracking-wider">{props.label}</span>
       </CollapsibleSectionHeader>
     </SortableSidebarMarker>
   );

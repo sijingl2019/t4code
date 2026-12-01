@@ -1,4 +1,5 @@
 import * as Schema from "effect/Schema";
+import { T } from "gt-react";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { cn } from "../../lib/utils";
 import { CollapsibleSectionHeader } from "../ui/collapsible-section-header";
@@ -20,9 +21,12 @@ export function SidebarArchivedShelfHeader(props: {
         onClick={props.onToggle}
         expanded={props.expanded}
         data-testid="sidebar-archived-shelf-toggle"
+        chevronFirst
         accessory={<span className="font-normal tabular-nums">{props.count}</span>}
       >
-        Archived
+        <span className="text-2xs font-semibold uppercase tracking-wider">
+          <T>Archived</T>
+        </span>
       </CollapsibleSectionHeader>
     </li>
   );

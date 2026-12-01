@@ -19,6 +19,7 @@ import { Input } from "~/components/ui/input";
 import { Textarea } from "~/components/ui/textarea";
 import { serverEnvironment } from "~/state/server";
 import { useAtomCommand } from "~/state/use-atom-command";
+import { useUiStateStore } from "~/uiStateStore";
 import { buildThreadRouteParams } from "~/threadRoutes";
 
 /**
@@ -48,6 +49,10 @@ export function BotDialog(props: { environmentId: EnvironmentId; onClose: () => 
     });
     setBusy(false);
     if (result._tag !== "Success") return;
+    // t4code: open the new bot's folder so its first chat shows (folder state may be saved as collapsed).
+    useUiStateStore
+      .getState()
+      .setProjectExpanded(`${environmentId}:${result.value.bot.projectId}`, true);
     props.onClose();
     void navigate({
       to: "/$environmentId/$threadId",

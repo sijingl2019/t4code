@@ -49,6 +49,9 @@ describe("ONES issues", () => {
   it("detects the #!t4code marker only at the start of the description", () => {
     expect(hasAutoDevMarker("#!t4code do it")).toBe(true);
     expect(hasAutoDevMarker("\n  #!t4code")).toBe(true);
+    expect(hasAutoDevMarker("@t4code do it")).toBe(true);
+    expect(autoDevProjectName("@t4code qiko-manager\nx")).toBe("qiko-manager");
+    expect(stripAutoDevDirective("@t4code qiko-manager\nLogin fails")).toBe("Login fails");
     expect(hasAutoDevMarker("please #!t4code")).toBe(false);
     expect(hasAutoDevMarker("")).toBe(false);
   });

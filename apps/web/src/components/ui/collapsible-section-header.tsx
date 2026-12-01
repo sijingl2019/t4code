@@ -14,13 +14,22 @@ export function CollapsibleSectionHeader({
   tone = "muted",
   variant = "default",
   accessory,
+  chevronFirst,
   ...buttonProps
 }: Omit<ComponentProps<"button">, "className" | "style" | "aria-expanded"> & {
+  /** t4code: chevron right after the label, accessory at the far end. */
+  chevronFirst?: boolean;
   expanded: boolean;
   tone?: keyof typeof tones;
   variant?: "default" | "panel";
   accessory?: ReactNode;
 }) {
+  const chevron = (
+    <ChevronDownIcon
+      aria-hidden
+      className={cn("size-3 shrink-0 transition-transform", !expanded && "-rotate-90")}
+    />
+  );
   return (
     <button
       {...buttonProps}
@@ -33,16 +42,18 @@ export function CollapsibleSectionHeader({
       )}
     >
       <span className="min-w-0 truncate">{children}</span>
+      {chevronFirst ? chevron : null}
       <span
         aria-hidden
         // A header with a trailing count drops its rule so it doesn't read as a leader.
-        className={cn("h-px min-w-2 flex-1", tones[tone].line, accessory && "invisible")}
+        className={cn(
+          "h-px min-w-2 flex-1",
+          tones[tone].line,
+          (accessory || chevronFirst) && "invisible",
+        )}
       />
       {accessory}
-      <ChevronDownIcon
-        aria-hidden
-        className={cn("size-3 shrink-0 transition-transform", !expanded && "-rotate-90")}
-      />
+      {chevronFirst ? null : chevron}
     </button>
   );
 }

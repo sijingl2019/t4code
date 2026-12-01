@@ -978,7 +978,6 @@ function useSidebarLookups() {
     projectGroups.map((project) => [project.projectKey, project] as const),
   );
   const projectScopeItems = [
-    { value: ADD_PROJECT_SCOPE_ITEM_VALUE, label: gt("Add project") },
     { value: "all", label: gt("All projects") },
     ...pickableProjectGroups(projectGroups).map((project) => ({
       value: project.projectKey,
@@ -3977,6 +3976,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 key="projects-label"
                                 expanded={projectsExpanded}
                                 onToggle={() => setProjectsExpanded((value) => !value)}
+                                onAddProject={openAddProjectCommandPalette}
                               />,
                             ); // t4code
                           }
@@ -4058,6 +4058,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               key="projects-label"
                               expanded={projectsExpanded}
                               onToggle={() => setProjectsExpanded((value) => !value)}
+                              onAddProject={openAddProjectCommandPalette}
                             />,
                           ); // t4code
                         }
