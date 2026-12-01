@@ -141,7 +141,6 @@ function registerFeishuApp(
             "im:message.group_at_msg:readonly",
             "im:resource",
             "im:message.reactions:write_only",
-            "im:chat:readonly",
           ],
         },
         events: { items: { tenant: ["im.message.receive_v1"] } },
@@ -331,6 +330,10 @@ export const layer = Layer.effect(
         runFork(
           Effect.logWarning("Feishu connection failed", { bot: bot.name, error: String(error) }),
         );
+        // Forget it after a pause so the next sync tick retries (e.g. once the app is published).
+        setTimeout(() => {
+          if (channels.get(bot.id)?.channel === channel) channels.delete(bot.id);
+        }, 30_000);
       });
     };
 

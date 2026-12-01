@@ -2,7 +2,7 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
-import type { ContextMenuSource } from "@t3tools/contracts";
+import type { ContextMenuSource, EnvironmentId, ProjectId } from "@t3tools/contracts";
 import { LinkIcon, SquarePenIcon, TicketIcon } from "lucide-react";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { memo, useState } from "react";
@@ -11,12 +11,14 @@ import { cn } from "~/lib/utils";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import { IssueProjectLinkDialog } from "../../issues/OnesProjectLinks";
 import { linkableIssueTrackers } from "../../issues/useIssueTrackerCatalog";
+import { usePullProjectIssues } from "../../issues/usePullProjectIssues";
 import { useServerConfigs } from "../../state/entities";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import { useUiStateStore } from "../../uiStateStore";
 import { resolveSidebarFolderDot, resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { Button } from "../ui/button";
+import { RefreshIcon } from "../ui/refresh-icon";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { OnesIssuePickerDialog, useHasIssueBinding } from "./OnesIssuePickerDialog";
 import { ProjectFolderMenu } from "./ProjectFolderMenu";
@@ -137,27 +139,37 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
         {/* Room for the always-visible buttons that sit over this slot. */}
         <span
           aria-hidden
-          className={cn("shrink-0", showIssueBinding || canLinkTracker || bot ? "w-18" : "w-12")}
+          className={cn(
+            "shrink-0",
+            showIssueBinding ? "w-24" : canLinkTracker || bot ? "w-18" : "w-12",
+          )}
         />
       </button>
       {/* Always visible, on the same line as the project name. */}
       <span className="absolute inset-y-0 right-1 flex items-center">
         {showIssueBinding ? (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  size="icon-xs"
-                  variant="ghost-muted"
-                  aria-label={`New thread from an issue in ${group.displayName}`}
-                  onClick={() => setIssuePickerOpen(true)}
-                />
-              }
-            >
-              <TicketIcon aria-hidden />
-            </TooltipTrigger>
-            <TooltipPopup>New thread from an issue</TooltipPopup>
-          </Tooltip>
+          <>
+            <PullProjectIssuesButton
+              environmentId={group.environmentId}
+              projectId={group.id}
+              projectName={group.displayName}
+            />
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    size="icon-xs"
+                    variant="ghost-muted"
+                    aria-label={`New thread from an issue in ${group.displayName}`}
+                    onClick={() => setIssuePickerOpen(true)}
+                  />
+                }
+              >
+                <TicketIcon aria-hidden />
+              </TooltipTrigger>
+              <TooltipPopup>New thread from an issue</TooltipPopup>
+            </Tooltip>
+          </>
         ) : null}
         {canLinkTracker ? (
           <Tooltip>
@@ -219,3 +231,27 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
     </li>
   );
 });
+
+function PullProjectIssuesButton(props: {
+  environmentId: EnvironmentId;
+  projectId: ProjectId;
+  projectName: string;
+}) {
+  const { canPull, pulling, pull } = usePullProjectIssues(props.environmentId, props.projectId);
+  return (
+    <SharedTooltipTrigger
+      render={
+        <Button
+          size="icon-xs"
+          variant="ghost-muted"
+          disabled={!canPull || pulling}
+          aria-label={`Pull issues now for ${props.projectName}`}
+          onClick={() => void pull()}
+        />
+      }
+      label={pulling ? "Pulling issues…" : "Pull issues now"}
+    >
+      <RefreshIcon refreshing={pulling} />
+    </SharedTooltipTrigger>
+  );
+}

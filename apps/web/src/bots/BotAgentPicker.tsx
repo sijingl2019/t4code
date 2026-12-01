@@ -1,5 +1,6 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
 import type { EnvironmentId, ModelSelection } from "@t3tools/contracts";
+import { useEffect } from "react";
 import { createModelSelection } from "@t3tools/shared/model";
 import { ProviderModelPicker } from "../components/chat/ProviderModelPicker";
 import { resolveDefaultModelSettingsPresentation } from "../components/settings/ProjectDefaultsSettings.logic";
@@ -22,6 +23,11 @@ function Picker(props: {
     props.value ??
     resolveDefaultModelSettingsPresentation({ entries, providers, settings, projectId: null })
       .selection;
+  const { value, onChange } = props;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the shown default must also be what gets sent: the server has no default model of its own to fall back on
+  useEffect(() => {
+    if (!value && selection) onChange(selection);
+  }, [value, selection, onChange]);
   if (!selection) return <span className="text-xs text-muted-foreground">No model available</span>;
   return (
     <ProviderModelPicker

@@ -12,7 +12,6 @@ import {
   PencilIcon,
   PinIcon,
   PinOffIcon,
-  RefreshCwIcon,
   XIcon,
 } from "lucide-react";
 import { useLocation, useNavigate } from "@tanstack/react-router"; // t4code
@@ -32,6 +31,7 @@ import {
   type IssueLinkSelection,
 } from "../../issues/OnesProjectLinks";
 import { linkableIssueTrackers } from "../../issues/useIssueTrackerCatalog";
+import { usePullProjectIssues } from "../../issues/usePullProjectIssues";
 import { serverEnvironment } from "../../state/server";
 import { releaseProjectDraftUploads } from "../../lib/composerDraftUploads";
 import { getLocalFileManagerName } from "../../lib/utils";
@@ -57,7 +57,7 @@ import {
 } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
-import { toastManager } from "../ui/toast";
+import { RefreshIcon } from "../ui/refresh-icon";
 import { useHasIssueBinding } from "./OnesIssuePickerDialog";
 import { botForProject, type EnvironmentId, type ProjectId } from "@t3tools/contracts"; // t4code
 
@@ -152,21 +152,7 @@ function ProjectFolderMenuItems({
   const canReveal = isLocal && config?.availableEditors.includes("file-manager") === true;
   const canOpenVsCode = isLocal && config?.availableEditors.includes("vscode") === true;
   const hasIssueBinding = useHasIssueBinding(group.environmentId, group.workspaceRoot);
-  const pullIssues = useAtomCommand(serverEnvironment.onesPullIssues, { reportFailure: true });
-  const pull = async () => {
-    const result = await pullIssues({
-      environmentId: group.environmentId,
-      input: { projectId: group.id },
-    });
-    if (result._tag !== "Success") return;
-    toastManager.add({
-      type: "success",
-      title:
-        result.value === 0
-          ? "No new issues to start"
-          : `Started ${result.value} issue thread${result.value === 1 ? "" : "s"}`,
-    });
-  };
+  const { canPull, pulling, pull } = usePullProjectIssues(group.environmentId, group.id);
 
   return (
     <>
@@ -186,9 +172,9 @@ function ProjectFolderMenuItems({
           Link Trackers
         </MenuItem>
       ) : null}
-      {!isBot && hasIssueBinding ? (
-        <MenuItem onClick={() => void pull()}>
-          <RefreshCwIcon />
+      {!isBot && hasIssueBinding && canPull ? (
+        <MenuItem disabled={pulling} onClick={() => void pull()}>
+          <RefreshIcon refreshing={pulling} />
           Pull Issues Now
         </MenuItem>
       ) : null}

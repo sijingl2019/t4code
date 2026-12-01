@@ -18,9 +18,11 @@ export function BotFeishuFields(props: {
   botId: string;
   /** The saved app, as settings carry it (secret redacted). */
   saved: BotFeishu | undefined;
-  /** The edited app; null unlinks it. Undefined: unchanged. */
-  value: BotFeishu | null | undefined;
-  onChange: (next: BotFeishu | null) => void;
+  /** The edited app; undefined: unchanged. */
+  value: BotFeishu | undefined;
+  onChange: (next: BotFeishu) => void;
+  /** Saves the unlink at once; resolves whether it saved. A new code follows. */
+  onUnlink: () => Promise<boolean>;
 }) {
   const connectFeishu = useAtomCommand(serverEnvironment.connectBotFeishu, { reportFailure: true });
   const [pending, setPending] = useState<BotFeishuConnectResult | null>(null);
@@ -35,6 +37,13 @@ export function BotFeishuFields(props: {
     });
     setBusy(false);
     if (result._tag === "Success") setPending(result.value);
+  };
+
+  const unlink = async () => {
+    setBusy(true);
+    const saved = await props.onUnlink();
+    setBusy(false);
+    if (saved) await connect();
   };
 
   if (feishu === undefined || feishu === null) {
@@ -80,7 +89,7 @@ export function BotFeishuFields(props: {
         <span className="flex-1 text-sm font-medium">
           Feishu <span className="font-normal text-muted-foreground">{feishu.appId}</span>
         </span>
-        <Button size="sm" variant="ghost" onClick={() => props.onChange(null)}>
+        <Button size="sm" variant="ghost" disabled={busy} onClick={() => void unlink()}>
           Unlink
         </Button>
       </div>

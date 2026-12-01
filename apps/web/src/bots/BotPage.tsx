@@ -444,7 +444,7 @@ function AutomationsTab(props: { environmentId: EnvironmentId; bot: Bot }) {
 function ChannelsTab(props: { environmentId: EnvironmentId; bot: Bot }) {
   const { environmentId, bot } = props;
   const { save, busy } = useSaveBot(environmentId, bot.id);
-  const [feishu, setFeishu] = useState<BotFeishu | null | undefined>(undefined);
+  const [feishu, setFeishu] = useState<BotFeishu | undefined>(undefined);
   return (
     <div className="grid max-w-2xl gap-3">
       <BotFeishuFields
@@ -453,6 +453,11 @@ function ChannelsTab(props: { environmentId: EnvironmentId; bot: Bot }) {
         saved={bot.feishu}
         value={feishu}
         onChange={setFeishu}
+        onUnlink={async () => {
+          const saved = await save({ feishu: null });
+          if (saved) setFeishu(undefined);
+          return saved;
+        }}
       />
       {feishu !== undefined ? (
         <div>
