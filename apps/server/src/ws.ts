@@ -258,6 +258,7 @@ import * as BotService from "./bots/BotService.ts"; // t4code
 import * as BotItemService from "./bots/BotItemService.ts"; // t4code
 import * as BotUpkeep from "./bots/BotUpkeep.ts"; // t4code
 import * as FeishuConnector from "./bots/FeishuConnector.ts"; // t4code
+import * as BotGroups from "./bots/BotGroups.ts"; // t4code
 import { translateText } from "./translation/translate.ts";
 import * as RepositoryIdentityResolver from "./project/RepositoryIdentityResolver.ts";
 import * as WorktreeSetupTracker from "./project/WorktreeSetupTracker.ts";
@@ -1570,6 +1571,7 @@ export const layerWsRpc = (
       const botItems = yield* BotItemService.BotItemService; // t4code
       const botUpkeep = yield* BotUpkeep.BotUpkeep; // t4code
       const feishu = yield* FeishuConnector.FeishuConnector; // t4code
+      const botGroups = yield* BotGroups.BotGroups; // t4code
       const repositoryIdentityResolver =
         yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
       const projectEnrichment = yield* ProjectEnrichmentService.ProjectEnrichmentService;
@@ -3167,6 +3169,11 @@ export const layerWsRpc = (
         [WS_METHODS.botSuggestionsAct]: (input) => botUpkeep.act(input.id, input.action),
         [WS_METHODS.botsRunUpkeep]: (input) => botUpkeep.runNow(input.id, input.kind),
         [WS_METHODS.botsFeishuConnect]: (input) => feishu.connect(input.id),
+        [WS_METHODS.botGroupsCreate]: (input) => botGroups.create(input),
+        [WS_METHODS.botGroupsUpdate]: (input) => botGroups.update(input),
+        [WS_METHODS.botGroupsDelete]: (input) => botGroups.remove(input.id),
+        [WS_METHODS.botGroupsRoom]: (input) => botGroups.room(input.id, input.after),
+        [WS_METHODS.botGroupsPost]: (input) => botGroups.post(input.id, input.text),
         [WS_METHODS.botItemsSetStatus]: (input) =>
           botItems.update(input.botId, input.number, "owner", { status: input.status }),
         [WS_METHODS.translationTranslate]: (input) =>

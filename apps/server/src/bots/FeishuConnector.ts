@@ -30,7 +30,7 @@ import * as Scheduler from "../scheduling/Scheduler.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as ServerSettingsModule from "../serverSettings.ts";
 import { makeBotChatLauncher } from "./botChats.ts";
-import { botHomePath } from "./botHome.ts";
+import { botHomePath, botReplyText } from "./botHome.ts";
 
 export interface FeishuConnectStart {
   readonly url: string;
@@ -71,7 +71,6 @@ const fail = (cause: unknown) =>
 const MESSAGE_PREFIX = "bot-feishu:";
 const WORKING_EMOJI = "OnIt";
 const DONE_EMOJI = "DONE";
-const QUIET_ENDING = /(?:^|\s)[`*_]*NO_REPLY[`*_.!]*\s*$/;
 
 /** The T4 message id a Feishu message becomes; the reply is routed back by it. */
 export const feishuMessageId = (botId: string, chatId: string, messageId: string) =>
@@ -94,12 +93,6 @@ export function parseFeishuMessageId(
 export const feishuConversationKey = (
   msg: Pick<Lark.NormalizedMessage, "chatType" | "chatId" | "threadId" | "rootId" | "messageId">,
 ) => (msg.chatType === "p2p" ? msg.chatId : (msg.threadId ?? msg.rootId ?? msg.messageId));
-
-/** What the bot's final message says to the Feishu conversation, or null when it stays quiet. */
-export function feishuReplyText(finalMessage: string): string | null {
-  const text = finalMessage.replace(QUIET_ENDING, "").trim();
-  return QUIET_ENDING.test(finalMessage) || text === "" ? null : text;
-}
 
 function feishuPrompt(input: {
   readonly senderName: string;
@@ -398,7 +391,7 @@ export const layer = Layer.effect(
         messageRoles: ["assistant"],
         messageRunIds: [run.id],
       });
-      const text = feishuReplyText(messages.findLast((m) => !m.streaming)?.text ?? "");
+      const text = botReplyText(messages.findLast((m) => !m.streaming)?.text ?? "");
       if (text !== null) yield* post(text);
       yield* Effect.tryPromise({
         try: () => channel.addReaction(ref.messageId, DONE_EMOJI),

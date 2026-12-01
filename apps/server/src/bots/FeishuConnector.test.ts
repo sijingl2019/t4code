@@ -1,11 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
 
-import {
-  feishuConversationKey,
-  feishuMessageId,
-  feishuReplyText,
-  parseFeishuMessageId,
-} from "./FeishuConnector.ts";
+import { botReplyText } from "./botHome.ts";
+
+import { feishuConversationKey, feishuMessageId, parseFeishuMessageId } from "./FeishuConnector.ts";
 
 describe("Feishu connector", () => {
   it("routes a run back to the Feishu message that started it", () => {
@@ -30,9 +27,9 @@ describe("Feishu connector", () => {
   });
 
   it("posts nothing for a quiet final message", () => {
-    expect(feishuReplyText("Done: the fix is in.")).toBe("Done: the fix is in.");
-    expect(feishuReplyText("NO_REPLY")).toBeNull();
-    expect(feishuReplyText("Nothing new.\n**NO_REPLY**")).toBeNull();
-    expect(feishuReplyText("   ")).toBeNull();
+    expect(botReplyText("Done: the fix is in.")).toBe("Done: the fix is in.");
+    expect(botReplyText("NO_REPLY")).toBeNull();
+    expect(botReplyText("Nothing new.\n**NO_REPLY**")).toBeNull();
+    expect(botReplyText("   ")).toBeNull();
   });
 });

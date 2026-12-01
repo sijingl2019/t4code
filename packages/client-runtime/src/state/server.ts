@@ -2190,6 +2190,26 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:bots:feishu-connect",
       tag: WS_METHODS.botsFeishuConnect,
     }),
+    createBotGroup: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:groups-create",
+      tag: WS_METHODS.botGroupsCreate,
+    }),
+    updateBotGroup: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:groups-update",
+      tag: WS_METHODS.botGroupsUpdate,
+    }),
+    deleteBotGroup: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:groups-delete",
+      tag: WS_METHODS.botGroupsDelete,
+    }),
+    getBotGroupRoom: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:groups-room",
+      tag: WS_METHODS.botGroupsRoom,
+    }),
+    postToBotGroup: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:groups-post",
+      tag: WS_METHODS.botGroupsPost,
+    }),
     translateText: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:translation:translate",
       tag: WS_METHODS.translationTranslate,

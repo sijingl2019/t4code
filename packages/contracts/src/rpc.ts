@@ -498,6 +498,13 @@ import {
   BotItemsListInput,
   BotRunUpkeepInput,
   BotFeishuConnectResult,
+  BotGroup,
+  BotGroupCreateInput,
+  BotGroupPost,
+  BotGroupPostInput,
+  BotGroupRoom,
+  BotGroupRoomInput,
+  BotGroupUpdateInput,
   BotSuggestion,
   BotSuggestionActInput,
   BotSuggestionsListInput,
@@ -797,6 +804,11 @@ export const WS_METHODS = {
   botSuggestionsAct: "bots.suggestions.act",
   botsRunUpkeep: "bots.runUpkeep",
   botsFeishuConnect: "bots.feishu.connect",
+  botGroupsCreate: "bots.groups.create",
+  botGroupsUpdate: "bots.groups.update",
+  botGroupsDelete: "bots.groups.delete",
+  botGroupsRoom: "bots.groups.room",
+  botGroupsPost: "bots.groups.post",
   translationTranslate: "translation.translate",
   projectCloneStart: "projectClone.start",
   projectCloneCancel: "projectClone.cancel",
@@ -1816,6 +1828,32 @@ const WsBotsRunUpkeepRpc = Rpc.make(WS_METHODS.botsRunUpkeep, {
 const WsBotsFeishuConnectRpc = Rpc.make(WS_METHODS.botsFeishuConnect, {
   payload: BotIdInput,
   success: BotFeishuConnectResult,
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+
+const WsBotGroupsCreateRpc = Rpc.make(WS_METHODS.botGroupsCreate, {
+  payload: BotGroupCreateInput,
+  success: BotGroup,
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+const WsBotGroupsUpdateRpc = Rpc.make(WS_METHODS.botGroupsUpdate, {
+  payload: BotGroupUpdateInput,
+  success: BotGroup,
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+const WsBotGroupsDeleteRpc = Rpc.make(WS_METHODS.botGroupsDelete, {
+  payload: BotIdInput,
+  success: Schema.Void,
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+const WsBotGroupsRoomRpc = Rpc.make(WS_METHODS.botGroupsRoom, {
+  payload: BotGroupRoomInput,
+  success: BotGroupRoom,
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+const WsBotGroupsPostRpc = Rpc.make(WS_METHODS.botGroupsPost, {
+  payload: BotGroupPostInput,
+  success: BotGroupPost,
   error: Schema.Union([BotError, EnvironmentAuthorizationError]),
 });
 
@@ -2898,6 +2936,11 @@ export const WsRpcGroup = RpcGroup.make(
   WsBotSuggestionsActRpc,
   WsBotsRunUpkeepRpc,
   WsBotsFeishuConnectRpc,
+  WsBotGroupsCreateRpc,
+  WsBotGroupsUpdateRpc,
+  WsBotGroupsDeleteRpc,
+  WsBotGroupsRoomRpc,
+  WsBotGroupsPostRpc,
   WsTranslationTranslateRpc,
   WsProjectCloneStartRpc,
   WsProjectCloneCancelRpc,

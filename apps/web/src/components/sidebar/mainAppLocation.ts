@@ -16,7 +16,8 @@ export function isSidebarUtilityPage(pathname: string) {
     pathname === "/issues" ||
     pathname === "/workflows" ||
     pathname === "/issue-board" || // t4code
-    pathname === "/bot-items" // t4code
+    pathname === "/bot-items" || // t4code
+    pathname === "/bot-groups" // t4code
   );
 }
 

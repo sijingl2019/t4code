@@ -98,6 +98,8 @@ export const Bot = Schema.Struct({
   feishu: Schema.optional(BotFeishu),
   /** Open items waiting on the owner; kept by the item service for the sidebar. */
   needsYou: Schema.optional(Schema.Int),
+  /** Its Home Chat: where mail from other bots lands by default. */
+  homeThreadId: Schema.optional(ThreadId),
   createdAt: IsoDateTime,
 });
 export type Bot = typeof Bot.Type;
@@ -287,3 +289,84 @@ export const BotFeishuConnectResult = Schema.Struct({
   expireIn: Schema.Number,
 });
 export type BotFeishuConnectResult = typeof BotFeishuConnectResult.Type;
+
+/** Who answers the owner's posts in a group: every member, only the ones @-mentioned, or one bot. */
+export const BotGroupReplyMode = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("all") }),
+  Schema.Struct({ kind: Schema.Literal("mentions") }),
+  Schema.Struct({ kind: Schema.Literal("bot"), botId: TrimmedNonEmptyString }),
+]);
+export type BotGroupReplyMode = typeof BotGroupReplyMode.Type;
+
+/** A room where the owner and several bots talk (Orca's bot groups). */
+export const BotGroup = Schema.Struct({
+  id: TrimmedNonEmptyString,
+  name: BotName,
+  botIds: Schema.Array(TrimmedNonEmptyString),
+  replyMode: BotGroupReplyMode,
+  createdAt: IsoDateTime,
+});
+export type BotGroup = typeof BotGroup.Type;
+
+export const BotGroupPost = Schema.Struct({
+  id: Schema.Int,
+  groupId: TrimmedNonEmptyString,
+  /** "owner", or the id of the bot that posted. */
+  author: Schema.String,
+  text: Schema.String,
+  createdAt: IsoDateTime,
+});
+export type BotGroupPost = typeof BotGroupPost.Type;
+
+export const BotGroupRoom = Schema.Struct({
+  posts: Schema.Array(BotGroupPost),
+  /** Each member's chat for this group, once it has one; a running chat means it is answering. */
+  members: Schema.Array(Schema.Struct({ botId: Schema.String, threadId: Schema.NullOr(ThreadId) })),
+});
+export type BotGroupRoom = typeof BotGroupRoom.Type;
+
+export const BotGroupCreateInput = Schema.Struct({
+  name: BotName,
+  botIds: Schema.Array(TrimmedNonEmptyString).check(Schema.isMinLength(1)),
+  replyMode: Schema.optional(BotGroupReplyMode),
+});
+export type BotGroupCreateInput = typeof BotGroupCreateInput.Type;
+
+export const BotGroupUpdateInput = Schema.Struct({
+  id: TrimmedNonEmptyString,
+  name: Schema.optional(BotName),
+  botIds: Schema.optional(Schema.Array(TrimmedNonEmptyString).check(Schema.isMinLength(1))),
+  replyMode: Schema.optional(BotGroupReplyMode),
+});
+export type BotGroupUpdateInput = typeof BotGroupUpdateInput.Type;
+
+export const BotGroupRoomInput = Schema.Struct({
+  id: TrimmedNonEmptyString,
+  /** Only posts after this id; omitted reads the latest page. */
+  after: Schema.optional(Schema.Int),
+});
+export type BotGroupRoomInput = typeof BotGroupRoomInput.Type;
+
+export const BotGroupPostInput = Schema.Struct({
+  id: TrimmedNonEmptyString,
+  text: TrimmedNonEmptyString,
+});
+export type BotGroupPostInput = typeof BotGroupPostInput.Type;
+
+/** `@Name` mentions of these bots in `text`, by id; a name ends at the next non-letter, non-digit. */
+export function mentionedBotIds(
+  text: string,
+  bots: ReadonlyArray<{ readonly id: string; readonly name: string }>,
+): string[] {
+  const lowered = text.toLowerCase();
+  return bots
+    .filter((bot) => {
+      const name = `@${bot.name.toLowerCase()}`;
+      for (let at = lowered.indexOf(name); at !== -1; at = lowered.indexOf(name, at + 1)) {
+        const next = lowered.slice(at + name.length, at + name.length + 1);
+        if (next === "" || !/[\p{L}\p{N}_]/u.test(next)) return true;
+      }
+      return false;
+    })
+    .map((bot) => bot.id);
+}

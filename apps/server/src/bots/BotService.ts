@@ -148,7 +148,10 @@ export const layer = Layer.effect(
             creationSource: "server",
           })
           .pipe(Effect.mapError(fail));
-        return { bot, threadId: launched.threadId };
+        const withHome: Bot = { ...bot, homeThreadId: launched.threadId };
+        const latest = yield* readSettings;
+        yield* saveBots(latest.bots.map((entry) => (entry.id === bot.id ? withHome : entry)));
+        return { bot: withHome, threadId: launched.threadId };
       },
     );
 

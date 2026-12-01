@@ -237,6 +237,15 @@ Features:
   long connection and the Open API calls go from this machine to Feishu, no relay. Bots post on their own
   with MCP `t4_feishu_send` (text/files; no `to` = the conversation the chat answers, kept as `chat_id` /
   `last_message_id` in `t4_bot_feishu_threads`) and list groups with `t4_feishu_chats`.
+  Bot mail (Orca's `orchestration send --to bot:<name>`): `bots/BotMail.ts`, MCP `t4_bot_list` / `t4_bot_send`
+  (handoff / question / answer / status) queues "[T4 mail from bot X]" into the target's Home Chat (`homeThreadId`
+  on the bot, set at create or on first mail), a new chat, a named chat, or an item's owning chat.
+  Bot groups (Orca's group rooms): settings `botGroups`; `bots/BotGroups.ts` keeps posts and per-member chats
+  ("Group · <name>", `t4_bot_group_posts` / `t4_bot_group_members`). An owner post asks members by reply mode
+  (all / @-mentions only / one bot) plus anyone @-mentioned; each member's chat gets the posts it hasn't seen
+  (message id `bot-group:<groupId>:<hop>:…`), its final message is posted back, and members it @-mentions are
+  asked next, up to 4 hops. Page `/bot-groups` (`bots/BotGroupsPage.tsx`, polls the open room every 2.5 s),
+  opened from the Bots header; RPCs `bots.groups.*`.
 - Terminal font picker: already upstream (`TypographySettings.tsx`, `FontFamilyPicker.tsx`).
 
 ## Desktop dev

@@ -12,6 +12,7 @@ import { McpSchema, Tool, Toolkit } from "effect/ai";
 
 import * as BotItemService from "../../../bots/BotItemService.ts";
 import * as BotUpkeep from "../../../bots/BotUpkeep.ts";
+import * as BotMail from "../../../bots/BotMail.ts";
 import * as FeishuConnector from "../../../bots/FeishuConnector.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as ServerSettingsModule from "../../../serverSettings.ts";
@@ -27,6 +28,7 @@ const shared = {
     BotItemService.BotItemService,
     BotUpkeep.BotUpkeep,
     FeishuConnector.FeishuConnector,
+    BotMail.BotMail,
   ],
 };
 
@@ -151,6 +153,37 @@ const FeishuChatsTool = Tool.make("t4_feishu_chats", {
   .annotate(Tool.Destructive, false)
   .annotate(Tool.Idempotent, true);
 
+const BotListTool = Tool.make("t4_bot_list", {
+  ...shared,
+  success: Schema.Array(
+    Schema.Struct({ name: Schema.String, avatar: Schema.String, about: Schema.String }),
+  ),
+  description: "Bots only. The bots here and what each is for, to hand a job to or ask.",
+})
+  .annotate(Tool.Title, "List bots")
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients)
+  .annotate(Tool.Readonly, true)
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.Idempotent, true);
+
+const BotSendTool = Tool.make("t4_bot_send", {
+  ...shared,
+  success: Schema.Struct({ bot: Schema.String, threadId: Schema.String }),
+  description:
+    'Bots only. Mail another bot (or yourself) by name: `handoff` gives it the job, `question` asks for input (it answers here), `answer` replies to a question, `status` records progress. Lands in its Home Chat; `chat: "new"` starts a chat titled `subject`, a thread id picks one of its chats, `item` the chat owning that item of its.',
+  parameters: Schema.Struct({
+    to: TrimmedNonEmptyString,
+    type: Schema.Literals(["handoff", "question", "answer", "status"]),
+    subject: TrimmedNonEmptyString,
+    text: TrimmedNonEmptyString,
+    chat: Schema.optional(TrimmedNonEmptyString),
+    item: Schema.optional(Schema.Int),
+  }),
+})
+  .annotate(Tool.Title, "Mail a bot")
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients)
+  .annotate(Tool.Destructive, false);
+
 export const BotsToolkit = Toolkit.make(
   BotItemAddTool,
   BotItemListTool,
@@ -160,4 +193,6 @@ export const BotsToolkit = Toolkit.make(
   BotSuggestTool,
   FeishuSendTool,
   FeishuChatsTool,
+  BotListTool,
+  BotSendTool,
 );

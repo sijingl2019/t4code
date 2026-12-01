@@ -8,6 +8,7 @@ import * as Effect from "effect/Effect";
 
 import * as BotItemService from "../../../bots/BotItemService.ts";
 import * as BotUpkeep from "../../../bots/BotUpkeep.ts";
+import * as BotMail from "../../../bots/BotMail.ts";
 import * as FeishuConnector from "../../../bots/FeishuConnector.ts";
 import * as ServerSettingsModule from "../../../serverSettings.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
@@ -98,6 +99,20 @@ export const layer = McpToolAccess.toLayer(BotsToolkit, {
       const { bot } = yield* callingBot();
       const feishu = yield* FeishuConnector.FeishuConnector;
       return yield* feishu.chats(bot.id).pipe(Effect.mapError(refused));
+    }),
+  ),
+  t4_bot_list: McpToolAccess.readsAsCaller(() =>
+    Effect.gen(function* () {
+      yield* callingBot();
+      const mail = yield* BotMail.BotMail;
+      return yield* mail.list().pipe(Effect.mapError(refused));
+    }),
+  ),
+  t4_bot_send: McpToolAccess.actsAsCaller((input) =>
+    Effect.gen(function* () {
+      const { bot, threadId } = yield* callingBot();
+      const mail = yield* BotMail.BotMail;
+      return yield* mail.send({ botId: bot.id, threadId }, input).pipe(Effect.mapError(refused));
     }),
   ),
 });

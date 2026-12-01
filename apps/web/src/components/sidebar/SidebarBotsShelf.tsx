@@ -1,6 +1,6 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
 import { useNavigate } from "@tanstack/react-router";
-import { ListTodoIcon, PlusIcon } from "lucide-react";
+import { ListTodoIcon, PlusIcon, UsersIcon } from "lucide-react";
 import { useState } from "react";
 
 import { BotDialog } from "../../bots/BotDialog";
@@ -61,6 +61,14 @@ export function SidebarBotsShelfHeader(props: { className?: string | undefined }
             onClick={() => void navigate({ to: "/bot-items" })}
           >
             <ListTodoIcon aria-hidden />
+          </Button>
+          <Button
+            size="icon-xs"
+            variant="ghost-muted"
+            aria-label="Bot groups"
+            onClick={() => void navigate({ to: "/bot-groups" })}
+          >
+            <UsersIcon aria-hidden />
           </Button>
           <Button
             size="icon-xs"
