@@ -27,6 +27,7 @@ import * as BotMail from "../bots/BotMail.ts"; // t4code
 import * as FeishuConnector from "../bots/FeishuConnector.ts"; // t4code
 import * as BotGroups from "../bots/BotGroups.ts"; // t4code
 import * as BotPackages from "../bots/BotPackages.ts"; // t4code
+import * as BotWorkers from "../bots/BotWorkers.ts"; // t4code
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
 import * as ScratchThreadPromotion from "../project/ScratchThreadPromotion.ts";
@@ -462,6 +463,10 @@ export const layerProduction = Layer.mergeAll(
         ProjectionStore.layer,
       ),
     ),
+  ),
+  BotWorkers.layer.pipe(
+    Layer.provide(layerThreadManagementProvided),
+    Layer.provide(layerOrchestratorProvided),
   ),
   BotGroups.layer.pipe(
     Layer.provide(layerThreadManagementProvided),

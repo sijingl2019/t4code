@@ -263,6 +263,14 @@ Features:
   starts a bot whose first chat follows Orca's import guide, reading the old files only through
   `t4_bot_import_read` (refuses key/login/database files, drops secret-looking lines). RPCs `bots.templates`,
   `bots.fromTemplate`, `bots.export`, `bots.importPackage`, `bots.importSources`, `bots.importFromApp`.
+  Sidebar marks (Orca's bot sidebar): a bot folder lists its Home Chat first, each chat shows its source
+  (`bots/BotChatSourceIcon.tsx`: Home Chat by id, Feishu / group / upkeep by the titles the server gives them,
+  so keep those title prefixes), and under each chat its workers: threads in other projects it started or
+  messaged (`bots/BotWorkers.ts` watches `message.updated` for a `senderThreadId` in a bot's home and keeps
+  the newest 40 on the bot's `workers`; `bots/BotWorkerRows.tsx`, one block marked `t4code` in `Sidebar.tsx`).
+  Feishu chats are titled `Feishu · #<group> · …` or `Feishu · <person> · …`.
+  Typecheck note: on this machine `vp run typecheck` can run out of commit memory; run
+  `effect-tsgo tsrs --noEmit --singleThreaded` in the package instead.
 - Terminal font picker: already upstream (`TypographySettings.tsx`, `FontFamilyPicker.tsx`).
 
 ## Desktop dev

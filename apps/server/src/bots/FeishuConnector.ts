@@ -141,6 +141,7 @@ function registerFeishuApp(
             "im:message.group_at_msg:readonly",
             "im:resource",
             "im:message.reactions:write_only",
+            "im:chat:readonly",
           ],
         },
         events: { items: { tenant: ["im.message.receive_v1"] } },
@@ -280,9 +281,20 @@ export const layer = Layer.effect(
         return;
       }
       const firstLine = msg.content.split("\n")[0]?.trim().slice(0, 60) || "message";
+      // Where it came from, as Orca names Slack threads: the group's name, or the person in a DM.
+      const place =
+        msg.chatType === "p2p"
+          ? (msg.senderName ?? "Direct message")
+          : yield* Effect.tryPromise({
+              try: () => channel.getChatInfo(msg.chatId),
+              catch: fail,
+            }).pipe(
+              Effect.map((info) => (info.name ? `#${info.name}` : "#group")),
+              Effect.orElseSucceed(() => "#group"),
+            );
       const threadId = yield* launchChat(bot, {
         id: messageId,
-        title: `Feishu · ${firstLine}`,
+        title: `Feishu · ${place} · ${firstLine}`,
         text,
         createdBy: "user",
       });

@@ -303,6 +303,7 @@ import {
   SidebarProjectsLabel,
   useBotProjectKeys,
 } from "./sidebar/SidebarBotsShelf"; // t4code
+import { BotWorkerRows } from "../bots/BotWorkerRows"; // t4code
 import {
   SidebarDragBoundary,
   SidebarSectionHeader,
@@ -3981,6 +3982,17 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 folderRow,
                               ),
                             );
+                            // t4code: a bot chat's workers hang under it.
+                            if (isBotFolder(folder)) {
+                              items.push(
+                                <BotWorkerRows
+                                  key={`bot-workers:${thread.environmentId}:${thread.id}`}
+                                  environmentId={thread.environmentId}
+                                  projectId={folder.group.id}
+                                  parentThreadId={thread.id}
+                                />,
+                              );
+                            }
                           }
                           if (showMore || folder.canShowLess) {
                             items.push(

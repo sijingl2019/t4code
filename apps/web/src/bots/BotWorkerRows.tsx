@@ -1,0 +1,63 @@
+import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
+import type { EnvironmentId } from "@t3tools/contracts";
+import { useNavigate } from "@tanstack/react-router";
+
+import { cn } from "~/lib/utils";
+import { useQuietThreadShells, useServerConfigs } from "~/state/entities";
+import { buildThreadRouteParams } from "~/threadRoutes";
+
+/**
+ * The workers one bot chat started or messaged in other projects, hung under that chat as Orca does.
+ * Each row is a link to the worker's own thread, which also stays in its project's folder.
+ */
+export function BotWorkerRows(props: {
+  environmentId: EnvironmentId;
+  projectId: string;
+  parentThreadId: string;
+}) {
+  const navigate = useNavigate();
+  const shells = useQuietThreadShells();
+  const workers =
+    useServerConfigs()
+      .get(props.environmentId)
+      ?.settings.bots.find((bot) => bot.projectId === props.projectId)
+      ?.workers?.filter((worker) => worker.parentThreadId === props.parentThreadId) ?? [];
+  const rows = workers.flatMap((worker) => {
+    const shell = shells.find(
+      (entry) => entry.id === worker.threadId && entry.environmentId === props.environmentId,
+    );
+    return shell === undefined || shell.archivedAt !== null ? [] : [shell];
+  });
+  if (rows.length === 0) return null;
+  return (
+    <>
+      {rows.map((shell) => {
+        const running = threadRuntimeIsActive(shell.runtime);
+        const failed = !running && shell.latestRun?.status === "failed";
+        return (
+          <li key={shell.id} className="list-none">
+            <button
+              type="button"
+              onClick={() =>
+                void navigate({
+                  to: "/$environmentId/$threadId",
+                  params: buildThreadRouteParams(scopeThreadRef(props.environmentId, shell.id)),
+                })
+              }
+              className="flex h-6 w-full items-center gap-2 rounded-(--control-radius) ps-9 pe-2 text-start text-xs text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
+            >
+              <span
+                className={cn(
+                  "size-1.5 shrink-0 rounded-full",
+                  running ? "bg-info" : failed ? "bg-error" : "bg-success/70",
+                )}
+              />
+              <span className="min-w-0 flex-1 truncate">{shell.title}</span>
+            </button>
+          </li>
+        );
+      })}
+    </>
+  );
+}

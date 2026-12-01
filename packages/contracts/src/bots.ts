@@ -101,6 +101,10 @@ export const Bot = Schema.Struct({
   needsYou: Schema.optional(Schema.Int),
   /** Its Home Chat: where mail from other bots lands by default. */
   homeThreadId: Schema.optional(ThreadId),
+  /** Threads outside its home its chats started or messaged (its workers), newest last. */
+  workers: Schema.optional(
+    Schema.Array(Schema.Struct({ threadId: ThreadId, parentThreadId: ThreadId })),
+  ),
   createdAt: IsoDateTime,
 });
 export type Bot = typeof Bot.Type;
