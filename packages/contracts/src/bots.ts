@@ -401,3 +401,65 @@ export const BotToolSetInput = Schema.Struct({
   change: BotToolChange,
 });
 export type BotToolSetInput = typeof BotToolSetInput.Type;
+
+/** A built-in bot template (Orca's catalog): its SOUL.md seed, skills and first-chat setup. */
+export const BotTemplate = Schema.Struct({
+  id: Schema.String,
+  category: Schema.String,
+  name: Schema.String,
+  line: Schema.String,
+  firstChat: Schema.String,
+  watches: Schema.String,
+  does: Schema.String,
+  reports: Schema.String,
+  connectors: Schema.Array(Schema.String),
+  skills: Schema.Array(Schema.String),
+  schedules: Schema.Array(
+    Schema.Struct({ when: Schema.String, what: Schema.String, prompt: Schema.String }),
+  ),
+  events: Schema.Array(Schema.Struct({ name: Schema.String, prompt: Schema.String })),
+  needsSetup: Schema.optional(Schema.String),
+  example: Schema.Array(Schema.String),
+});
+export type BotTemplate = typeof BotTemplate.Type;
+
+/**
+ * A shared bot: what makes it this bot, never what it learned or holds. Memory, chats and secrets stay
+ * with the sharer; a tool comes as its address or command only.
+ */
+export const BotPackage = Schema.Struct({
+  format: Schema.Literal("t4code.bot"),
+  version: Schema.Literal(1),
+  name: BotName,
+  avatar: Schema.String,
+  soul: Schema.String,
+  skills: Schema.Array(Schema.Struct({ name: TrimmedNonEmptyString, text: Schema.String })),
+  tools: Schema.Array(Schema.Struct({ name: McpServerName, target: TrimmedNonEmptyString })),
+  lookAround: Schema.optional(BotLookAround),
+  tidyUp: Schema.optional(BotTidyUp),
+  /** Notes for the new bot's first chat: what is left to set up. */
+  setup: Schema.optional(Schema.String),
+});
+export type BotPackage = typeof BotPackage.Type;
+
+export const BotFromTemplateInput = Schema.Struct({
+  templateId: TrimmedNonEmptyString,
+  name: Schema.optional(Schema.String),
+  /** The template's skills to keep; omitted keeps them all. */
+  skills: Schema.optional(Schema.Array(Schema.String)),
+});
+export type BotFromTemplateInput = typeof BotFromTemplateInput.Type;
+
+export const BotImportPackageInput = Schema.Struct({
+  /** A `.t4bot.json` file's text. */
+  json: Schema.String,
+});
+export type BotImportPackageInput = typeof BotImportPackageInput.Type;
+
+/** A bot another app keeps on this machine, to be brought over by a bot that reads its files. */
+export const BotImportSource = Schema.Struct({
+  app: Schema.Literals(["OpenClaw", "Hermes"]),
+  name: Schema.String,
+  folder: Schema.String,
+});
+export type BotImportSource = typeof BotImportSource.Type;

@@ -259,6 +259,7 @@ import * as BotItemService from "./bots/BotItemService.ts"; // t4code
 import * as BotUpkeep from "./bots/BotUpkeep.ts"; // t4code
 import * as FeishuConnector from "./bots/FeishuConnector.ts"; // t4code
 import * as BotGroups from "./bots/BotGroups.ts"; // t4code
+import * as BotPackages from "./bots/BotPackages.ts"; // t4code
 import { translateText } from "./translation/translate.ts";
 import * as RepositoryIdentityResolver from "./project/RepositoryIdentityResolver.ts";
 import * as WorktreeSetupTracker from "./project/WorktreeSetupTracker.ts";
@@ -1572,6 +1573,7 @@ export const layerWsRpc = (
       const botUpkeep = yield* BotUpkeep.BotUpkeep; // t4code
       const feishu = yield* FeishuConnector.FeishuConnector; // t4code
       const botGroups = yield* BotGroups.BotGroups; // t4code
+      const botPackages = yield* BotPackages.BotPackages; // t4code
       const repositoryIdentityResolver =
         yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
       const projectEnrichment = yield* ProjectEnrichmentService.ProjectEnrichmentService;
@@ -3176,6 +3178,12 @@ export const layerWsRpc = (
         [WS_METHODS.botGroupsPost]: (input) => botGroups.post(input.id, input.text),
         [WS_METHODS.botToolsList]: (input) => botService.tools(input.id),
         [WS_METHODS.botToolsSet]: (input) => botService.setTool(input),
+        [WS_METHODS.botsTemplates]: () => botPackages.templates(),
+        [WS_METHODS.botsFromTemplate]: (input) => botPackages.fromTemplate(input),
+        [WS_METHODS.botsExport]: (input) => botPackages.exportBot(input.id),
+        [WS_METHODS.botsImportPackage]: (input) => botPackages.importPackage(input.json),
+        [WS_METHODS.botsImportSources]: () => botPackages.importSources(),
+        [WS_METHODS.botsImportFromApp]: (input) => botPackages.importFromApp(input),
         [WS_METHODS.botItemsSetStatus]: (input) =>
           botItems.update(input.botId, input.number, "owner", { status: input.status }),
         [WS_METHODS.translationTranslate]: (input) =>

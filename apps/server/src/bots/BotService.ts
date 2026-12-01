@@ -47,10 +47,20 @@ import {
   writeBotHomeFile,
 } from "./botHome.ts";
 
+export interface BotCreateOptions {
+  /** Added to the first-run kickoff: where the bot came from and what to read first. */
+  readonly kickoff?: string;
+  /** Runs once the bot and its home exist, before its first chat starts. */
+  readonly prepare?: (bot: Bot, homePath: string) => Effect.Effect<void, BotError>;
+}
+
 export class BotService extends Context.Service<
   BotService,
   {
-    readonly create: (input: BotCreateInput) => Effect.Effect<BotCreateResult, BotError>;
+    readonly create: (
+      input: BotCreateInput,
+      options?: BotCreateOptions,
+    ) => Effect.Effect<BotCreateResult, BotError>;
     readonly update: (input: BotUpdateInput) => Effect.Effect<Bot, BotError>;
     /** Removes the bot and its project; the home folder stays on disk with its soul and memory. */
     readonly remove: (id: string) => Effect.Effect<void, BotError>;
@@ -93,7 +103,7 @@ export const layer = Layer.effect(
     const home = (bot: Bot) => botHomePath(config.baseDir, bot);
 
     const create: BotService["Service"]["create"] = Effect.fn("BotService.create")(
-      function* (input) {
+      function* (input, options) {
         const settings = yield* readSettings;
         const modelSelection =
           input.modelSelection ??
@@ -138,6 +148,7 @@ export const layer = Layer.effect(
           })
           .pipe(Effect.mapError(fail));
         yield* saveBots([...settings.bots, bot]);
+        if (options?.prepare) yield* options.prepare(bot, home(bot));
         const launched = yield* threadLaunch
           .launch({
             commandId: CommandId.make(`bot-first-run:${id}`),
@@ -149,7 +160,7 @@ export const layer = Layer.effect(
             workspaceStrategy: { type: "root" },
             initialMessage: {
               messageId: MessageId.make(`bot-first-run:${id}`),
-              text: botFirstRunMessage(bot),
+              text: [botFirstRunMessage(bot), options?.kickoff].filter(Boolean).join("\n\n"),
               attachments: [],
             },
             createdBy: "system",

@@ -61,6 +61,7 @@ import { BotItemService } from "../bots/BotItemService.ts";
 import { BotUpkeep } from "../bots/BotUpkeep.ts";
 import { FeishuConnector } from "../bots/FeishuConnector.ts";
 import { BotMail } from "../bots/BotMail.ts";
+import { BotPackages } from "../bots/BotPackages.ts";
 
 // Registration only stores tool definitions, so the handlers' services are never called.
 const toolHandlerServices = Layer.mergeAll(
@@ -81,6 +82,7 @@ const toolHandlerServices = Layer.mergeAll(
   Layer.mock(BotUpkeep)({}),
   Layer.mock(FeishuConnector)({}),
   Layer.mock(BotMail)({}),
+  Layer.mock(BotPackages)({}),
   Layer.mock(OrchestratorV2)({}),
   Layer.mock(PeerForwarding)({}),
   Layer.mock(PeerLinkRequests)({}),

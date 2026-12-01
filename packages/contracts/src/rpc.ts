@@ -507,6 +507,11 @@ import {
   BotGroupUpdateInput,
   BotTool,
   BotToolSetInput,
+  BotTemplate,
+  BotFromTemplateInput,
+  BotPackage,
+  BotImportPackageInput,
+  BotImportSource,
   BotSuggestion,
   BotSuggestionActInput,
   BotSuggestionsListInput,
@@ -813,6 +818,12 @@ export const WS_METHODS = {
   botGroupsPost: "bots.groups.post",
   botToolsList: "bots.tools.list",
   botToolsSet: "bots.tools.set",
+  botsTemplates: "bots.templates",
+  botsFromTemplate: "bots.fromTemplate",
+  botsExport: "bots.export",
+  botsImportPackage: "bots.importPackage",
+  botsImportSources: "bots.importSources",
+  botsImportFromApp: "bots.importFromApp",
   translationTranslate: "translation.translate",
   projectCloneStart: "projectClone.start",
   projectCloneCancel: "projectClone.cancel",
@@ -1869,6 +1880,37 @@ const WsBotToolsListRpc = Rpc.make(WS_METHODS.botToolsList, {
 const WsBotToolsSetRpc = Rpc.make(WS_METHODS.botToolsSet, {
   payload: BotToolSetInput,
   success: Schema.Array(BotTool),
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+
+const WsBotsTemplatesRpc = Rpc.make(WS_METHODS.botsTemplates, {
+  payload: Schema.Struct({}),
+  success: Schema.Array(BotTemplate),
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+const WsBotsFromTemplateRpc = Rpc.make(WS_METHODS.botsFromTemplate, {
+  payload: BotFromTemplateInput,
+  success: BotCreateResult,
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+const WsBotsExportRpc = Rpc.make(WS_METHODS.botsExport, {
+  payload: BotIdInput,
+  success: BotPackage,
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+const WsBotsImportPackageRpc = Rpc.make(WS_METHODS.botsImportPackage, {
+  payload: BotImportPackageInput,
+  success: BotCreateResult,
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+const WsBotsImportSourcesRpc = Rpc.make(WS_METHODS.botsImportSources, {
+  payload: Schema.Struct({}),
+  success: Schema.Array(BotImportSource),
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+const WsBotsImportFromAppRpc = Rpc.make(WS_METHODS.botsImportFromApp, {
+  payload: BotImportSource,
+  success: BotCreateResult,
   error: Schema.Union([BotError, EnvironmentAuthorizationError]),
 });
 
@@ -2958,6 +3000,12 @@ export const WsRpcGroup = RpcGroup.make(
   WsBotGroupsPostRpc,
   WsBotToolsListRpc,
   WsBotToolsSetRpc,
+  WsBotsTemplatesRpc,
+  WsBotsFromTemplateRpc,
+  WsBotsExportRpc,
+  WsBotsImportPackageRpc,
+  WsBotsImportSourcesRpc,
+  WsBotsImportFromAppRpc,
   WsTranslationTranslateRpc,
   WsProjectCloneStartRpc,
   WsProjectCloneCancelRpc,

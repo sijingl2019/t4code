@@ -2218,6 +2218,30 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:bots:tools-set",
       tag: WS_METHODS.botToolsSet,
     }),
+    listBotTemplates: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:templates",
+      tag: WS_METHODS.botsTemplates,
+    }),
+    createBotFromTemplate: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:from-template",
+      tag: WS_METHODS.botsFromTemplate,
+    }),
+    exportBot: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:export",
+      tag: WS_METHODS.botsExport,
+    }),
+    importBotPackage: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:import-package",
+      tag: WS_METHODS.botsImportPackage,
+    }),
+    listBotImportSources: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:import-sources",
+      tag: WS_METHODS.botsImportSources,
+    }),
+    importBotFromApp: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:import-from-app",
+      tag: WS_METHODS.botsImportFromApp,
+    }),
     translateText: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:translation:translate",
       tag: WS_METHODS.translationTranslate,

@@ -26,6 +26,7 @@ import * as BotUpkeep from "../bots/BotUpkeep.ts"; // t4code
 import * as BotMail from "../bots/BotMail.ts"; // t4code
 import * as FeishuConnector from "../bots/FeishuConnector.ts"; // t4code
 import * as BotGroups from "../bots/BotGroups.ts"; // t4code
+import * as BotPackages from "../bots/BotPackages.ts"; // t4code
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
 import * as ScratchThreadPromotion from "../project/ScratchThreadPromotion.ts";
@@ -483,7 +484,14 @@ export const layerProduction = Layer.mergeAll(
     Layer.provide(layerProjectService),
     Layer.provideMerge(BotItemService.layer.pipe(Layer.provide(layerThreadManagementProvided))),
   ),
-  BotService.layer.pipe(Layer.provide(Layer.merge(layerThreadLaunchProvided, layerProjectService))),
+  // t4code: BotPackages creates bots through the one BotService.
+  BotPackages.layer.pipe(
+    Layer.provideMerge(
+      BotService.layer.pipe(
+        Layer.provide(Layer.merge(layerThreadLaunchProvided, layerProjectService)),
+      ),
+    ),
+  ),
   MemoryService.layer.pipe(
     Layer.provide(
       Layer.mergeAll(

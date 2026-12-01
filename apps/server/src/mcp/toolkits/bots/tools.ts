@@ -13,6 +13,7 @@ import { McpSchema, Tool, Toolkit } from "effect/ai";
 import * as BotItemService from "../../../bots/BotItemService.ts";
 import * as BotUpkeep from "../../../bots/BotUpkeep.ts";
 import * as BotMail from "../../../bots/BotMail.ts";
+import * as BotPackages from "../../../bots/BotPackages.ts";
 import * as FeishuConnector from "../../../bots/FeishuConnector.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as ServerSettingsModule from "../../../serverSettings.ts";
@@ -29,6 +30,7 @@ const shared = {
     BotUpkeep.BotUpkeep,
     FeishuConnector.FeishuConnector,
     BotMail.BotMail,
+    BotPackages.BotPackages,
   ],
 };
 
@@ -184,6 +186,19 @@ const BotSendTool = Tool.make("t4_bot_send", {
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients)
   .annotate(Tool.Destructive, false);
 
+const BotImportReadTool = Tool.make("t4_bot_import_read", {
+  ...shared,
+  success: Schema.String,
+  description:
+    "Bots, while bringing over a bot from another app (OpenClaw, Hermes) only. Read one of its files, or list a folder, with secrets left out. Never read that app's files any other way.",
+  parameters: Schema.Struct({ path: TrimmedNonEmptyString }),
+})
+  .annotate(Tool.Title, "Read another app's bot")
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients)
+  .annotate(Tool.Readonly, true)
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.Idempotent, true);
+
 export const BotsToolkit = Toolkit.make(
   BotItemAddTool,
   BotItemListTool,
@@ -195,4 +210,5 @@ export const BotsToolkit = Toolkit.make(
   FeishuChatsTool,
   BotListTool,
   BotSendTool,
+  BotImportReadTool,
 );

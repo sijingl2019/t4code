@@ -43,6 +43,7 @@ export function BotDialog(props: {
   const createBot = useAtomCommand(serverEnvironment.createBot, { reportFailure: true });
   const updateBot = useAtomCommand(serverEnvironment.updateBot, { reportFailure: true });
   const deleteBot = useAtomCommand(serverEnvironment.deleteBot, { reportFailure: true });
+  const exportBot = useAtomCommand(serverEnvironment.exportBot, { reportFailure: true });
   const getBot = useAtomCommand(serverEnvironment.getBot, { reportFailure: true });
   const navigate = useNavigate();
   const [name, setName] = useState(bot?.name ?? "");
@@ -102,6 +103,21 @@ export function BotDialog(props: {
     });
     setBusy(false);
     if (result._tag === "Success") props.onClose();
+  };
+
+  /** Saves a `.t4bot.json` anyone can import: soul, skills, tools and schedules, never memory or secrets. */
+  const exportFile = async () => {
+    if (!bot) return;
+    const result = await exportBot({ environmentId, input: { id: bot.id } });
+    if (result._tag !== "Success") return;
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(result.value, null, 2)], { type: "application/json" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${bot.name}.t4bot.json`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   const remove = async () => {
@@ -202,6 +218,11 @@ export function BotDialog(props: {
               onClick={() => (confirmDelete ? void remove() : setConfirmDelete(true))}
             >
               {confirmDelete ? "Delete bot and its chats?" : "Delete"}
+            </Button>
+          ) : null}
+          {bot ? (
+            <Button variant="outline" disabled={busy} onClick={() => void exportFile()}>
+              Export
             </Button>
           ) : null}
           <Button variant="ghost" onClick={props.onClose} disabled={busy}>

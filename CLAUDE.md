@@ -251,6 +251,15 @@ Features:
   them with the machine's inherited servers, which can be switched off for the bot (`BotToolsFields.tsx` in the
   bot dialog). The bot itself uses `t3_mcp_server_update` with its `projectId` (named in AGENTS.md). OAuth is
   upstream's MCP sign-in: a server that needs it shows a Sign in button in the chat that uses it.
+  Sharing, templates and import (Orca's bot packages): `bots/BotPackages.ts`, opened from the Bots header's "+"
+  menu (`BotSourcesDialogs.tsx`) and the bot dialog's Export. A package (`BotPackage`, `.t4bot.json`) carries
+  name, avatar, SOUL.md, skills, own MCP tool addresses and schedules, never memory or secrets. Templates are
+  Orca's catalog, generated into `botTemplateCatalog.ts` (regenerate, don't hand-edit). New bots from either
+  get their skills in `.claude/skills` and `.agents/skills` and a SETUP.md before their first chat
+  (`BotService.create` `prepare` / `kickoff` options). "From another app" lists OpenClaw / Hermes bots here and
+  starts a bot whose first chat follows Orca's import guide, reading the old files only through
+  `t4_bot_import_read` (refuses key/login/database files, drops secret-looking lines). RPCs `bots.templates`,
+  `bots.fromTemplate`, `bots.export`, `bots.importPackage`, `bots.importSources`, `bots.importFromApp`.
 - Terminal font picker: already upstream (`TypographySettings.tsx`, `FontFamilyPicker.tsx`).
 
 ## Desktop dev
