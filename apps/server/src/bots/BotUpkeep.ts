@@ -311,8 +311,17 @@ export const layer = Layer.effect(
         const look = lookAroundSlot(botLookAround(bot), now);
         const tidy = tidyUpSlot(botTidyUp(bot), now);
         if (look === null && tidy === null) continue;
-        yield* ensureRow(bot.id);
         const row = yield* upkeepRow(bot.id);
+        // A bot's first sight (just created, or only ever run by hand) starts with the next slot, as
+        // in Orca: a slot that began before the bot was there is never caught up.
+        if (row === null || (row.look_slot === null && row.tidy_slot === null)) {
+          yield* ensureRow(bot.id);
+          yield* sql`
+            UPDATE t4_bot_upkeep SET look_slot = ${look ?? ""}, tidy_slot = ${tidy ?? ""}
+            WHERE bot_id = ${bot.id}
+          `.pipe(Effect.mapError(fail));
+          continue;
+        }
         for (const [kind, slot, last] of [
           ["look", look, row?.look_slot ?? null],
           ["tidy", tidy, row?.tidy_slot ?? null],
