@@ -8,6 +8,7 @@ import * as Effect from "effect/Effect";
 
 import * as BotItemService from "../../../bots/BotItemService.ts";
 import * as BotUpkeep from "../../../bots/BotUpkeep.ts";
+import * as FeishuConnector from "../../../bots/FeishuConnector.ts";
 import * as ServerSettingsModule from "../../../serverSettings.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import { loadCaller, unavailable } from "../../threadAccess.ts";
@@ -26,7 +27,7 @@ const callingBot = Effect.fn("mcp.bots.callingBot")(function* () {
   if (caller === undefined || bot === undefined) {
     return yield* new OrchestratorMcpFailure({
       code: "invalid_request",
-      message: "Only a bot's chat can use bot items.",
+      message: "Only a bot's chat can use this tool.",
     });
   }
   return { bot, threadId: caller.id };
@@ -82,6 +83,21 @@ export const layer = McpToolAccess.toLayer(BotsToolkit, {
       const { bot } = yield* callingBot();
       const upkeep = yield* BotUpkeep.BotUpkeep;
       return yield* upkeep.suggest(bot.id, input).pipe(Effect.mapError(refused));
+    }),
+  ),
+  t4_feishu_send: McpToolAccess.actsAsCaller((input) =>
+    Effect.gen(function* () {
+      const { bot, threadId } = yield* callingBot();
+      const feishu = yield* FeishuConnector.FeishuConnector;
+      const messageIds = yield* feishu.send(bot.id, threadId, input).pipe(Effect.mapError(refused));
+      return { messageIds: [...messageIds] };
+    }),
+  ),
+  t4_feishu_chats: McpToolAccess.readsAsCaller(() =>
+    Effect.gen(function* () {
+      const { bot } = yield* callingBot();
+      const feishu = yield* FeishuConnector.FeishuConnector;
+      return yield* feishu.chats(bot.id).pipe(Effect.mapError(refused));
     }),
   ),
 });

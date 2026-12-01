@@ -43,6 +43,7 @@ const BOT_TOOLS = [
   "- What you are doing for your owner and what you need from them: `t4_bot_item_list` (`all` adds closed ones); one item: `t4_bot_item_show`; change one with `t4_bot_item_add`, `t4_bot_item_set`, `t4_bot_item_link`. These are T4 MCP tools; if you don't have them loaded, search for them by name.",
   "- What past threads learned (decisions, fixes, preferences): `t4_memory_search`, `t4_memory_recent`.",
   "- GitHub, as your owner: `gh issue view`, `gh pr view`, `gh pr checks`, `gh pr diff`; write with `gh issue comment`, `gh pr comment`, `gh pr review --comment --body`.",
+  "- Feishu, as yourself (when your owner connected a Feishu app): post with `t4_feishu_send` (text and files; without `to` it goes to the Feishu conversation this chat answers), find group chat ids with `t4_feishu_chats`. In a chat that answers Feishu, your final message is posted there for you, so use `t4_feishu_send` only for what comes before it (a progress note, a file) or for other places.",
 ];
 
 const BOT_RULES = [

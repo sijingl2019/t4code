@@ -230,7 +230,10 @@ Features:
   with their Feishu account, the app is saved and their open id allowed. A `LarkChannel` per bot (long
   connection, synced on the `Scheduler`) turns DMs / group @mentions into bot chats (one per DM or group topic,
   `t4_bot_feishu_threads`; user message id `bot-feishu:<botId>:<chatId>:<messageId>`), and each finished run's
-  final message is replied there (NO_REPLY posts nothing; failures and waits get a short note).
+  final message is replied there (NO_REPLY posts nothing; failures and waits get a short note). All local: the
+  long connection and the Open API calls go from this machine to Feishu, no relay. Bots post on their own
+  with MCP `t4_feishu_send` (text/files; no `to` = the conversation the chat answers, kept as `chat_id` /
+  `last_message_id` in `t4_bot_feishu_threads`) and list groups with `t4_feishu_chats`.
 - Terminal font picker: already upstream (`TypographySettings.tsx`, `FontFamilyPicker.tsx`).
 
 ## Desktop dev

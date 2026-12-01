@@ -12,6 +12,7 @@ import { McpSchema, Tool, Toolkit } from "effect/ai";
 
 import * as BotItemService from "../../../bots/BotItemService.ts";
 import * as BotUpkeep from "../../../bots/BotUpkeep.ts";
+import * as FeishuConnector from "../../../bots/FeishuConnector.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as ServerSettingsModule from "../../../serverSettings.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
@@ -25,6 +26,7 @@ const shared = {
     ServerSettingsModule.ServerSettingsService,
     BotItemService.BotItemService,
     BotUpkeep.BotUpkeep,
+    FeishuConnector.FeishuConnector,
   ],
 };
 
@@ -122,6 +124,33 @@ const BotSuggestTool = Tool.make("t4_bot_suggest", {
   .annotate(Tool.Destructive, false)
   .annotate(Tool.Idempotent, true);
 
+const FeishuSendTool = Tool.make("t4_feishu_send", {
+  ...shared,
+  success: Schema.Struct({ messageIds: Schema.Array(Schema.String) }),
+  description:
+    "Bots only. Post to Feishu as yourself: Markdown `text` and/or local `files` (images show inline). Without `to`, it goes to the Feishu conversation this chat answers; `to` is a chat id (t4_feishu_chats), a person's open id or their email.",
+  parameters: Schema.Struct({
+    to: Schema.optional(TrimmedNonEmptyString),
+    text: Schema.optional(Schema.String),
+    files: Schema.optional(Schema.Array(TrimmedNonEmptyString)),
+  }),
+})
+  .annotate(Tool.Title, "Post to Feishu")
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients)
+  .annotate(Tool.Destructive, false);
+
+const FeishuChatsTool = Tool.make("t4_feishu_chats", {
+  ...shared,
+  success: Schema.Array(Schema.Struct({ chatId: Schema.String, name: Schema.String })),
+  description:
+    "Bots only. The Feishu groups your app is in, with their chat ids for t4_feishu_send.",
+})
+  .annotate(Tool.Title, "Feishu chats")
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients)
+  .annotate(Tool.Readonly, true)
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.Idempotent, true);
+
 export const BotsToolkit = Toolkit.make(
   BotItemAddTool,
   BotItemListTool,
@@ -129,4 +158,6 @@ export const BotsToolkit = Toolkit.make(
   BotItemSetTool,
   BotItemLinkTool,
   BotSuggestTool,
+  FeishuSendTool,
+  FeishuChatsTool,
 );

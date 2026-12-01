@@ -45,6 +45,23 @@ export class FeishuConnector extends Context.Service<
      * owner confirms there, the app is saved on the bot, and the owner may ask it.
      */
     readonly connect: (botId: string) => Effect.Effect<FeishuConnectStart, BotError>;
+    /**
+     * Posts as the bot: to `to` (a chat id, a person's open id or email), else to the Feishu
+     * conversation `threadId` answers, in its topic. Returns the posted message ids.
+     */
+    readonly send: (
+      botId: string,
+      threadId: ThreadId,
+      input: {
+        readonly to?: string | undefined;
+        readonly text?: string | undefined;
+        readonly files?: ReadonlyArray<string> | undefined;
+      },
+    ) => Effect.Effect<ReadonlyArray<string>, BotError>;
+    /** The Feishu chats the bot's app is in, for `to`. */
+    readonly chats: (
+      botId: string,
+    ) => Effect.Effect<ReadonlyArray<{ readonly chatId: string; readonly name: string }>, BotError>;
   }
 >()("t3/bots/FeishuConnector") {}
 
@@ -91,7 +108,7 @@ function feishuPrompt(input: {
   readonly files: ReadonlyArray<string>;
 }): string {
   return [
-    `[Feishu: ${input.senderName} asked you in ${input.direct ? "a direct message" : "a group, mentioning you"}. Your final message is posted back there as your reply, so make it the whole answer. To post nothing, make it only NO_REPLY.]`,
+    `[Feishu: ${input.senderName} asked you in ${input.direct ? "a direct message" : "a group, mentioning you"}. Your final message is posted back there as your reply, so make it the whole answer. A progress note or a file before it goes through t4_feishu_send. To post nothing, make it only NO_REPLY.]`,
     "",
     input.content,
     ...(input.files.length > 0
@@ -99,6 +116,8 @@ function feishuPrompt(input: {
       : []),
   ].join("\n");
 }
+
+const IMAGE_FILE = /\.(png|jpe?g|gif|webp|bmp)$/i;
 
 const safeFileName = (name: string) =>
   name.replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_").slice(0, 120);
@@ -168,6 +187,11 @@ export const layer = Layer.effect(
         PRIMARY KEY (bot_id, conversation)
       )
     `.pipe(Effect.orDie);
+    // Added after the table first shipped; ALTER fails harmlessly once the column exists.
+    yield* sql`ALTER TABLE t4_bot_feishu_threads ADD COLUMN chat_id TEXT`.pipe(Effect.ignore);
+    yield* sql`ALTER TABLE t4_bot_feishu_threads ADD COLUMN last_message_id TEXT`.pipe(
+      Effect.ignore,
+    );
 
     const channels = new Map<string, LiveChannel>();
     const readSettings = settingsService.getSettings.pipe(Effect.mapError(fail));
@@ -243,6 +267,10 @@ export const layer = Layer.effect(
               .getThreadShell(ThreadId.make(mapped.thread_id))
               .pipe(Effect.mapError(fail));
       if (shell !== null && shell.deletedAt === null) {
+        yield* sql`
+          UPDATE t4_bot_feishu_threads SET chat_id = ${msg.chatId}, last_message_id = ${msg.messageId}
+          WHERE bot_id = ${bot.id} AND conversation = ${conversation}
+        `.pipe(Effect.mapError(fail));
         yield* threads
           .sendToThread({
             projectId: shell.projectId,
@@ -266,8 +294,9 @@ export const layer = Layer.effect(
         createdBy: "user",
       });
       yield* sql`
-        INSERT OR REPLACE INTO t4_bot_feishu_threads (bot_id, conversation, thread_id)
-        VALUES (${bot.id}, ${conversation}, ${threadId})
+        INSERT OR REPLACE INTO t4_bot_feishu_threads
+          (bot_id, conversation, thread_id, chat_id, last_message_id)
+        VALUES (${bot.id}, ${conversation}, ${threadId}, ${msg.chatId}, ${msg.messageId})
       `.pipe(Effect.mapError(fail));
     });
 
@@ -438,6 +467,70 @@ export const layer = Layer.effect(
       },
     );
 
-    return FeishuConnector.of({ connect });
+    const liveChannel = (botId: string) => {
+      const channel = channels.get(botId)?.channel;
+      return channel === undefined
+        ? Effect.fail(fail("This bot has no Feishu app connected (or it is turned off)."))
+        : Effect.succeed(channel);
+    };
+
+    const send: FeishuConnector["Service"]["send"] = Effect.fn("FeishuConnector.send")(
+      function* (botId, threadId, input) {
+        const channel = yield* liveChannel(botId);
+        const files = input.files ?? [];
+        if (!input.text?.trim() && files.length === 0) return yield* fail("Nothing to send.");
+        let to = input.to;
+        let replyTo: string | undefined;
+        if (to === undefined) {
+          const [row] = yield* sql<{
+            readonly chat_id: string | null;
+            readonly last_message_id: string | null;
+          }>`
+            SELECT chat_id, last_message_id FROM t4_bot_feishu_threads
+            WHERE bot_id = ${botId} AND thread_id = ${threadId}
+          `.pipe(Effect.mapError(fail));
+          if (!row?.chat_id) {
+            return yield* fail(
+              "This chat answers no Feishu conversation; pass `to` (a chat id from t4_feishu_chats, an open id or an email).",
+            );
+          }
+          to = row.chat_id;
+          replyTo = row.last_message_id ?? undefined;
+        }
+        const target = to;
+        const options = replyTo === undefined ? {} : { replyTo };
+        return yield* Effect.tryPromise({
+          try: async () => {
+            const ids: string[] = [];
+            if (input.text?.trim()) {
+              ids.push((await channel.send(target, { markdown: input.text }, options)).messageId);
+            }
+            for (const path of files) {
+              const message = IMAGE_FILE.test(path)
+                ? { image: { source: path } }
+                : { file: { source: path, fileName: NodePath.basename(path) } };
+              ids.push((await channel.send(target, message, options)).messageId);
+            }
+            return ids;
+          },
+          catch: fail,
+        });
+      },
+    );
+
+    const chats: FeishuConnector["Service"]["chats"] = Effect.fn("FeishuConnector.chats")(
+      function* (botId) {
+        const channel = yield* liveChannel(botId);
+        const result = yield* Effect.tryPromise({
+          try: () => channel.rawClient.im.v1.chat.list({ params: { page_size: 100 } }),
+          catch: fail,
+        });
+        return (result.data?.items ?? []).flatMap((chat) =>
+          chat.chat_id ? [{ chatId: chat.chat_id, name: chat.name ?? "" }] : [],
+        );
+      },
+    );
+
+    return FeishuConnector.of({ connect, send, chats });
   }),
 );
