@@ -18,11 +18,31 @@ export function useBotProjectKeys(): ReadonlySet<string> {
   return keys;
 }
 
+/** How many items wait on the owner, as a small amber count; nothing when none. */
+export function BotNeedsYouBadge(props: { count: number | undefined }) {
+  if (!props.count) return null;
+  return (
+    <span
+      aria-label={` waiting on you`}
+      className="shrink-0 rounded-full bg-warning/16 px-1.5 text-xs font-medium tabular-nums text-warning-foreground"
+    >
+      {props.count}
+    </span>
+  );
+}
+
 /** Header of the Bots shelf at the top of the folders, with its New bot button. */
 export function SidebarBotsShelfHeader(props: { className?: string | undefined }) {
   const environmentId = usePrimaryEnvironmentId();
   const [creating, setCreating] = useState(false);
   const navigate = useNavigate();
+  const configs = useServerConfigs();
+  const needsYou = environmentId
+    ? (configs.get(environmentId)?.settings.bots ?? []).reduce(
+        (sum, bot) => sum + (bot.needsYou ?? 0),
+        0,
+      )
+    : 0;
   return (
     <li
       className={cn(
@@ -32,7 +52,8 @@ export function SidebarBotsShelfHeader(props: { className?: string | undefined }
     >
       Bots
       {environmentId ? (
-        <span className="flex items-center">
+        <span className="flex items-center gap-1">
+          <BotNeedsYouBadge count={needsYou} />
           <Button
             size="icon-xs"
             variant="ghost-muted"

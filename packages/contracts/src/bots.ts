@@ -96,6 +96,8 @@ export const Bot = Schema.Struct({
   lookAround: Schema.optional(BotLookAround),
   tidyUp: Schema.optional(BotTidyUp),
   feishu: Schema.optional(BotFeishu),
+  /** Open items waiting on the owner; kept by the item service for the sidebar. */
+  needsYou: Schema.optional(Schema.Int),
   createdAt: IsoDateTime,
 });
 export type Bot = typeof Bot.Type;

@@ -6,6 +6,7 @@ import * as Layer from "effect/Layer";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
+import * as ServerSettingsModule from "../serverSettings.ts";
 import * as BotItemService from "./BotItemService.ts";
 
 const chat = ThreadId.make("bot-chat");
@@ -17,8 +18,12 @@ const threads = Layer.mock(ThreadManagementService.ThreadManagementService)({
   sendToThread: (input) => Effect.sync(() => void sent.push(input.text)) as never,
 });
 
+const settings = Layer.mock(ServerSettingsModule.ServerSettingsService)({
+  getSettings: Effect.succeed({ bots: [] } as never),
+});
+
 const layer = BotItemService.layer.pipe(
-  Layer.provide(Layer.merge(threads, SecureRandom.layerWebCrypto)),
+  Layer.provide(Layer.mergeAll(threads, settings, SecureRandom.layerWebCrypto)),
   Layer.provideMerge(NodeSqliteClient.layer({ filename: ":memory:" })),
 );
 

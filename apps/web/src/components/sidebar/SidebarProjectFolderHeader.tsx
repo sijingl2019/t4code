@@ -20,6 +20,8 @@ import { Button } from "../ui/button";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { OnesIssuePickerDialog, useHasIssueBinding } from "./OnesIssuePickerDialog";
 import { ProjectFolderMenu } from "./ProjectFolderMenu";
+import { botForProject } from "@t3tools/contracts"; // t4code
+import { BotNeedsYouBadge } from "./SidebarBotsShelf"; // t4code
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 const FOLDER_DOT_CLASS_NAME = {
@@ -118,6 +120,8 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
         <span className="min-w-0 flex-1 truncate text-sm font-medium text-sidebar-foreground/90">
           {group.displayName}
         </span>
+        {/* t4code: a bot's items waiting on you. */}
+        <BotNeedsYouBadge count={botForProject(settings?.bots, group.id)?.needsYou} />
         {dot ? (
           <span className={cn("size-1.5 shrink-0 rounded-full", FOLDER_DOT_CLASS_NAME[dot])}>
             <span className="sr-only">{m(FOLDER_DOT_LABEL[dot])}</span>

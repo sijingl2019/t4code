@@ -26,6 +26,7 @@ import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as SqlClient from "effect/sql/SqlClient";
 
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
+import * as ServerSettingsModule from "../serverSettings.ts";
 
 export type BotItemActor = "bot" | "owner";
 
@@ -157,6 +158,7 @@ export const layer = Layer.effect(
     const sql = yield* SqlClient.SqlClient;
     const threads = yield* ThreadManagementService.ThreadManagementService;
     const random = yield* SecureRandom.SecureRandom;
+    const settingsService = yield* ServerSettingsModule.ServerSettingsService;
 
     yield* sql`
       CREATE TABLE IF NOT EXISTS t4_bot_items (
@@ -217,6 +219,25 @@ export const layer = Layer.effect(
         INSERT INTO t4_bot_item_events (bot_id, number, kind, actor, text, status, created_at)
         VALUES (${item.botId}, ${item.number}, ${kind}, ${actor}, ${text}, ${status}, ${at})
       `.pipe(Effect.mapError(fail));
+
+    /** The bot's count of items waiting on the owner, kept on its settings record for the sidebar. */
+    const syncNeedsYou = Effect.fn("BotItemService.syncNeedsYou")(
+      function* (botId: string) {
+        const [row] = yield* sql<{ readonly n: number }>`
+          SELECT COUNT(*) AS n FROM t4_bot_items WHERE bot_id = ${botId} AND status = 'needs_you'
+        `;
+        const count = row?.n ?? 0;
+        const settings = yield* settingsService.getSettings;
+        const bot = settings.bots.find((entry) => entry.id === botId);
+        if (bot === undefined || (bot.needsYou ?? 0) === count) return;
+        yield* settingsService.updateSettings({
+          bots: settings.bots.map((entry) =>
+            entry.id === botId ? { ...entry, needsYou: count } : entry,
+          ),
+        });
+      },
+      Effect.catchCause((cause) => Effect.logWarning("Bot needs-you count failed", { cause })),
+    );
 
     const add: BotItemService["Service"]["add"] = Effect.fn("BotItemService.add")(
       function* (botId, threadId, input) {
@@ -372,6 +393,7 @@ export const layer = Layer.effect(
             Effect.catchCause((cause) => Effect.logWarning("Bot item mail failed", { cause })),
           );
         }
+        if (after.status !== before.status) yield* syncNeedsYou(botId);
         return after;
       },
     );
