@@ -20,6 +20,7 @@ import * as ProjectService from "../project/ProjectService.ts";
 import * as IssueService from "../issues/IssueService.ts";
 import * as MemoryService from "../memory/MemoryService.ts";
 import * as MemoryStore from "../memory/MemoryStore.ts";
+import * as BotService from "../bots/BotService.ts"; // t4code
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
 import * as ScratchThreadPromotion from "../project/ScratchThreadPromotion.ts";
@@ -456,6 +457,7 @@ export const layerProduction = Layer.mergeAll(
       ),
     ),
   ),
+  BotService.layer.pipe(Layer.provide(Layer.merge(layerThreadLaunchProvided, layerProjectService))),
   MemoryService.layer.pipe(
     Layer.provide(
       Layer.mergeAll(

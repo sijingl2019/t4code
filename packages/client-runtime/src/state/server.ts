@@ -2142,6 +2142,22 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:memory:clear",
       tag: WS_METHODS.memoryClear,
     }),
+    createBot: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:create",
+      tag: WS_METHODS.botsCreate,
+    }),
+    updateBot: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:update",
+      tag: WS_METHODS.botsUpdate,
+    }),
+    deleteBot: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:delete",
+      tag: WS_METHODS.botsDelete,
+    }),
+    getBot: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:bots:get",
+      tag: WS_METHODS.botsGet,
+    }),
     translateText: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:translation:translate",
       tag: WS_METHODS.translationTranslate,

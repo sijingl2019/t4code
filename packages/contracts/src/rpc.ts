@@ -482,6 +482,15 @@ import {
   IssueSetStatusInput,
 } from "./issues.ts";
 import { MemoryEmptyInput, MemoryStats, MemoryStoreError } from "./memory.ts";
+import {
+  Bot,
+  BotCreateInput,
+  BotCreateResult,
+  BotDetails,
+  BotError,
+  BotIdInput,
+  BotUpdateInput,
+} from "./bots.ts";
 import { TranslateInput, TranslateResult, TranslationError } from "./translation.ts";
 import {
   ProjectCloneActionInput,
@@ -765,6 +774,10 @@ export const WS_METHODS = {
   onesIssuesSetStatus: "onesIssues.setStatus",
   memoryGetStats: "memory.getStats",
   memoryClear: "memory.clear",
+  botsCreate: "bots.create",
+  botsUpdate: "bots.update",
+  botsDelete: "bots.delete",
+  botsGet: "bots.get",
   translationTranslate: "translation.translate",
   projectCloneStart: "projectClone.start",
   projectCloneCancel: "projectClone.cancel",
@@ -1721,6 +1734,27 @@ const WsMemoryClearRpc = Rpc.make(WS_METHODS.memoryClear, {
   payload: MemoryEmptyInput,
   success: MemoryStats,
   error: Schema.Union([MemoryStoreError, EnvironmentAuthorizationError]),
+});
+
+const WsBotsCreateRpc = Rpc.make(WS_METHODS.botsCreate, {
+  payload: BotCreateInput,
+  success: BotCreateResult,
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+const WsBotsUpdateRpc = Rpc.make(WS_METHODS.botsUpdate, {
+  payload: BotUpdateInput,
+  success: Bot,
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+const WsBotsDeleteRpc = Rpc.make(WS_METHODS.botsDelete, {
+  payload: BotIdInput,
+  success: Schema.Void,
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
+});
+const WsBotsGetRpc = Rpc.make(WS_METHODS.botsGet, {
+  payload: BotIdInput,
+  success: BotDetails,
+  error: Schema.Union([BotError, EnvironmentAuthorizationError]),
 });
 
 // Returns when the project exists and cloning starts; progress uses the subscription.
@@ -2790,6 +2824,10 @@ export const WsRpcGroup = RpcGroup.make(
   WsOnesIssuesSetStatusRpc,
   WsMemoryGetStatsRpc,
   WsMemoryClearRpc,
+  WsBotsCreateRpc,
+  WsBotsUpdateRpc,
+  WsBotsDeleteRpc,
+  WsBotsGetRpc,
   WsTranslationTranslateRpc,
   WsProjectCloneStartRpc,
   WsProjectCloneCancelRpc,

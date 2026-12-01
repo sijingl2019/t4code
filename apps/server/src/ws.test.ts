@@ -95,6 +95,7 @@ import * as CodexInstallation from "./provider/CodexInstallation.ts";
 import * as DeviceService from "./device/DeviceService.ts";
 import * as OnesIssueService from "./issues/IssueService.ts";
 import * as MemoryService from "./memory/MemoryService.ts";
+import * as BotService from "./bots/BotService.ts";
 import * as DocumentText from "./provider/DocumentText.ts";
 import * as DirectEndpoints from "./environment/DirectEndpoints.ts";
 import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
@@ -926,6 +927,7 @@ const layerUnusedConfigRpcServices = Layer.mergeAll(
   Layer.mock(WorktreeSetupTracker.WorktreeSetupTracker)({}),
   Layer.mock(OnesIssueService.IssueService)({}),
   Layer.mock(MemoryService.MemoryService)({}),
+  Layer.mock(BotService.BotService)({}),
   FeatureFlags.layerTest(),
 );
 

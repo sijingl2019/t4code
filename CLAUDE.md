@@ -202,6 +202,15 @@ Features:
   `components/files/ThreadFileTabs.tsx`). The tab's view covers the conversation area, which stays mounted.
   Lines marked `t4code` in `ChatView.tsx` (Files `onOpenFile`, header `trailing`, overlay), `chat/ChatHeader.tsx`
   (`trailing` prop) and `files/FilePreviewPanel.tsx` (`hideExplorer`). Chat file links still open in the right panel.
+- Bots (ported from Orca `e:/workspace/orca`, `src/main/bots/`): server setting `bots` (written only by
+  `apps/server/src/bots/BotService.ts`, RPCs `bots.*`). Each bot owns a home folder `<baseDir>/bots/<folder>`
+  (`botHome.ts`: seeded SOUL.md / MEMORY.md the owner and the bot edit; generated AGENTS.md with Orca's
+  tools and rules mapped to T4 MCP tools, CLAUDE.md importing all three, bot.json) registered as a T4 project
+  with the bot's emoji as its icon, so its chats are that project's threads and cross-project work goes through
+  `t3_thread_launch`. Create launches a first chat with Orca's first-run kickoff. Sidebar: bot folders lead the
+  folder list under a "Bots" header with a New bot button (`sidebar/SidebarBotsShelf.tsx`, lines marked
+  `t4code` in `Sidebar.tsx`); a bot folder's "…" → Edit opens `bots/BotDialog.tsx` (`ProjectFolderMenu.tsx`).
+  Wiring follows the `memory.*` RPC lines. Delete removes the project and threads but keeps the home folder.
 - Terminal font picker: already upstream (`TypographySettings.tsx`, `FontFamilyPicker.tsx`).
 
 ## Desktop dev

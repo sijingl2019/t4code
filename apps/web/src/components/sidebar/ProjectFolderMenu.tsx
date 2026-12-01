@@ -58,6 +58,8 @@ import { Input } from "../ui/input";
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
 import { toastManager } from "../ui/toast";
 import { useHasIssueBinding } from "./OnesIssuePickerDialog";
+import { botForProject } from "@t3tools/contracts"; // t4code
+import { BotDialog } from "../../bots/BotDialog"; // t4code
 
 const ProjectIconPickerDialog = lazy(() =>
   import("../settings/ProjectIconPickerDialog").then((module) => ({
@@ -72,6 +74,11 @@ export function ProjectFolderMenu(props: {
 }) {
   const [editOpen, setEditOpen] = useState(false);
   const [onesOpen, setOnesOpen] = useState(false);
+  // t4code: a bot's folder edits the bot.
+  const bot = botForProject(
+    useServerConfigs().get(props.group.environmentId)?.settings.bots,
+    props.group.id,
+  );
   return (
     <>
       <Menu>
@@ -92,10 +99,17 @@ export function ProjectFolderMenu(props: {
             group={props.group}
             onEdit={() => setEditOpen(true)}
             onLinkOnes={() => setOnesOpen(true)}
+            isBot={bot !== undefined} // t4code
           />
         </MenuPopup>
       </Menu>
-      {editOpen ? (
+      {editOpen && bot ? ( // t4code
+        <BotDialog
+          environmentId={props.group.environmentId}
+          bot={bot}
+          onClose={() => setEditOpen(false)}
+        />
+      ) : editOpen ? (
         <EditProjectDialog
           group={props.group}
           onClose={() => setEditOpen(false)}
@@ -121,10 +135,12 @@ function ProjectFolderMenuItems({
   group,
   onEdit,
   onLinkOnes,
+  isBot,
 }: {
   group: SidebarProjectSnapshot;
   onEdit: () => void;
   onLinkOnes: () => void;
+  isBot: boolean;
 }) {
   const { canPinProjectGroup, setProjectGroupPinned } = useProjectPin();
   const { updateProjectGroup, canOrganizeProjectGroup } = useProjectGroupUpdate();
@@ -164,7 +180,7 @@ function ProjectFolderMenuItems({
         <PencilIcon />
         Edit
       </MenuItem>
-      {linkableIssueTrackers(config?.settings).length > 0 ? (
+      {!isBot && linkableIssueTrackers(config?.settings).length > 0 ? (
         <MenuItem onClick={onLinkOnes}>
           <LinkIcon />
           Link Trackers
@@ -203,8 +219,8 @@ function ProjectFolderMenuItems({
           Open in VS Code
         </MenuItem>
       ) : null}
-      <MenuSeparator />
-      {canOrganizeProjectGroup(group.memberProjects) ? (
+      {isBot ? null : <MenuSeparator />}
+      {!isBot && canOrganizeProjectGroup(group.memberProjects) ? (
         <MenuItem
           onClick={() =>
             void updateProjectGroup(
@@ -218,10 +234,12 @@ function ProjectFolderMenuItems({
           {group.archived ? "Unarchive project" : "Archive project"}
         </MenuItem>
       ) : null}
-      <MenuItem variant="destructive" onClick={() => void removeProject()}>
-        <XIcon />
-        Remove project
-      </MenuItem>
+      {isBot ? null : (
+        <MenuItem variant="destructive" onClick={() => void removeProject()}>
+          <XIcon />
+          Remove project
+        </MenuItem>
+      )}
     </>
   );
 }

@@ -35,6 +35,7 @@ import {
   ProviderOptionSelections,
 } from "./model.ts";
 import { ModelSelection } from "./modelSelection.ts";
+import { Bot } from "./bots.ts";
 import { GlobalMemorySettings } from "./memory.ts";
 import { TranslationSettings, TranslationSettingsPatch } from "./translation.ts";
 import { ProjectScript, type ProjectMutation } from "./project.ts";
@@ -1608,6 +1609,8 @@ export const ServerSettings = Schema.Struct({
   globalMemory: GlobalMemorySettings.pipe(
     Schema.withDecodingDefault(Effect.succeed(Schema.decodeSync(GlobalMemorySettings)({}))),
   ),
+  // t4code: written by BotService only.
+  bots: Schema.Array(Bot).pipe(Schema.withDecodingDefault(Effect.succeed([]))),
   translation: TranslationSettings.pipe(
     Schema.withDecodingDefault(Effect.succeed(Schema.decodeSync(TranslationSettings)({}))),
   ),
@@ -2106,6 +2109,7 @@ export const ServerSettingsPatch = Schema.Struct({
     }),
   ),
   translation: Schema.optionalKey(TranslationSettingsPatch),
+  bots: Schema.optionalKey(Schema.Array(Bot)), // t4code
   globalMemory: Schema.optionalKey(
     Schema.Struct({
       enabled: Schema.optionalKey(Schema.Boolean),

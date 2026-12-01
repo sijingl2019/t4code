@@ -299,6 +299,11 @@ import {
   useArchivedShelfExpanded,
 } from "./sidebar/SidebarArchivedShelf";
 import {
+  SidebarBotsShelfHeader,
+  SidebarProjectsLabel,
+  useBotProjectKeys,
+} from "./sidebar/SidebarBotsShelf"; // t4code
+import {
   SidebarDragBoundary,
   SidebarSectionHeader,
   SidebarSectionPlaceholder,
@@ -1042,6 +1047,7 @@ function readRouteThreadKey(router: AnyRouter): string | null {
 }
 
 export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
+  const botProjectKeys = useBotProjectKeys(); // t4code
   const gt = useGT();
   const messages = useMessages();
   const {
@@ -3902,9 +3908,21 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             : item.marker === "settled-placeholder"
                               ? "settled"
                               : null;
+                      // t4code: bot folders lead the active folders, under the Bots shelf.
+                      const isBotFolder = (folder: { group: SidebarProjectSnapshot }) =>
+                        botProjectKeys.has(`${folder.group.environmentId}:${folder.group.id}`);
+                      const activeFolders =
+                        projectFolders?.filter((folder) => !folder.group.archived) ?? null;
+                      const botFolders = activeFolders?.filter(isBotFolder) ?? [];
+                      if (folderSection === "active" && projectFolders !== null) {
+                        items.push(<SidebarBotsShelfHeader key="bots-shelf-header" />);
+                      }
                       const folderGroups =
                         folderSection === "active"
-                          ? (projectFolders?.filter((folder) => !folder.group.archived) ?? null)
+                          ? activeFolders && [
+                              ...botFolders,
+                              ...activeFolders.filter((folder) => !isBotFolder(folder)),
+                            ]
                           : folderSection === "archived"
                             ? archivedFolders
                             : folderSection === "settled"
@@ -3912,6 +3930,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               : null;
                       if (folderSection !== null && folderGroups !== null) {
                         for (const folder of folderGroups) {
+                          if (
+                            folderSection === "active" &&
+                            botFolders.length > 0 &&
+                            folder === folderGroups[botFolders.length]
+                          ) {
+                            items.push(<SidebarProjectsLabel key="projects-label" />); // t4code
+                          }
                           const folderRow = sidebarFolderRowId(
                             folder.group.projectKey,
                             folderSection,

@@ -39,6 +39,9 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.onesIssuesPull]: AuthOrchestrationOperateScope,
   [WS_METHODS.onesIssuesSetStatus]: AuthOrchestrationOperateScope,
   [WS_METHODS.memoryClear]: AuthSettingsWriteScope,
+  [WS_METHODS.botsCreate]: AuthSettingsWriteScope,
+  [WS_METHODS.botsUpdate]: AuthSettingsWriteScope,
+  [WS_METHODS.botsDelete]: AuthSettingsWriteScope,
   // Spends the stored translation API keys.
   [WS_METHODS.translationTranslate]: AuthOrchestrationOperateScope,
   [WS_METHODS.serverCheckSecretSource]: AuthSettingsWriteScope,
