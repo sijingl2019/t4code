@@ -218,7 +218,7 @@ Features:
   tables in `statev2.sqlite`; statuses planned/working/waiting/needs_you/done/canceled, asks with option
   buttons. Bots use MCP tools `t4_bot_item_add/list/show/set/link` (`mcp/toolkits/bots/`, thread-only;
   registered in `McpHttpServer.ts`, mocked in `AgentContextBudget.test.ts`). The owner uses the `/bot-items`
-  page (`bots/BotItemsPage.tsx`, route `_chat.bot-items.tsx`, opened from the Bots header) via RPCs
+  page (`bots/BotItemsPage.tsx`, route `_chat.bot-items.tsx`, opened from a bot's page) via RPCs
   `bots.items.*`; an owner comment or status change is queued into the item's chat as "[T4 item mail]".
   The item service keeps each bot's count of `needs_you` items on its settings record (`needsYou`), so the
   sidebar shows it on the bot's folder and as a total on the Bots header with no polling (`BotNeedsYouBadge`,
@@ -248,7 +248,7 @@ Features:
   (all / @-mentions only / one bot) plus anyone @-mentioned; each member's chat gets the posts it hasn't seen
   (message id `bot-group:<groupId>:<hop>:…`), its final message is posted back, and members it @-mentions are
   asked next, up to 4 hops. Page `/bot-groups` (`bots/BotGroupsPage.tsx`, polls the open room every 2.5 s),
-  opened from the Bots header; RPCs `bots.groups.*`.
+  opened from "New bot group…" at the bottom of the Bots header's "+" menu (`?new=true` opens the form); RPCs `bots.groups.*`.
   Per-bot tools (Orca's `bot tools`): a bot's own MCP servers are upstream's per-project MCP overrides on its
   home project (`settings.updateProjectMcpServer`); `BotService.tools` / `setTool` (RPCs `bots.tools.*`) list
   them with the machine's inherited servers, which can be switched off for the bot (`BotToolsFields.tsx` in the

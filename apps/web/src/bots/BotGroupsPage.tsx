@@ -7,7 +7,7 @@ import type {
   BotGroupReplyMode,
   EnvironmentId,
 } from "@t3tools/contracts";
-import { useRouter } from "@tanstack/react-router";
+import { useRouter, useSearch } from "@tanstack/react-router";
 import { ArrowLeftIcon, PlusIcon, SendIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -40,7 +40,8 @@ export function BotGroupsPage() {
   const groups = settings?.botGroups ?? [];
   const bots = settings?.bots ?? [];
   const [selected, setSelected] = useState<string | null>(null);
-  const [creating, setCreating] = useState(false);
+  const startCreating = useSearch({ from: "/_chat/bot-groups" }).new === true;
+  const [creating, setCreating] = useState(startCreating);
   const group = groups.find((entry) => entry.id === selected) ?? groups[0];
 
   return (

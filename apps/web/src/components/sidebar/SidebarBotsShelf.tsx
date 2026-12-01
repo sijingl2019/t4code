@@ -1,6 +1,6 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
 import { useNavigate } from "@tanstack/react-router";
-import { ChevronDownIcon, ListTodoIcon, PlusIcon, Settings2Icon, UsersIcon } from "lucide-react";
+import { ChevronDownIcon, PlusIcon, Settings2Icon } from "lucide-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { DEFAULT_BOT_AVATAR, type Bot } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
@@ -17,7 +17,7 @@ import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { buildThreadRouteParams } from "../../threadRoutes";
 import { Button } from "../ui/button";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 
 /** Every bot's Home Chat id (if any) by `environmentId:projectId` of its home project. */
@@ -161,22 +161,6 @@ export function SidebarBotsShelfHeader(props: {
       {environmentId ? (
         <span className="flex shrink-0 items-center gap-1">
           <BotNeedsYouBadge count={needsYou} />
-          <Button
-            size="icon-xs"
-            variant="ghost-muted"
-            aria-label="Bot items"
-            onClick={() => void navigate({ to: "/bot-items" })}
-          >
-            <ListTodoIcon aria-hidden />
-          </Button>
-          <Button
-            size="icon-xs"
-            variant="ghost-muted"
-            aria-label="Bot groups"
-            onClick={() => void navigate({ to: "/bot-groups" })}
-          >
-            <UsersIcon aria-hidden />
-          </Button>
           <Menu>
             <MenuTrigger
               render={<Button size="icon-xs" variant="ghost-muted" aria-label="New bot" />}
@@ -188,6 +172,10 @@ export function SidebarBotsShelfHeader(props: {
               <MenuItem onClick={() => setCreating("template")}>From a template…</MenuItem>
               <MenuItem onClick={() => fileInput.current?.click()}>Import a bot file…</MenuItem>
               <MenuItem onClick={() => setCreating("app")}>From another app…</MenuItem>
+              <MenuSeparator />
+              <MenuItem onClick={() => void navigate({ to: "/bot-groups", search: { new: true } })}>
+                New bot group…
+              </MenuItem>
             </MenuPopup>
           </Menu>
           <input
