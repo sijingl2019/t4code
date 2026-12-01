@@ -19,11 +19,16 @@ T4 Code 是 [T3 Code](https://github.com/pingdotgg/t3code)（MIT）的个人分�
 ### 侧边栏
 
 - **默认按项目分组**，项目行上常驻"新建对话"按钮；没有对话的项目也显示文件夹；折叠的文件夹隐藏其全部对话（包括当前打开的）。
+- **Bots / Projects 分区折叠**：侧边栏项目列表分为可各自折叠的 **Bots** 与 **Projects** 分区，折叠状态持久保存。
 - **项目"…"菜单**替代折叠箭头：置顶 / 编辑（名称、图标、关联的工单项目）/ 关联工单 / 在资源管理器中打开 / 在 VS Code 中打开 / 归档 / 移除。
 - **只看运行中**：侧边栏顶部开关，只保留正在运行、等待批准/输入/子对话或后台工作的对话，并隐藏空文件夹。
 - **展开 / 折叠全部**：侧边栏标题栏可一键展开或折叠所有项目文件夹。
 - **审批快捷菜单**：对话行的等待批准状态可直接展开菜单，就地批准、拒绝或选择“本次会话始终允许”；同一菜单也会列出子对话的待审批请求。
 - **Archived**：归档的项目收进 Settled 上方可折叠的 Archived 区，在项目 "…" 菜单里取消归档即可移回。
+
+### 文件标签页
+
+- 在右侧 **Files** 面板中点击文件，不再把该面板替换成文件视图，而是在对话标题右侧打开文件标签页；点击标签栏的聊天按钮即可返回对话，对话内容保持挂载。对话消息里的文件链接仍可在右侧面板预览。
 
 ### 分支管理
 
@@ -41,7 +46,7 @@ T4 Code 是 [T3 Code](https://github.com/pingdotgg/t3code)（MIT）的个人分�
 
 - 设置 → 项目（未选中项目时）→ **Issues**：添加一个或多个工单系统连接，按状态筛选要列出的工单，把工单项目绑定到 T4 项目（一个工单项目可绑定多个 T4 项目）。
 - **从工单开始对话**：在项目文件夹上打开工单选择器，选中工单后标题、描述和附件会带入输入框；同一工单不会重复创建对话。
-- **立即拉取工单**：项目 "…" 菜单中的 Pull Issues Now 会立刻执行该项目的一次自动研发轮询，不必等待后台定时拉取。
+- **立即拉取工单**：已绑定工单项目的文件夹行上常驻 **Pull issues now** 按钮（也可从项目 "…" 菜单触发），点击后会立刻执行该项目的一次自动研发轮询并提示启动的对话数量，不必等待后台定时拉取。
 - **自动研发**：开启后，描述以 `#!t4code` 开头的工单会被自动拉取并为每个工单启动一个对话。同一个 ONES 项目绑定多个 T4 项目时，可在标记同一行写目标 T4 项目标题（例如 `#!t4code qiko-manager`），工单只会在该项目启动；不写则沿用原来的自动选择。每次运行完成后：
   1. 把最后一条助手消息作为评论发回工单；
   2. 若该工单所属的 tracker 项目勾选了 Commit，则以 `#<工单号> <标题>` + 该总结为提交信息，提交并推送对话的代码；
@@ -65,6 +70,18 @@ T4 Code 是 [T3 Code](https://github.com/pingdotgg/t3code)（MIT）的个人分�
 - 对话详情 Actions 菜单中的 **From launch.json** 会读取项目的 `.vscode/launch.json`，支持启动 `node` / `node-terminal` 配置，并应用其中的 `cwd`、`env`、平台覆盖和 `${workspaceFolder}`。
 - `debugpy` / `python` 配置会以普通 Python 进程运行（不连接调试器）：解释器优先取配置里的 `python`，其次取 `.vscode/settings.json` 的 `python.defaultInterpreterPath`；都没有时会弹出 **Select Interpreter**，可从工作区虚拟环境和 PATH 中选择，也可输入路径，选择会写回该设置。
 - `launch.json` 和 `.vscode/settings.json` 会在窗口重新获得焦点时刷新。
+
+### Bots（个人助手 / 团队协作 / 飞书接入）
+
+- **独立工作区与人格**：每个 Bot 在 `~/.t4` 对应数据目录下的 `bots/<folder>` 拥有独立主目录，包含可共同编辑的 `SOUL.md`（人设与约束）、`MEMORY.md`（长期记忆）及自动生成的 `AGENTS.md` / `CLAUDE.md`，并作为带 Emoji 图标的独立项目列在侧边栏顶部的 **Bots** 分区；默认主对话为 **Home Chat**。创建 Bot 时可直接选择默认使用的 Agent / 模型。
+- **专属 Bot 页面**（`/bots/$botId`）：点击 Bot 文件夹行上的设置图标或 `…` 菜单中的 Edit 打开，包含 **Overview / Identity / Memory / Automations / Tools / Channels** 六个标签页，以及导出 / 删除（删除仅移除项目和对话，保留本地主目录）。
+- **工作台账与待办（Bot items & Suggestions）**：Bot 通过 MCP 工具 `t4_bot_item_add` / `list` / `show` / `set` / `link` 记录任务进度与待确认决策（`needs_you` 支持选项按钮）；侧边栏 Bots 标题栏与对应 Bot 行会显示待处理计数徽标。点击 Bots 标题栏的 **Bot items** 按钮进入 `/bot-items` 页面集中查看、回复、切换状态，以及处理巡检建议（Start / Dismiss）。
+- **定时巡检与记忆整理（Upkeep）**：内置 **Look around**（定时巡检并生成建议 `t4_bot_suggest`）与 **Tidy-up**（记忆整理）两个按本地时间表运行的后台任务，可在 Automations 标签页调整时间或立即运行。
+- **飞书接入（Feishu）**：在 Channels 标签页可通过扫码一键创建并绑定飞书应用，长连接直连本机无需中继；私聊与群聊 `@` 消息会路由到对应 Bot 对话并自动回复，Bot 也可通过 `t4_feishu_send` / `t4_feishu_chats` 主动发送文本或文件。
+- **Bot 邮件与群聊（Bot mail & Bot groups）**：Bot 间可通过 `t4_bot_list` / `t4_bot_send` 互相派发任务、提问或同步状态；点击 Bots 标题栏 **Bot groups** 进入 `/bot-groups` 页面创建群聊房间，支持全员回复 / 仅 `@` 提及 / 指定单个 Bot 回复及多轮 `@` 接力（最多 4 跳）。
+- **独立工具权限（Per-bot tools）**：在 Tools 标签页（或由 Bot 调用 `t3_mcp_server_update`）可配置该 Bot 专属的 MCP 服务，或按需关闭从本机继承的全局 MCP 服务。
+- **模板、导入与分享**：点击 Bots 标题栏 `+` 菜单可从内置模板创建、导入 `.t4bot.json` 分享包（包含人设、技能、工具与巡检计划，不含记忆与密钥），或通过脱敏读取工具 `t4_bot_import_read` 从 OpenClaw / Hermes 等本地其他应用迁移；Bot 页面支持导出 `.t4bot.json`。
+- **来源标记与派工子对话**：Bot 对话按来源显示图标（Home Chat / 飞书 / 群聊 / 巡检），Bot 在其他项目中发起或投递过消息的工作对话会作为子行挂在发起该工作的 Bot 对话下方。
 
 ### 其他
 
