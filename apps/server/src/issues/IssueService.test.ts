@@ -13,7 +13,6 @@ import {
   autoDevIssueRef,
   autoDevKey,
   autoDevMessageId,
-  autoDevPollDue,
   buildIssuePrompt,
 } from "./IssueService.ts";
 import {
@@ -39,13 +38,6 @@ const issue: Issue = {
 };
 
 describe("ONES issues", () => {
-  it("polls auto-dev on the first tick, after a settings save, and once per interval", () => {
-    expect(autoDevPollDue(null, "a", 5, 0)).toBe(true);
-    expect(autoDevPollDue({ at: 0, key: "a" }, "a", 5, 60_000)).toBe(false);
-    expect(autoDevPollDue({ at: 0, key: "a" }, "b", 5, 60_000)).toBe(true);
-    expect(autoDevPollDue({ at: 0, key: "a" }, "a", 5, 300_000)).toBe(true);
-  });
-
   it("detects the #!t4code marker only at the start of the description", () => {
     expect(hasAutoDevMarker("#!t4code do it")).toBe(true);
     expect(hasAutoDevMarker("\n  #!t4code")).toBe(true);

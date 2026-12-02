@@ -81,7 +81,8 @@ Features:
   `boringSidebarEnabled` defaults to `true` (`settings.ts`), `SidebarProjectFolderHeader.tsx`;
   projects with no threads still get a folder (`keepEmptyFolders` in `Sidebar.tsx`, upstream keeps only pinned ones); a collapsed folder hides all
   its threads, the open one too (upstream keeps the open thread visible; `projectFolders` in `Sidebar.tsx`).
-- Issue trackers (server settings `issueTrackers`, `issueProjectBindings`, `issueAutoDev`): service in
+- Issue trackers (server settings `issueTrackers`, `issueProjectBindings`; the old `issueAutoDev` poller
+  setting was removed and is dropped on decode): service in
   `apps/server/src/issues/`. `issueTrackers` is a list of connections, each with a kind (`ones` or
   `jira`; Jira is selectable and saved but has no adapter yet). `null` means unmigrated:
   `issueTrackersOf` (contracts) then returns the legacy single `ones` setting as tracker id `ones`,
@@ -96,7 +97,10 @@ Features:
   tracker's projects and statuses for the settings UI. Auto development picks up issues whose
   description starts with `#!t4code` (`ISSUE_AUTO_DEV_MARKER`). A single token on that line names
   the target T4 project (e.g. `#!t4code qiko-manager`), which matters when one tracker project is
-  bound to several. While it is on, the Commit button's
+  bound to several. Nothing polls on the server: the "Tracker auto-dev" bot template
+  (`apps/server/src/bots/t4BotTemplates.ts`, merged ahead of Orca's catalog in `BotPackages.ts`) runs on a
+  scheduled task and calls bot MCP tools `t4_tracker_issues` / `t4_tracker_dispatch` (`mcp/toolkits/bots/`,
+  `IssueService.pending` / `dispatch`). The Commit button's
   message for a thread started from an issue becomes `#123 <title>` + description body (a typed
   message gets `#123` prepended): `packages/shared/src/issueCommitMessage.ts`, applied server-side by
   `apps/server/src/issues/issueCommitMessage.ts`, hooked into
@@ -119,8 +123,8 @@ Features:
   (`IssueProjectLinkDialog` in `apps/web/src/issues/OnesProjectLinks.tsx`; an unbound project's folder
   row also shows a link button after its thread count, `SidebarProjectFolderHeader.tsx`), issue picker `components/sidebar/OnesIssuePickerDialog.tsx` (opened from
   `SidebarProjectFolderHeader.tsx`; picking an issue calls `issues.execute`, so it gets the same `[KEY] title` thread
-  the poller would start and the poller skips it), and "Pull Issues Now" in the folder's "…" menu (`issues.pull` →
-  `pollProject`: the auto-dev poll for that one project, run at once whether or not auto dev is on). Every launch
+  dispatch would start and dispatch skips it), and "Pull Issues Now" in the folder's "…" menu (`issues.pull` →
+  `pollProject`: the auto-dev dispatch for that one project). Every launch
   first looks up an existing thread for the issue (`issueThreads`), so an issue never gets a second thread.
 - Sidebar project folder "…" menu (Pin / Edit / Link Issues / Open in File Explorer / Open in VS Code / Archive / Remove) in place of
   the collapse chevron, with an Edit project dialog (name, icon, ONES projects, link to full settings):
@@ -155,7 +159,7 @@ Features:
 - Working shelf also folds threads waiting on approval, input, or a sub-thread (`isThreadWaiting` /
   `isThreadInWorkingShelf` in `client-runtime/src/state/threadInbox.ts`, used by web `Sidebar.tsx` and mobile
   `threadListV2.ts`); upstream returns them to the inbox.
-- Issue board (footer "Issue board" button in `SidebarChrome.tsx`, shown while `issueAutoDev.enabled`):
+- Issue board (footer "Issue board" button in `SidebarChrome.tsx`, shown once `issueProjectBindings` is non-empty):
   a `/issue-board` page like `/pull-requests` (route `routes/_chat.issue-board.tsx`; upstream owns `/issues`, listed in
   `isSidebarUtilityPage` in `sidebar/mainAppLocation.ts`, marked `t4code`).
   `apps/web/src/issues/IssueBoardPage.tsx` lists the user's open issues in every tracker project, plus finished ones that have a thread (unlinked ones cannot be run)

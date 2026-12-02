@@ -1532,19 +1532,6 @@ export const IssueProjectBinding = Schema.Struct({
 });
 export type IssueProjectBinding = typeof IssueProjectBinding.Type;
 
-export const MIN_ISSUE_AUTO_DEV_INTERVAL_MINUTES = 1;
-export const MAX_ISSUE_AUTO_DEV_INTERVAL_MINUTES = 1440;
-export const IssueAutoDevSettings = Schema.Struct({
-  enabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
-  intervalMinutes: Schema.Int.check(
-    Schema.isBetween({
-      minimum: MIN_ISSUE_AUTO_DEV_INTERVAL_MINUTES,
-      maximum: MAX_ISSUE_AUTO_DEV_INTERVAL_MINUTES,
-    }),
-  ).pipe(Schema.withDecodingDefault(Effect.succeed(5))),
-});
-export type IssueAutoDevSettings = typeof IssueAutoDevSettings.Type;
-
 const CloudSpeechCredential = SettingsSecretValue.pipe(
   Schema.withDecodingDefault(Effect.succeed("")),
 );
@@ -1603,9 +1590,8 @@ export const ServerSettings = Schema.Struct({
   issueTrackers: Schema.NullOr(Schema.Array(OnesIssueTrackerConnection)).pipe(
     Schema.withDecodingDefault(Effect.succeed(null)),
   ),
-  issueAutoDev: IssueAutoDevSettings.pipe(
-    Schema.withDecodingDefault(Effect.succeed(Schema.decodeSync(IssueAutoDevSettings)({}))),
-  ),
+  // t4code: the old `issueAutoDev` poller setting is gone (a tracker bot dispatches issues); saved
+  // files that still carry it decode fine because excess keys are dropped.
   globalMemory: GlobalMemorySettings.pipe(
     Schema.withDecodingDefault(Effect.succeed(Schema.decodeSync(GlobalMemorySettings)({}))),
   ),
@@ -2103,12 +2089,6 @@ export const ServerSettingsPatch = Schema.Struct({
   ),
   issueProjectBindings: Schema.optionalKey(Schema.Array(IssueProjectBinding)),
   issueTrackers: Schema.optionalKey(Schema.NullOr(Schema.Array(OnesIssueTrackerConnection))),
-  issueAutoDev: Schema.optionalKey(
-    Schema.Struct({
-      enabled: Schema.optionalKey(Schema.Boolean),
-      intervalMinutes: Schema.optionalKey(IssueAutoDevSettings.fields.intervalMinutes),
-    }),
-  ),
   translation: Schema.optionalKey(TranslationSettingsPatch),
   bots: Schema.optionalKey(Schema.Array(Bot)), // t4code
   botGroups: Schema.optionalKey(Schema.Array(BotGroup)), // t4code

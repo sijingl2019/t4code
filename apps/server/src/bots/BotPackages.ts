@@ -26,7 +26,14 @@ import * as Schema from "effect/Schema";
 import * as ServerConfig from "../config.ts";
 import * as BotService from "./BotService.ts";
 import { botHomePath, readBotHomeFiles } from "./botHome.ts";
-import { BOT_TEMPLATE_SKILLS, BOT_TEMPLATES } from "./botTemplateCatalog.ts";
+import {
+  BOT_TEMPLATE_SKILLS as ORCA_TEMPLATE_SKILLS,
+  BOT_TEMPLATES as ORCA_TEMPLATES,
+} from "./botTemplateCatalog.ts";
+import { T4_BOT_TEMPLATE_SKILLS, T4_BOT_TEMPLATES } from "./t4BotTemplates.ts";
+
+export const BOT_TEMPLATES = [...T4_BOT_TEMPLATES, ...ORCA_TEMPLATES];
+export const BOT_TEMPLATE_SKILLS = { ...ORCA_TEMPLATE_SKILLS, ...T4_BOT_TEMPLATE_SKILLS };
 
 export class BotPackages extends Context.Service<
   BotPackages,

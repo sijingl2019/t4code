@@ -2,6 +2,7 @@ import {
   botForProject,
   OrchestratorMcpFailure,
   type BotError,
+  type IssueTrackerError,
   type BotItemLink,
 } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
@@ -11,6 +12,7 @@ import * as BotUpkeep from "../../../bots/BotUpkeep.ts";
 import * as BotMail from "../../../bots/BotMail.ts";
 import * as BotPackages from "../../../bots/BotPackages.ts";
 import * as FeishuConnector from "../../../bots/FeishuConnector.ts";
+import * as TrackerIssues from "../../../issues/IssueService.ts";
 import * as ServerSettingsModule from "../../../serverSettings.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import { loadCaller, unavailable } from "../../threadAccess.ts";
@@ -34,6 +36,9 @@ const callingBot = Effect.fn("mcp.bots.callingBot")(function* () {
   }
   return { bot, threadId: caller.id };
 });
+
+const trackerFailed = (error: IssueTrackerError) =>
+  new OrchestratorMcpFailure({ code: "invalid_request", message: error.message });
 
 const linkOf = (ref: string): BotItemLink => ({
   kind: /^https?:\/\//.test(ref) ? "url" : /[\\/]/.test(ref) ? "file" : "thread",
@@ -121,6 +126,21 @@ export const layer = McpToolAccess.toLayer(BotsToolkit, {
       yield* callingBot();
       const packages = yield* BotPackages.BotPackages;
       return yield* packages.importRead(input.path).pipe(Effect.mapError(refused));
+    }),
+  ),
+  t4_tracker_issues: McpToolAccess.readsAsCaller(() =>
+    Effect.gen(function* () {
+      yield* callingBot();
+      const issues = yield* TrackerIssues.IssueService;
+      const { candidates, errors } = yield* issues.pending().pipe(Effect.mapError(trackerFailed));
+      return { issues: candidates, errors };
+    }),
+  ),
+  t4_tracker_dispatch: McpToolAccess.actsAsCaller(() =>
+    Effect.gen(function* () {
+      yield* callingBot();
+      const issues = yield* TrackerIssues.IssueService;
+      return yield* issues.dispatch().pipe(Effect.mapError(trackerFailed));
     }),
   ),
 });

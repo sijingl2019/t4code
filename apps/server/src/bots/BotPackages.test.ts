@@ -1,7 +1,13 @@
 import { describe, expect, it } from "@effect/vitest";
 
-import { importKickoff, templateSetup, templateSoul, withoutSecretLines } from "./BotPackages.ts";
-import { BOT_TEMPLATE_SKILLS, BOT_TEMPLATES } from "./botTemplateCatalog.ts";
+import {
+  BOT_TEMPLATE_SKILLS,
+  BOT_TEMPLATES,
+  importKickoff,
+  templateSetup,
+  templateSoul,
+  withoutSecretLines,
+} from "./BotPackages.ts";
 
 describe("bot packages", () => {
   it("leaves out lines that look like secrets", () => {
@@ -13,6 +19,7 @@ describe("bot packages", () => {
 
   it("ships every template's skills", () => {
     expect(BOT_TEMPLATES.length).toBeGreaterThan(10);
+    expect(BOT_TEMPLATES.some((entry) => entry.id === "tracker-auto-dev")).toBe(true);
     for (const template of BOT_TEMPLATES) {
       for (const skill of template.skills) expect(BOT_TEMPLATE_SKILLS[skill]).toContain("---");
     }

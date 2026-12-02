@@ -3,8 +3,6 @@ import { useAtomValue } from "@effect/atom-react";
 import {
   issueTrackersOf,
   OnesIssueTrackerKind,
-  MAX_ISSUE_AUTO_DEV_INTERVAL_MINUTES,
-  MIN_ISSUE_AUTO_DEV_INTERVAL_MINUTES,
   type EnvironmentId,
   type IssueProjectBinding,
   type IssueStatusFilter,
@@ -13,7 +11,7 @@ import {
   type ServerSettingsPatch,
 } from "@t3tools/contracts";
 import { ChevronDownIcon, PlusIcon, RefreshCwIcon } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import {
   ISSUE_TRACKER_KIND_LABELS,
@@ -31,7 +29,6 @@ import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Menu, MenuCheckboxItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { SettingsScopeNotice } from "./SettingsScopeNotice";
 import { SettingsSection } from "./settingsLayout";
@@ -114,7 +111,14 @@ function IssueSettingsForm({ environmentId }: { environmentId: EnvironmentId }) 
             Add tracker
           </Button>
         </div>
-        <AutoDevField environmentId={environmentId} canEdit={canEdit} />
+        <p className="border-t pt-4 text-xs text-muted-foreground">
+          Assigned issues whose description starts with <code>#!t4code</code> or{" "}
+          <code>@t4code</code> are developed by a bot made from the Tracker auto-dev template, on
+          the schedule you give it. When a run finishes, its summary is posted on the issue and,
+          where Commit is ticked, the changes are committed and pushed with the issue number, title
+          and that summary. Other commits from a thread started from an issue use the issue number
+          and title as the message, with the description as the body.
+        </p>
       </div>
     </SettingsSection>
   );
@@ -142,7 +146,6 @@ function TrackerCard(props: {
   const id = tracker?.id ?? props.newId!;
   const save = useSaveSettings(environmentId);
   const bindings = useScopedSettings((settings) => settings.issueProjectBindings);
-  const autoDev = useScopedSettings((settings) => settings.issueAutoDev);
   const testConnection = useAtomCommand(serverEnvironment.onesTestIssueConnection);
   const supported = tracker !== null && supportedIssueTrackerKind(tracker.kind);
   const configured = supported && tracker.baseUrl !== "" && tracker.email !== "";
@@ -231,12 +234,6 @@ function TrackerCard(props: {
         <span className="min-w-0 flex-1 truncate text-sm font-medium">
           {tracker ? issueTrackerLabel(tracker) : "New tracker"}
         </span>
-        {autoDev.enabled && catalog.catalog && bindings.some((b) => b.trackerId === id) ? (
-          <NextSyncLabel
-            lastPollAt={catalog.catalog.lastAutoDevPollAt ?? null}
-            intervalMinutes={autoDev.intervalMinutes}
-          />
-        ) : null}
         <Button
           type="button"
           size="xs"
@@ -501,87 +498,6 @@ function ProjectBindingsField(props: {
         </ul>
       )}
     </div>
-  );
-}
-
-function AutoDevField(props: { environmentId: EnvironmentId; canEdit: boolean }) {
-  const autoDev = useScopedSettings((settings) => settings.issueAutoDev);
-  const save = useSaveSettings(props.environmentId);
-  const [interval, setIntervalDraft] = useState(autoDev.intervalMinutes);
-  const disabled = !props.canEdit;
-  return (
-    <div className="grid gap-2 border-t pt-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <Switch
-          checked={autoDev.enabled}
-          disabled={disabled}
-          aria-label="Auto development"
-          onCheckedChange={(checked) => void save({ issueAutoDev: { enabled: Boolean(checked) } })}
-        />
-        <span className="text-sm">Auto development</span>
-        <span className="text-xs text-muted-foreground">every</span>
-        <div className="w-20">
-          <Input
-            size="sm"
-            type="number"
-            min={MIN_ISSUE_AUTO_DEV_INTERVAL_MINUTES}
-            max={MAX_ISSUE_AUTO_DEV_INTERVAL_MINUTES}
-            value={interval}
-            disabled={disabled}
-            aria-label="Poll interval in minutes"
-            onChange={(event) => setIntervalDraft(Number(event.target.value))}
-            onBlur={() => {
-              if (
-                Number.isInteger(interval) &&
-                interval >= MIN_ISSUE_AUTO_DEV_INTERVAL_MINUTES &&
-                interval <= MAX_ISSUE_AUTO_DEV_INTERVAL_MINUTES
-              ) {
-                if (interval !== autoDev.intervalMinutes) {
-                  void save({ issueAutoDev: { intervalMinutes: interval } });
-                }
-              } else {
-                setIntervalDraft(autoDev.intervalMinutes);
-              }
-            }}
-          />
-        </div>
-        <span className="text-xs text-muted-foreground">minutes</span>
-      </div>
-      <p className="text-xs text-muted-foreground">
-        Issues assigned to you whose description starts with <code>#!t4code</code> or{" "}
-        <code>@t4code</code> start a thread automatically using the project's default model. When a
-        run finishes, its summary is posted as an issue comment and the changes are committed and
-        pushed with the issue number, title and that summary. Other commits from a thread started
-        from an issue use the issue number and title as the message, with the description as the
-        body.
-      </p>
-    </div>
-  );
-}
-
-/** Polls run on a 5s tick once due, so the next one is the last plus whole intervals. */
-function nextAutoDevPollAt(lastPollAt: number | null, intervalMinutes: number, now: number) {
-  if (lastPollAt === null) return null;
-  const interval = intervalMinutes * 60_000;
-  return lastPollAt + Math.max(1, Math.ceil((now - lastPollAt) / interval)) * interval;
-}
-
-function NextSyncLabel(props: { lastPollAt: number | null; intervalMinutes: number }) {
-  const [now, setNow] = useState(() => Date.now());
-  const next = nextAutoDevPollAt(props.lastPollAt, props.intervalMinutes, now);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- re-render when the shown time passes
-  useEffect(() => {
-    if (next === null) return;
-    const timer = setTimeout(() => setNow(Date.now()), Math.max(0, next - Date.now()) + 1000);
-    return () => clearTimeout(timer);
-  }, [next]);
-  return (
-    <span className="shrink-0 text-xs text-muted-foreground">
-      Next sync{" "}
-      {next === null
-        ? "soon"
-        : new Date(next).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}
-    </span>
   );
 }
 

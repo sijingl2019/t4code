@@ -1,7 +1,7 @@
 // @effect-diagnostics nodeBuiltinImport:off
 /**
  * Issue tracker integration (adapters in issueTrackers.ts): listing tracker projects, listing/reading issues for bound T4 projects,
- * and the `#!t4code` auto-development poller.
+ * and `#!t4code` auto development (dispatched by a tracker bot through `pending` / `dispatch`).
  */
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
@@ -18,6 +18,8 @@ import {
   stripAutoDevDirective,
   MessageId,
   ProjectId,
+  type IssueAutoDevCandidate,
+  type IssueAutoDevDispatch,
   type IssueBoard,
   type IssueBoardProject,
   type IssueBoardRow,
@@ -49,7 +51,6 @@ import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import * as ThreadLaunchService from "../orchestration-v2/ThreadLaunchService.ts";
 import * as ProjectService from "../project/ProjectService.ts";
-import * as Scheduler from "../scheduling/Scheduler.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as ServerSettingsModule from "../serverSettings.ts";
 import { connectionKey, effectiveStatusFilter, issueTrackerAdapter } from "./issueTrackers.ts";
@@ -80,6 +81,16 @@ export class IssueService extends Context.Service<
     ) => Effect.Effect<ThreadId, IssueTrackerError>;
     /** Runs the auto-dev poll for one project now; returns how many threads it started. */
     readonly pull: (projectId: ProjectId) => Effect.Effect<number, IssueTrackerError>;
+    /** Marked, assigned issues of every bound project, with the thread already started for each. */
+    readonly pending: () => Effect.Effect<
+      {
+        readonly candidates: ReadonlyArray<IssueAutoDevCandidate>;
+        readonly errors: ReadonlyArray<string>;
+      },
+      IssueTrackerError
+    >;
+    /** Starts a thread for every pending issue that has none yet. */
+    readonly dispatch: () => Effect.Effect<IssueAutoDevDispatch, IssueTrackerError>;
     /** False when the issue's workflow has no transition to `statusId`. */
     readonly setStatus: (
       trackerId: string,
@@ -151,14 +162,6 @@ export function buildIssuePrompt(
   }
   return lines.join("\n");
 }
-
-/** Due once per interval, and on the next tick after the ONES or auto-dev settings change. */
-export const autoDevPollDue = (
-  last: { readonly at: number; readonly key: string } | null,
-  key: string,
-  intervalMinutes: number,
-  now: number,
-) => last === null || last.key !== key || now - last.at >= intervalMinutes * 60_000;
 
 const AUTO_MESSAGE_PREFIX = "ones-auto-message:";
 const AUTO_MESSAGE_V2_PREFIX = `${AUTO_MESSAGE_PREFIX}v2:`;
@@ -232,7 +235,6 @@ export const layer = Layer.effect(
     const projects = yield* ProjectService.ProjectService;
     const config = yield* ServerConfig.ServerConfig;
     const threadLaunch = yield* ThreadLaunchService.ThreadLaunchService;
-    const scheduler = yield* Scheduler.Scheduler;
     const platform = yield* HostProcess.Platform;
     const orchestrator = yield* Orchestrator.OrchestratorV2;
     const projections = yield* ProjectionStore.ProjectionStoreV2;
@@ -391,7 +393,7 @@ export const layer = Layer.effect(
                 client.listProjects(),
                 client.listStatuses(),
               ]);
-              return { projects, statuses, lastAutoDevPollAt: lastPoll?.at ?? null };
+              return { projects, statuses };
             },
             catch: fail,
           }),
@@ -517,7 +519,6 @@ export const layer = Layer.effect(
         Effect.withSpan("IssueService.setStatus"),
       );
 
-    let lastPoll: { at: number; key: string } | null = null;
     const downloadForAuto = (ones: IssueTrackerClient, issue: Pick<Issue, "key" | "attachments">) =>
       Effect.tryPromise({
         try: async () => {
@@ -599,61 +600,80 @@ export const layer = Layer.effect(
       return result.threadId;
     });
 
-    const pollAutoDev = Effect.gen(function* () {
-      const settings = yield* readSettings;
-      const { enabled, intervalMinutes } = settings.issueAutoDev;
-      if (!enabled || settings.issueProjectBindings.length === 0) {
-        lastPoll = null;
-        return;
-      }
-      const now = yield* Clock.currentTimeMillis;
-      const key = [
-        intervalMinutes,
-        ...issueTrackersOf(settings).map(
-          (t) => `${t.id}=${connectionKey(t)}:${t.statusFilter.mode}:${t.statusFilter.statusIds}`,
-        ),
-        ...settings.issueProjectBindings.map(
-          (b) => `${b.trackerId}/${b.onesProjectUuid}@${b.localPath}`,
-        ),
-      ].join("|");
-      if (!autoDevPollDue(lastPoll, key, intervalMinutes, now)) return;
-      lastPoll = { at: now, key };
-      const seen = new Set<string>();
+    /** T4 projects bound to a tracker project, each once, in binding order. */
+    const linkedProjects = Effect.fn("IssueService.linkedProjects")(function* (
+      settings: ServerSettings,
+    ) {
+      const result = new Map<string, Project>();
       for (const binding of settings.issueProjectBindings) {
         const project = yield* projects
           .getByWorkspaceRoot(NodePath.resolve(binding.localPath))
           .pipe(Effect.mapError(fail));
-        if (Option.isNone(project) || seen.has(project.value.id)) continue;
-        seen.add(project.value.id);
-        yield* pollProject(settings, project.value);
+        if (Option.isSome(project)) result.set(project.value.id, project.value);
       }
+      return [...result.values()];
     });
+
+    /** The project's assigned issues that opt into auto development and target it. */
+    const candidatesFor = Effect.fn("IssueService.candidatesFor")(function* (
+      settings: ServerSettings,
+      project: Project,
+    ) {
+      const issues = yield* issuesForProject(settings, project, true);
+      return issues.filter(
+        (issue) =>
+          hasAutoDevMarker(issue.descriptionText) &&
+          autoDevProjectMatches(issue.descriptionText, project.title),
+      );
+    });
+
+    const candidate = (
+      issue: Issue,
+      project: Project,
+      threadId: ThreadId | undefined,
+    ): IssueAutoDevCandidate => ({
+      trackerId: issue.trackerId,
+      issueUuid: issue.uuid,
+      key: issue.key,
+      title: issue.title,
+      status: issue.status,
+      url: issue.url,
+      projectId: project.id,
+      projectName: project.title,
+      threadId: threadId ?? null,
+    });
+
+    type DispatchOut = {
+      readonly started: IssueAutoDevCandidate[];
+      readonly failed: Array<IssueAutoDevDispatch["failed"][number]>;
+    };
 
     /** Launches every marked issue of the project that has no thread yet. */
     const pollProject = Effect.fn("IssueService.pollProject")(function* (
       settings: ServerSettings,
       project: Project,
+      threads: Map<string, ThreadId>,
+      out: DispatchOut,
     ) {
-      const issues = yield* issuesForProject(settings, project, true);
-      const { threads } = yield* issueThreads;
-      let started = 0;
-      for (const issue of issues) {
+      for (const issue of yield* candidatesFor(settings, project)) {
         const key = autoDevKey(issue.trackerId, issue.uuid);
         if (threads.has(key)) continue;
-        if (!hasAutoDevMarker(issue.descriptionText)) continue;
-        if (!autoDevProjectMatches(issue.descriptionText, project.title)) continue;
-        const threadId = yield* launchAuto(settings, project, issue).pipe(
-          Effect.tap(() => Effect.sync(() => started++)),
-          Effect.catch((error: IssueTrackerError) =>
-            Effect.logWarning("ONES auto-dev launch failed", {
-              issue: issue.key,
-              error: error.message,
-            }),
-          ),
-        );
-        if (threadId !== undefined) threads.set(key, threadId);
+        const launched = yield* launchAuto(settings, project, issue).pipe(Effect.result);
+        if (launched._tag === "Failure") {
+          yield* Effect.logWarning("ONES auto-dev launch failed", {
+            issue: issue.key,
+            error: launched.failure.message,
+          });
+          out.failed.push({
+            key: issue.key,
+            projectName: project.title,
+            error: launched.failure.message,
+          });
+          continue;
+        }
+        threads.set(key, launched.success);
+        out.started.push(candidate(issue, project, launched.success));
       }
-      return started;
     });
 
     const pull: IssueService["Service"]["pull"] = Effect.fn("IssueService.pull")(
@@ -661,11 +681,48 @@ export const layer = Layer.effect(
         const settings = yield* readSettings;
         const project = yield* projects.getById(projectId).pipe(Effect.mapError(fail));
         if (Option.isNone(project)) return yield* fail(`Unknown project: ${projectId}`);
-        return yield* pollProject(settings, project.value);
+        const { threads } = yield* issueThreads;
+        const out: DispatchOut = { started: [], failed: [] };
+        yield* pollProject(settings, project.value, threads, out);
+        return out.started.length;
       },
     );
 
-    yield* scheduler.register("ones-auto-dev", pollAutoDev);
+    const pending: IssueService["Service"]["pending"] = Effect.fn("IssueService.pending")(
+      function* () {
+        const settings = yield* readSettings;
+        const { threads } = yield* issueThreads;
+        const candidates: IssueAutoDevCandidate[] = [];
+        const errors: string[] = [];
+        for (const project of yield* linkedProjects(settings)) {
+          const issues = yield* candidatesFor(settings, project).pipe(Effect.result);
+          if (issues._tag === "Failure") {
+            errors.push(`${project.title}: ${issues.failure.message}`);
+            continue;
+          }
+          for (const issue of issues.success) {
+            candidates.push(
+              candidate(issue, project, threads.get(autoDevKey(issue.trackerId, issue.uuid))),
+            );
+          }
+        }
+        return { candidates, errors };
+      },
+    );
+
+    const dispatch: IssueService["Service"]["dispatch"] = Effect.fn("IssueService.dispatch")(
+      function* () {
+        const settings = yield* readSettings;
+        const { threads } = yield* issueThreads;
+        const out: DispatchOut = { started: [], failed: [] };
+        const errors: string[] = [];
+        for (const project of yield* linkedProjects(settings)) {
+          const polled = yield* pollProject(settings, project, threads, out).pipe(Effect.result);
+          if (polled._tag === "Failure") errors.push(`${project.title}: ${polled.failure.message}`);
+        }
+        return { ...out, errors };
+      },
+    );
 
     /** Commits and pushes the thread's changes as `#<number> <title>` with the run summary as body. */
     const commitAndPush = Effect.fn("IssueService.commitAndPush")(function* (
@@ -704,7 +761,6 @@ export const layer = Layer.effect(
         if (run.status !== "completed" || run.delegatedTaskId !== undefined) return;
         if (commented.has(run.id)) return;
         const settings = yield* readSettings;
-        if (!settings.issueAutoDev.enabled) return;
         const { runs } = yield* projections.getThreadRecords(event.threadId, ["runs"]);
         const firstRun = runs.reduce<(typeof runs)[number] | undefined>(
           (first, r) => (first === undefined || r.ordinal < first.ordinal ? r : first),
@@ -772,6 +828,8 @@ export const layer = Layer.effect(
       board,
       execute,
       pull,
+      pending,
+      dispatch,
       setStatus,
     });
   }),

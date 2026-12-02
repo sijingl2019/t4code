@@ -1,6 +1,5 @@
 /**
- * Commit messages for threads started from a tracker issue. While auto development is on, a commit
- * from such a thread must carry the issue: `#123 <title>` with the issue description as body.
+ * Commit messages for threads started from a tracker issue. A commit from such a thread must carry the issue: `#123 <title>` with the issue description as body.
  * The thread is recognised by its first message, which the issue picker and auto-dev both write
  * with `buildIssuePrompt` (`[ONES-123] <title>` first, then a `## 问题描述` section).
  */
@@ -22,8 +21,6 @@ export const resolveIssueCommitMessage = Effect.fn("resolveIssueCommitMessage")(
     typed: string | undefined,
   ) {
     if (threadId === undefined) return typed;
-    const settings = yield* deps.settings.getSettings;
-    if (!settings.issueAutoDev.enabled) return typed;
     const { visibleTurnItems } = yield* deps.threads.getThreadProjection(threadId);
     const first = visibleTurnItems.find(({ item }) => item.type === "user_message")?.item;
     const issue = first?.type === "user_message" ? parseIssuePrompt(first.text) : null;
