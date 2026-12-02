@@ -150,8 +150,8 @@ export function useVscodeLaunchRunner(input: {
       ? [
           {
             path: typed,
-            title: gt('Use "{path}"', { path: typed }),
-            description: gt("Enter interpreter path"),
+            title: gt`Use "${{ path: typed }}"`,
+            description: gt`Enter interpreter path`,
           },
         ]
       : []),
@@ -170,19 +170,17 @@ export function useVscodeLaunchRunner(input: {
     <CommandDialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
       {pending ? (
         <CommandDialogPopup
-          aria-label={gt("Select Python interpreter")}
+          aria-label={gt`Select Python interpreter`}
           className="overflow-hidden"
           onBackdropPointerDown={() => setPending(null)}
         >
           <CommandPaletteContent
-            aria-label={gt("Select Python interpreter")}
+            aria-label={gt`Select Python interpreter`}
             autoHighlight="always"
-            escapeLabel={gt("Close")}
-            footerActionLabel={gt("Select interpreter")}
+            escapeLabel={gt`Close`}
+            footerActionLabel={gt`Select interpreter`}
             inputProps={{
-              placeholder: gt('Select interpreter for "{name}", or type a path…', {
-                name: pending.script.name,
-              }),
+              placeholder: gt`Select interpreter for "${{ name: pending.script.name }}", or type a path…`,
             }}
             mode="none"
             onItemHighlighted={(value) => setHighlighted(typeof value === "string" ? value : null)}
@@ -202,7 +200,7 @@ export function useVscodeLaunchRunner(input: {
               onExecuteItem={(item) => {
                 if (item.kind === "action") void item.run();
               }}
-              emptyStateMessage={gt("No interpreters found. Type a path.")}
+              emptyStateMessage={gt`No interpreters found. Type a path.`}
             />
           </CommandPaletteContent>
         </CommandDialogPopup>

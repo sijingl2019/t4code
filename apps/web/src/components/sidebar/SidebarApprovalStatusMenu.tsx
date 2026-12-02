@@ -15,6 +15,7 @@ import {
 import { ChevronDownIcon, TriangleAlertIcon } from "lucide-react";
 import { T, useGT, useMessages } from "gt-react";
 import { useState, type ReactNode } from "react";
+import type { Unresolved } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
 import { useEnvironmentScope } from "../../state/session";
 import {
@@ -53,8 +54,8 @@ interface SidebarApprovalMenuButtonProps {
 }
 
 function approvalOptions(approval: ThreadPendingApproval): {
-  readonly primary: ReadonlyArray<ProviderApprovalOption>;
-  readonly more: ReadonlyArray<ProviderApprovalOption>;
+  readonly primary: ReadonlyArray<Unresolved<ProviderApprovalOption>>;
+  readonly more: ReadonlyArray<Unresolved<ProviderApprovalOption>>;
   readonly usesDefaultLabels: boolean;
 } {
   const options = approval.options ?? DEFAULT_APPROVAL_OPTIONS;
@@ -124,14 +125,16 @@ export function SidebarApprovalMenuButton({
       >
         {targets.map((target, index) => {
           const options = approvalOptions(target.approval);
-          const optionLabel = (option: ProviderApprovalOption) =>
-            options.usesDefaultLabels ? messages(option.label) : option.label;
-          const optionKey = (option: ProviderApprovalOption) =>
+          const optionLabel = (option: Unresolved<ProviderApprovalOption>) =>
+            options.usesDefaultLabels || typeof option.label !== "string"
+              ? messages(option.label)
+              : option.label;
+          const optionKey = (option: Unresolved<ProviderApprovalOption>) =>
             `${target.thread.environmentId}\n${target.thread.threadId}\n${target.approval.requestId}\n${option.decision}`;
           const isResponding =
             respondingKey ===
             `${target.thread.environmentId}\n${target.thread.threadId}\n${target.approval.requestId}`;
-          const renderOption = (option: ProviderApprovalOption) => (
+          const renderOption = (option: Unresolved<ProviderApprovalOption>) => (
             <MenuItem
               key={optionKey(option)}
               disabled={blocked || isResponding || target.approval.responseCapability !== "live"}
@@ -154,8 +157,8 @@ export function SidebarApprovalMenuButton({
               {targets.length > 1 ? (
                 <MenuGroupLabel className="max-w-full whitespace-normal break-words">
                   {target.title
-                    ? gt("Approval from {title}", { title: target.title })
-                    : gt("Approval needed")}
+                    ? gt`Approval from ${{ title: target.title }}`
+                    : gt`Approval needed`}
                 </MenuGroupLabel>
               ) : null}
               {target.approval.detail ? (

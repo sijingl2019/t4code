@@ -106,7 +106,7 @@ function setup(overrides: Partial<ServerSettings> = {}, options: { permitted?: b
 }
 
 async function renderHeader(group: SidebarProjectSnapshot = baseGroup) {
-  initializeI18n(() => {});
+  initializeI18n();
   return await render(
     <GTProvider locale="en" translations={{}}>
       <ul>

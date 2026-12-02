@@ -274,26 +274,26 @@ export function AssistantSelectionToolbar({
             disabled={tooLong}
             {...{ [SLIDING_HOVER_CAPSULE_TARGET]: true }}
             aria-label={
-              tooLong ? gt("Selection is too long to cite") : gt("Cite selection in composer")
+              tooLong ? gt`Selection is too long to cite` : gt`Cite selection in composer`
             }
             onClick={cite}
           >
             <QuoteIcon aria-hidden="true" className="size-3.5" />
             {tooLong
-              ? gt("Shorten selection")
-              : gt("Cite", { $context: "verb, button that quotes the selected text" })}
+              ? gt`Shorten selection`
+              : gt({ context: "verb, button that quotes the selected text" })`Cite`}
           </Button>
           <Button
             type="button"
             size="sm-pill"
             variant="plain"
             className="relative z-10 w-full"
-            aria-label={gt("Translate selection")}
+            aria-label={gt`Translate selection`}
             onClick={translate}
             {...{ [SLIDING_HOVER_CAPSULE_TARGET]: true }}
           >
             <LanguagesIcon aria-hidden="true" className="size-3.5" />
-            {gt("Translate")}
+            {gt`Translate`}
           </Button>
         </div>,
         document.body,

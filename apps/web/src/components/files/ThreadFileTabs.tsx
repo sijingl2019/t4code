@@ -95,7 +95,7 @@ export function ThreadFileTabStrip(props: {
         render={
           <button
             type="button"
-            aria-label={gt("Show chat")}
+            aria-label={gt`Show chat`}
             aria-pressed={tabs.active === null}
             onClick={() => activate(threadRef, null)}
             className={cn(
@@ -104,7 +104,7 @@ export function ThreadFileTabStrip(props: {
             )}
           />
         }
-        label={gt("Show chat")}
+        label={gt`Show chat`}
       >
         <MessageSquareIcon className="size-3.5" />
       </SharedTooltipTrigger>
@@ -124,7 +124,7 @@ export function ThreadFileTabStrip(props: {
             }}
           >
             <PanelTabCloseButton
-              label={gt("Close {title}", { title })}
+              label={gt`Close ${{ title }}`}
               onClick={() => close(threadRef, path)}
             >
               <PierreEntryIcon

@@ -331,9 +331,15 @@ export const layer = Layer.effect(
           Effect.logWarning("Feishu connection failed", { bot: bot.name, error: String(error) }),
         );
         // Forget it after a pause so the next sync tick retries (e.g. once the app is published).
-        setTimeout(() => {
-          if (channels.get(bot.id)?.channel === channel) channels.delete(bot.id);
-        }, 30_000);
+        runFork(
+          Effect.sleep("30 seconds").pipe(
+            Effect.andThen(
+              Effect.sync(() => {
+                if (channels.get(bot.id)?.channel === channel) channels.delete(bot.id);
+              }),
+            ),
+          ),
+        );
       });
     };
 

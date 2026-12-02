@@ -9,7 +9,7 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "./ui/tooltip";
  */
 export function ActionRestartMark(props: { name: string; className?: string }) {
   const gt = useGT();
-  const label = gt("Restart {name}", { name: props.name });
+  const label = gt`Restart ${{ name: props.name }}`;
   return (
     <Tooltip>
       <TooltipTrigger

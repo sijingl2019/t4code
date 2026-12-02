@@ -59,7 +59,7 @@ export function BranchNameDialog({
           </DialogHeader>
           <DialogPanel scrollFade={false}>
             <div className="flex flex-col gap-2">
-              <Label htmlFor={inputId}>{gt("Branch name")}</Label>
+              <Label htmlFor={inputId}>{gt`Branch name`}</Label>
               <Input
                 ref={inputRef}
                 autoFocus
@@ -71,7 +71,7 @@ export function BranchNameDialog({
           </DialogPanel>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onCancel}>
-              {gt("Cancel")}
+              {gt`Cancel`}
             </Button>
             <Button type="submit" disabled={!canSubmit}>
               {submitLabel}
