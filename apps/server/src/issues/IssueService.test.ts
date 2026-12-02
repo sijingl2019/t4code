@@ -51,6 +51,7 @@ describe("ONES issues", () => {
   it("routes auto-dev to an optional project named after the marker", () => {
     expect(autoDevProjectName("#!t4code qiko-manager\nLogin fails")).toBe("qiko-manager");
     expect(autoDevProjectName(" \r\n  #!t4code\tqiko-manager\r\nLogin fails")).toBe("qiko-manager");
+    expect(autoDevProjectName("@t4code hos-platform[image]\n\n")).toBe("hos-platform");
     expect(autoDevProjectName("#!t4code\nLogin fails")).toBeNull();
     expect(autoDevProjectName("#!t4code do it")).toBeNull();
     expect(autoDevProjectName("#!t4codeqiko-manager")).toBeNull();

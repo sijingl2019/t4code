@@ -62,7 +62,9 @@ Branding (T4 Code name, `~/.t4` home including dev default and remote SSH/WSL ru
 merge. On a text conflict take upstream's side and re-run the script; never hand-edit "T3 Code" lines.
 The sidebar brand mark draws "T3" as an SVG (`T3Wordmark`), which the script cannot rewrite, so
 `apps/web/src/components/sidebar/SidebarChrome.tsx` renders the text "T4" in its place; re-apply after a
-conflict there. The MCP server now advertises "T4 Code", so `packages/shared/src/t3McpToolPresentation.ts` matches
+conflict there. `T3Wordmark.tsx` (web and mobile) draws a "4" in place of the "3" glyph (tool-activity
+row logo); on conflict take upstream's and swap the second subpath back. The script also rewrites "T3 thread"
+in client tool-activity copy (server/model-facing text stays). The MCP server now advertises "T4 Code", so `packages/shared/src/t3McpToolPresentation.ts` matches
 `t[34]` in its display-name prefix regex.
 `README.md` starts with a T4 section (screenshot in `docs/t4/`) above upstream's text; on conflict keep
 that section and take upstream's below it.
