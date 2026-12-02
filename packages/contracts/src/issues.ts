@@ -101,8 +101,6 @@ export type IssueTrackerStatus = typeof IssueTrackerStatus.Type;
 export const IssueTrackerCatalog = Schema.Struct({
   projects: Schema.Array(IssueTrackerProject),
   statuses: Schema.Array(IssueTrackerStatus),
-  /** Epoch ms of the last auto-development poll; `null` before the first one. */
-  lastAutoDevPollAt: Schema.optionalKey(Schema.NullOr(Schema.Number)),
 });
 export type IssueTrackerCatalog = typeof IssueTrackerCatalog.Type;
 
@@ -126,7 +124,11 @@ export function autoDevProjectName(descriptionText: string): string | null {
   if (!marker) return null;
   const tail = text.slice(marker.length);
   if (tail === "" || !/^\s/.test(tail)) return null;
-  const firstLine = tail.split(/\r?\n/, 1)[0]!.trim();
+  // ONES puts `[image]` in descriptionText for an inline image, glued to the text before it.
+  const firstLine = tail
+    .split(/\r?\n/, 1)[0]!
+    .replace(/\[image\]/gi, " ")
+    .trim();
   return firstLine !== "" && !/\s/.test(firstLine) ? firstLine : null;
 }
 
@@ -172,6 +174,30 @@ export const IssueBoard = Schema.Struct({
   errors: Schema.Array(Schema.String),
 });
 export type IssueBoard = typeof IssueBoard.Type;
+
+/** An assigned, marked issue and the bound T4 project it runs in; `threadId` once started. */
+export const IssueAutoDevCandidate = Schema.Struct({
+  trackerId: Schema.String,
+  issueUuid: Schema.String,
+  key: Schema.String,
+  title: Schema.String,
+  status: Schema.String,
+  url: Schema.String,
+  projectId: ProjectId,
+  projectName: Schema.String,
+  threadId: Schema.NullOr(ThreadId),
+});
+export type IssueAutoDevCandidate = typeof IssueAutoDevCandidate.Type;
+
+export const IssueAutoDevDispatch = Schema.Struct({
+  started: Schema.Array(IssueAutoDevCandidate),
+  failed: Schema.Array(
+    Schema.Struct({ key: Schema.String, projectName: Schema.String, error: Schema.String }),
+  ),
+  /** Trackers or projects that could not be read. */
+  errors: Schema.Array(Schema.String),
+});
+export type IssueAutoDevDispatch = typeof IssueAutoDevDispatch.Type;
 
 export const IssueExecuteInput = Schema.Struct({
   trackerId: TrimmedNonEmptyString,

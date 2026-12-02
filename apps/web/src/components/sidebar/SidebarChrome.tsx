@@ -259,12 +259,12 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   });
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesSupported = useIssuesSupported();
-  // t4code: the issue board is offered while auto development is on.
+  // t4code: the issue board is offered once a tracker project is linked to a T4 project.
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const serverConfigs = useAtomValue(environmentServerConfigsAtom);
-  const issueAutoDevEnabled =
+  const issueBoardAvailable =
     primaryEnvironmentId !== null &&
-    serverConfigs.get(primaryEnvironmentId)?.settings.issueAutoDev.enabled === true;
+    (serverConfigs.get(primaryEnvironmentId)?.settings.issueProjectBindings.length ?? 0) > 0;
   const closeMobileSidebar = () => {
     if (isMobile) {
       setOpenMobile(false);
@@ -353,7 +353,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               onClick={handleIssuesClick}
             />
           ) : null}
-          {issueAutoDevEnabled ? (
+          {issueBoardAvailable ? (
             <SidebarUtilityItem
               icon={<ListTodoIcon />}
               label={gt("Issue board")}

@@ -34,3 +34,7 @@ rewrite 's#\$HOME/\.t3\b#$HOME/.t4#g; s#~/\.t3\b#~/.t4#g; s#, "\.t3"([,)])#, ".t
 
 # Installer file name.
 rewrite 's/artifactName: "T3-Code-/artifactName: "T4-Code-/' 'artifactName: "T3-Code-' scripts/build-desktop-artifact.ts
+
+# "T3 thread(s)" in tool-activity rows and their translation catalogs. Model-facing server text stays.
+rewrite 's/T3 thread/T4 thread/g' 'T3 thread' \
+  apps/web/src apps/mobile/src packages/shared/src packages/client-runtime/src ':!*.md'

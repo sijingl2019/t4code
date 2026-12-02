@@ -55,6 +55,15 @@ it("drops theme defaults from a client's settings patch", () => {
   ).toEqual({ newWorktreesStartFromOrigin: false });
 });
 
+// t4code: the removed `issueAutoDev` poller setting may still be in saved files.
+describe("removed issueAutoDev setting", () => {
+  it("decodes saved settings and patches that still carry it", () => {
+    const legacy = { issueAutoDev: { enabled: true, intervalMinutes: 5 } };
+    expect(decodeServerSettings(legacy)).not.toHaveProperty("issueAutoDev");
+    expect(decodeServerSettingsPatch(legacy)).not.toHaveProperty("issueAutoDev");
+  });
+});
+
 describe("storage cleanup settings", () => {
   it("keeps cleanup disabled for existing installations", () => {
     expect(decodeServerSettings({}).worktreeCleanup).toBeNull();

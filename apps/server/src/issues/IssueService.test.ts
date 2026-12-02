@@ -13,7 +13,6 @@ import {
   autoDevIssueRef,
   autoDevKey,
   autoDevMessageId,
-  autoDevPollDue,
   buildIssuePrompt,
 } from "./IssueService.ts";
 import {
@@ -39,13 +38,6 @@ const issue: Issue = {
 };
 
 describe("ONES issues", () => {
-  it("polls auto-dev on the first tick, after a settings save, and once per interval", () => {
-    expect(autoDevPollDue(null, "a", 5, 0)).toBe(true);
-    expect(autoDevPollDue({ at: 0, key: "a" }, "a", 5, 60_000)).toBe(false);
-    expect(autoDevPollDue({ at: 0, key: "a" }, "b", 5, 60_000)).toBe(true);
-    expect(autoDevPollDue({ at: 0, key: "a" }, "a", 5, 300_000)).toBe(true);
-  });
-
   it("detects the #!t4code marker only at the start of the description", () => {
     expect(hasAutoDevMarker("#!t4code do it")).toBe(true);
     expect(hasAutoDevMarker("\n  #!t4code")).toBe(true);
@@ -59,6 +51,7 @@ describe("ONES issues", () => {
   it("routes auto-dev to an optional project named after the marker", () => {
     expect(autoDevProjectName("#!t4code qiko-manager\nLogin fails")).toBe("qiko-manager");
     expect(autoDevProjectName(" \r\n  #!t4code\tqiko-manager\r\nLogin fails")).toBe("qiko-manager");
+    expect(autoDevProjectName("@t4code hos-platform[image]\n\n")).toBe("hos-platform");
     expect(autoDevProjectName("#!t4code\nLogin fails")).toBeNull();
     expect(autoDevProjectName("#!t4code do it")).toBeNull();
     expect(autoDevProjectName("#!t4codeqiko-manager")).toBeNull();

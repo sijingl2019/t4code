@@ -642,6 +642,14 @@ function useSidebarThreads(input: {
     () => false,
     (group) => settledCollapsedProjectKeys.has(group.projectKey),
   );
+  // t4code: the header's icon stack lists every project with settled threads, shelf open or not.
+  const settledHeaderProjects = settledShelfExpanded
+    ? settledProjectFolders?.map((f) => f.group)
+    : folderGroups === null
+      ? undefined
+      : groupSidebarThreadsByProject(folderGroups, visibleSettledThreads, () => false).map(
+          (f) => f.group,
+        );
   const allProjectFoldersCollapsed =
     projectFolders !== null &&
     projectFolders.length > 0 &&
@@ -739,6 +747,7 @@ function useSidebarThreads(input: {
         return next;
       }),
     settledProjectFolders,
+    settledHeaderProjects, // t4code
     renderedSettledThreads,
     visibleSnoozedThreads,
     visibleWorkingThreads,
@@ -1542,6 +1551,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     toggleProjectFolder,
     toggleSettledProjectFolder,
     settledProjectFolders,
+    settledHeaderProjects, // t4code
     toggleProjectFolderShowAll,
     renderedSettledThreads,
     visibleSnoozedThreads,
@@ -4027,7 +4037,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             items.push(
                               <li
                                 key={`project-folder-more:${folder.group.projectKey}`}
-                                className="list-none"
+                                className="list-none ps-6.5" // t4code: arrow lines up with thread titles
                               >
                                 <button
                                   type="button"
@@ -4152,7 +4162,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               )}
                               label={gt("Settled", { $context: "sidebar section" })}
                               count={settledCount}
-                              projects={settledProjectFolders?.map((f) => f.group)} // t4code
+                              projects={settledHeaderProjects} // t4code
                               dragging={from !== null}
                               isDropTarget={dragTargetSection === "settled"}
                               toggle={{

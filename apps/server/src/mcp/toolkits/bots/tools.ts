@@ -4,6 +4,8 @@ import {
   BotItemDetails,
   BotItemStatus,
   BotSuggestion,
+  IssueAutoDevCandidate,
+  IssueAutoDevDispatch,
   OrchestratorMcpFailure,
   TrimmedNonEmptyString,
 } from "@t3tools/contracts";
@@ -15,6 +17,7 @@ import * as BotUpkeep from "../../../bots/BotUpkeep.ts";
 import * as BotMail from "../../../bots/BotMail.ts";
 import * as BotPackages from "../../../bots/BotPackages.ts";
 import * as FeishuConnector from "../../../bots/FeishuConnector.ts";
+import * as TrackerIssues from "../../../issues/IssueService.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as ServerSettingsModule from "../../../serverSettings.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
@@ -31,6 +34,7 @@ const shared = {
     FeishuConnector.FeishuConnector,
     BotMail.BotMail,
     BotPackages.BotPackages,
+    TrackerIssues.IssueService,
   ],
 };
 
@@ -199,6 +203,32 @@ const BotImportReadTool = Tool.make("t4_bot_import_read", {
   .annotate(Tool.Destructive, false)
   .annotate(Tool.Idempotent, true);
 
+const TrackerIssuesTool = Tool.make("t4_tracker_issues", {
+  ...shared,
+  success: Schema.Struct({
+    issues: Schema.Array(IssueAutoDevCandidate),
+    errors: Schema.Array(Schema.String),
+  }),
+  description:
+    "Bots only. Tracker issues set up for auto development (Settings → Projects → Trackers): assigned to the owner, in a status the tracker shows, in a bound tracker project, description starting with #!t4code or @t4code. Each comes with the T4 project it runs in and its thread, null until started.",
+})
+  .annotate(Tool.Title, "Tracker auto-dev issues")
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients)
+  .annotate(Tool.Readonly, true)
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.Idempotent, true);
+
+const TrackerDispatchTool = Tool.make("t4_tracker_dispatch", {
+  ...shared,
+  success: IssueAutoDevDispatch,
+  description:
+    "Bots only. Start a thread for every t4_tracker_issues issue without one, in its project with the project's default model. When a run finishes, T4 posts its summary on the issue, commits if the tracker project ticks Commit, and moves its status. Issues never get a second thread.",
+})
+  .annotate(Tool.Title, "Dispatch tracker issues")
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients)
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.Idempotent, true);
+
 export const BotsToolkit = Toolkit.make(
   BotItemAddTool,
   BotItemListTool,
@@ -211,4 +241,6 @@ export const BotsToolkit = Toolkit.make(
   BotListTool,
   BotSendTool,
   BotImportReadTool,
+  TrackerIssuesTool,
+  TrackerDispatchTool,
 );
