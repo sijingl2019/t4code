@@ -78,7 +78,9 @@ Features:
   `windowBackgroundOpacity` / `windowBackgroundBlur` (frosted glass, `filter: blur` on the image) /
   `windowBackgroundFit` (fill/fit/stretch/tile/center) (`packages/contracts/src/settings.ts`), overlay in
   `apps/web/src/appInit.tsx`, UI in `AppearanceSettingsPanel.tsx`, reset/search entries in
-  `SettingsPanels.tsx` / `settingsSearch.ts`.
+  `SettingsPanels.tsx` / `settingsSearch.ts`. The image is a data URL of several MB, so the string
+  regexes in `packages/shared/src/schemaJson.ts` (`fromLenientJson`) match in runs; upstream's
+  per-character `(?:[^"\\]|\\.)*` overflows the stack and the desktop app exits at startup.
 - Sidebar grouped by project with an always-visible new-thread button on the project row:
   `boringSidebarEnabled` defaults to `true` (`settings.ts`), `SidebarProjectFolderHeader.tsx`;
   projects with no threads still get a folder (`keepEmptyFolders` in `Sidebar.tsx`, upstream keeps only pinned ones); a collapsed folder hides all

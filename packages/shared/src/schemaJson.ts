@@ -22,14 +22,15 @@ const decodeJsonString = Schema.decodeEffect(Schema.fromJsonString(Schema.Unknow
 
 const parseLenientJsonGetter = SchemaGetter.transformEffect((input: string) => {
   // Match comments together so URLs stay inside blocks; whitespace keeps adjacent tokens apart.
+  // t4code: match strings in runs; one backtracking step per character overflows on megabytes.
   let stripped = input.replace(
-    /("(?:[^"\\]|\\.)*")|\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g,
+    /("[^"\\]*(?:\\.[^"\\]*)*")|\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g,
     (match, stringLiteral: string | undefined) => (stringLiteral ? match : " "),
   );
 
   // A comma right after an opener trails nothing, so leave it for JSON.parse to reject.
   stripped = stripped.replace(
-    /("(?:[^"\\]|\\.)*")|([[{]\s*,)|,(\s*[}\]])/g,
+    /("[^"\\]*(?:\\.[^"\\]*)*")|([[{]\s*,)|,(\s*[}\]])/g,
     (
       match,
       stringLiteral: string | undefined,

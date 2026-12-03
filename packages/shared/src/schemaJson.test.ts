@@ -66,4 +66,10 @@ Done.`),
       values: [1, 2],
     });
   });
+
+  // t4code: a background image data URL makes one multi-megabyte string.
+  it("decodes very large strings without overflowing the stack", () => {
+    const image = "a".repeat(16_000_000);
+    expect(decodeLenientJson(`{"image":"${image}",}`)).toEqual({ image });
+  });
 });
