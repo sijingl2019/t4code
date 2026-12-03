@@ -226,7 +226,6 @@ export function runVscodeLaunchScript(
     options: {
       cwd: string;
       env: Record<string, string>;
-      pairTerminal: boolean;
       reuseActionTerminal: boolean;
       rememberAsLastInvoked: boolean;
     },
@@ -244,7 +243,6 @@ export function runVscodeLaunchScript(
     {
       cwd: launch.cwd,
       env: launch.env,
-      pairTerminal: true,
       reuseActionTerminal: true,
       rememberAsLastInvoked: false,
     },

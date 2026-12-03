@@ -2,7 +2,12 @@ import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { findActionTerminal, rememberActionTerminal } from "./actionTerminal";
+import {
+  actionTerminalId,
+  findActionTerminal,
+  forgetClosedActionTerminal,
+  rememberActionTerminal,
+} from "./actionTerminal";
 import { findReusableProjectScriptTerminal } from "./projectScriptTerminal";
 
 const target = scopeThreadRef(EnvironmentId.make("env-1"), ThreadId.make("thread-1"));
@@ -57,6 +62,16 @@ describe("findActionTerminal", () => {
       ).toBe(expected);
     },
   );
+});
+
+describe("forgetClosedActionTerminal", () => {
+  it("drops only the Action that owned the closed terminal", () => {
+    rememberActionTerminal(target, "closed", "term-8");
+    rememberActionTerminal(target, "open", "term-9");
+    forgetClosedActionTerminal(target, "term-8");
+    expect(actionTerminalId(target, "closed")).toBeNull();
+    expect(actionTerminalId(target, "open")).toBe("term-9");
+  });
 });
 
 describe("findReusableProjectScriptTerminal", () => {

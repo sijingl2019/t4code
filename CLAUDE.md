@@ -174,6 +174,10 @@ Features:
 - "Open Issue" row under "Open in" in the thread details panel for auto-dev threads: the link is read
   from the opening prompt's `链接:` line (`apps/web/src/issues/AutoDevIssueButton.tsx`), passed as
   `issueUrl` from `ChatView.tsx` into `chat/ThreadDetailsPanel.tsx` (lines marked `t4code`).
+- Action terminals: every Action (project script or launch.json config) opens in its own terminal tab, never a
+  split (upstream pairs two Actions side by side), and a rerun restarts that same terminal. Ownership is kept in
+  `localStorage` (`lib/actionTerminal.ts`) and dropped on close (`useThreadTerminalActions.ts`); lines marked
+  `t4code`, also in `useChatTerminalActions.ts`.
 - VS Code launch configs in Actions: the thread details Actions menu lists `.vscode/launch.json` `node` /
   `node-terminal` `launch` configs under "From launch.json" (`apps/web/src/vscode/`), run in a new terminal
   with their `cwd`/`env` (platform overrides applied, `${workspaceFolder}` resolved). `debugpy`/`python` configs

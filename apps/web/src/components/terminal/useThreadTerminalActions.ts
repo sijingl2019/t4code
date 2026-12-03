@@ -10,6 +10,7 @@ import { nextTerminalId } from "@t3tools/shared/terminalLabels";
 import { useComposerDraftStore } from "../../composerDraftStore";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { randomUUID } from "~/lib/utils";
+import { forgetClosedActionTerminal } from "../../lib/actionTerminal"; // t4code
 import { selectThreadRightPanelState, useRightPanelStore } from "../../rightPanelStore";
 import { useProject, useQuietThreadShell } from "../../state/entities";
 import { readEnvironmentScope } from "../../state/session";
@@ -125,6 +126,7 @@ export function useThreadTerminalActions(threadRef: ScopedThreadRef | null) {
     const environmentId = target.environmentId;
     const threadId = target.threadId;
     forgetTerminalRelaunch(target, terminalId); // t4code
+    forgetClosedActionTerminal(target, terminalId); // t4code
     void holdTerminalIdWhileClosing(target, terminalId, async () => {
       const closeResult = await closeTerminalCommand({
         environmentId,

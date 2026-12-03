@@ -5,7 +5,7 @@ import type {
   EnvironmentProject,
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
-import { useRef, type Dispatch } from "react";
+import { type Dispatch } from "react";
 import type { ComposerHandleRef } from "../../composerHandleContext";
 import { selectThreadTerminalUiState } from "../../terminalUiStateStore";
 import { useStableCallback } from "../../hooks/useStableCallback";
@@ -114,7 +114,6 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
     setTerminalUiLaunchContext,
     setThreadError,
   } = input;
-  const pendingActionTerminals = useRef(new Map<string, string>());
   const openPreview = useAtomCommand(previewEnvironment.open, { reportFailure: false });
 
   const hasTerminalWriteAccess = () =>
@@ -219,7 +218,6 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
       cwd?: string;
       env?: Record<string, string>;
       worktreePath?: string | null;
-      pairTerminal?: boolean;
       reuseActionTerminal?: boolean;
       rememberAsLastInvoked?: boolean;
       shellHistory?: "preserve" | "suppress";
@@ -290,28 +288,10 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
     const launched = terminalActions.launchTerminal({
       // The drawer opens with the target already placed: opening it empty would claim
       // DEFAULT_THREAD_TERMINAL_ID, which a right-panel terminal may already own.
+      // t4code: a new script terminal gets its own tab, never a split beside another.
       place: (terminalId) =>
         reusableTerminalId === null
-          ? (() => {
-              const latest = selectThreadTerminalUiState(
-                useTerminalUiStateStore.getState().terminalUiStateByThreadKey,
-                activeThreadRef,
-              );
-              const pairAction = options?.pairTerminal ?? options?.rememberAsLastInvoked !== false;
-              const key = JSON.stringify([activeThreadRef.environmentId, activeThreadRef.threadId]);
-              const pendingId = pendingActionTerminals.current.get(key);
-              const group = latest.terminalGroups.find(
-                (entry) => entry.terminalIds.length === 1 && entry.terminalIds[0] === pendingId,
-              );
-              if (pairAction && group && pendingId) {
-                useTerminalUiStateStore.getState().setActiveTerminal(activeThreadRef, pendingId);
-                storeSplitTerminal(activeThreadRef, terminalId);
-                pendingActionTerminals.current.delete(key);
-              } else {
-                storeNewTerminal(activeThreadRef, terminalId);
-                if (pairAction) pendingActionTerminals.current.set(key, terminalId);
-              }
-            })()
+          ? storeNewTerminal(activeThreadRef, terminalId)
           : storeEnsureTerminal(activeThreadRef, terminalId, { open: true }),
       ...(reusableTerminalId === null
         ? { size: { cols: SCRIPT_TERMINAL_COLS, rows: SCRIPT_TERMINAL_ROWS } }
