@@ -7,6 +7,8 @@ import { isSvgAttachment } from "@t3tools/shared/image";
 import { useRenderedAppearance } from "../../hooks/useTheme";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import { ReadOnlySourcePreview } from "../files/AttachmentFilePreview";
+import { opensInCodeEditor, useDefaultFileEditor } from "~/defaultFileEditor";
+import { useOpenInPreferredEditor } from "~/editorPreferences";
 import { useRightPanelStore } from "~/rightPanelStore";
 import { COMPOSER_CONTEXT_KINDS } from "@t3tools/contracts";
 import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
@@ -26,7 +28,7 @@ import { EnvironmentContextChip } from "../EnvironmentContextChip";
 import { ThreadContextChip } from "../ThreadContextChip";
 import { ResponseReplyCard } from "./AssistantCitationChip";
 import { MessageCircleIcon, MousePointerClickIcon, PaintbrushIcon } from "lucide-react";
-import type { ComposerContextId, KnownComposerContextRecord } from "@t3tools/contracts";
+import type { ComposerContextId, EditorId, KnownComposerContextRecord } from "@t3tools/contracts";
 import { buildExpandedImagePreview } from "./ExpandedImagePreview";
 import { WorkspaceEntryIcon, WorkspaceEntryTooltip } from "./WorkspaceEntryIcon";
 import { TerminalContextInlineChip } from "./TerminalContextInlineChip";
@@ -65,6 +67,12 @@ import {
 import { TimelineRowCtx } from "./timelineRowContext";
 import { userMessageFileLabel } from "./TimelineUserMessageRow.logic";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import {
+  isAtomCommandInterrupted,
+  squashAtomCommandFailure,
+} from "@t3tools/client-runtime/state/runtime";
+import { shouldOpenMarkdownFileLinkInEditor } from "../../markdown-links";
+import { stackedThreadToast, toastManager } from "../ui/toast";
 
 function UserMessageMentionChip(props: {
   record: Extract<KnownComposerContextRecord, { kind: "mention" }>;
@@ -75,6 +83,28 @@ function UserMessageMentionChip(props: {
   const nativeDrag = useNativeFileDrag(ctx.activeThreadEnvironmentId, () =>
     resolvePathLinkTarget(props.record.path, ctx.workspaceRoot ?? ""),
   );
+  // t4code: the default file editor
+  const defaultFileEditor = useDefaultFileEditor(ctx.activeThreadEnvironmentId);
+  const openInEditor = useOpenInPreferredEditor(
+    ctx.activeThreadEnvironmentId,
+    [],
+    ctx.workspaceRoot,
+  );
+  const openInDefaultEditor = async (editor: EditorId) => {
+    const result = await openInEditor(
+      resolvePathLinkTarget(props.record.path, ctx.workspaceRoot ?? ""),
+      editor,
+    );
+    if (result._tag === "Success" || isAtomCommandInterrupted(result)) return;
+    const error = squashAtomCommandFailure(result);
+    toastManager.add(
+      stackedThreadToast({
+        type: "error",
+        title: gt`Unable to open file`,
+        description: error instanceof Error ? error.message : gt`An error occurred.`,
+      }),
+    );
+  };
   return (
     <SharedTooltipTrigger
       render={
@@ -84,7 +114,15 @@ function UserMessageMentionChip(props: {
           render={<button type="button" />}
           aria-label={gt`Preview ${{ name: props.record.path }}`}
           data-markdown-copy={props.copyMarkdown}
-          onClick={() => {
+          onClick={(event) => {
+            if (
+              defaultFileEditor !== null &&
+              opensInCodeEditor(props.record.path) &&
+              !shouldOpenMarkdownFileLinkInEditor(event)
+            ) {
+              void openInDefaultEditor(defaultFileEditor);
+              return;
+            }
             if (ctx.threadRef)
               useRightPanelStore.getState().openFile(ctx.threadRef, props.record.path);
           }}

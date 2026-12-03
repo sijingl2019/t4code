@@ -130,6 +130,7 @@ import {
   useOpenInPreferredEditor,
   usePreferredEditor,
 } from "../editorPreferences";
+import { opensInCodeEditor, useDefaultFileEditor } from "../defaultFileEditor";
 import { openInEditorMenuLabel } from "../editorLabels";
 import { useDiffThemeName } from "../lib/diffRendering";
 import { RenderErrorBoundary } from "./RenderErrorBoundary";
@@ -755,6 +756,7 @@ function useChatMarkdownState(
   const [preferredEditor] = usePreferredEditor(availableEditors);
   const preferredEditorMenuLabel = openInEditorMenuLabel(preferredEditor, messages);
   const openInPreferredEditor = useOpenInPreferredEditor(environmentId, availableEditors, cwd);
+  const defaultFileEditor = useDefaultFileEditor(environmentId); // t4code
   const openInEditor = useAtomCommand(shellEnvironment.openInEditor, {
     reportFailure: false,
   });
@@ -1071,6 +1073,16 @@ function useChatMarkdownState(
                     markdownFileEditorTarget(fileLinkMeta, await resolveHostPath()),
                   )
               : undefined
+        }
+        // t4code
+        onOpenByDefault={
+          defaultFileEditor !== null && !isAppBundle && opensInCodeEditor(fileLinkMeta.filePath)
+            ? async () =>
+                openInPreferredEditor(
+                  markdownFileEditorTarget(fileLinkMeta, await resolveHostPath()),
+                  defaultFileEditor,
+                )
+            : undefined
         }
         resolveDragPath={async () =>
           resolvePathLinkTarget((await resolveHostPath()).absolutePath, cwd ?? "")

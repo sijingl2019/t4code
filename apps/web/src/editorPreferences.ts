@@ -95,6 +95,7 @@ export function useOpenInPreferredEditor(
 
   return async (
     targetPath: string,
+    chosenEditor?: EditorId, // t4code: the default file editor, which leaves the last-used one alone
   ): Promise<
     AtomCommandResult<
       EditorId,
@@ -123,7 +124,7 @@ export function useOpenInPreferredEditor(
         ),
       );
     }
-    const editor = resolveAndPersistPreferredEditor(availableEditors);
+    const editor = chosenEditor ?? resolveAndPersistPreferredEditor(availableEditors);
     if (!editor) {
       return AsyncResult.failure(
         Cause.fail(

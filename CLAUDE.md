@@ -214,6 +214,13 @@ Features:
   `components/files/ThreadFileTabs.tsx`). The tab's view covers the conversation area, which stays mounted.
   Lines marked `t4code` in `ChatView.tsx` (Files `onOpenFile`, header `trailing`, overlay), `chat/ChatHeader.tsx`
   (`trailing` prop) and `files/FilePreviewPanel.tsx` (`hideExplorer`). Chat file links still open in the right panel.
+- Open files with (默认打开方式): client setting `fileOpenTarget` (`"app"` or an `EditorId`, default `app`) picks where a
+  plain click on a chat file link, a sent @-mention chip or a diff file opens it; Ctrl/⌘-click on a chat link or chip
+  does the other one. `apps/web/src/defaultFileEditor.ts` resolves it (null = built-in viewer: editor missing, remote
+  environment, or no permission; media, PDF and Office files always stay built-in). UI in
+  `settings/FileOpenTargetSettings.tsx` (Chat settings, "Files"). Lines marked `t4code` in `ChatMarkdown.tsx`,
+  `chat/MarkdownFileLink.tsx`, `chat/UserMessageContextChips.tsx`, `DiffPanel.tsx`, `editorPreferences.ts`;
+  reset/search entries in `SettingsPanels.tsx` / `settingsSearch.ts`. The Files panel still opens tabs in the app.
 - Bots (ported from Orca `e:/workspace/orca`, `src/main/bots/`): server setting `bots` (written only by
   `apps/server/src/bots/BotService.ts`, RPCs `bots.*`). Each bot owns a home folder `<baseDir>/bots/<folder>`
   (`botHome.ts`: seeded SOUL.md / MEMORY.md the owner and the bot edit; generated AGENTS.md with Orca's

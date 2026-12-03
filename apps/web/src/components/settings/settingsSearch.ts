@@ -880,6 +880,14 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("queue steer running turn send default behavior composer")],
   },
   {
+    id: "file-open-target",
+    title: msg("Open files with"),
+    to: "/settings/chat",
+    searchTerms: [
+      msg("default editor file click external editor built-in viewer vs code zed cursor"),
+    ],
+  },
+  {
     id: "side-thread-open-target",
     title: msg("Open subagents and side chats in"),
     to: "/settings/chat",

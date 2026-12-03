@@ -340,6 +340,39 @@ it.each(["link-to-thread", "unlink-from-thread"])(
   },
 );
 
+it("opens files in the default editor on a click and in the app on a modified click", async () => {
+  using stack = new DisposableStack();
+  stack.use(setup());
+  const { persistClientSettingsPatch } = await import("../hooks/useSettings");
+  const setTarget = (fileOpenTarget: "app" | "vscode" | "zed") =>
+    act(() => persistClientSettingsPatch({ fileOpenTarget }, async () => {}));
+  await setTarget("vscode");
+  stack.defer(() => void persistClientSettingsPatch({ fileOpenTarget: "app" }, async () => {}));
+  await using screen = await renderMarkdown("[Readme](docs/readme.md)");
+  await act(async () => screen.anchor().click());
+  await vi.waitFor(() =>
+    expect(state.openEditor).toHaveBeenCalledWith(
+      expect.objectContaining({ input: expect.objectContaining({ editor: "vscode" }) }),
+    ),
+  );
+  expect(state.openFile).not.toHaveBeenCalled();
+
+  const modified = new MouseEvent("click", {
+    bubbles: true,
+    cancelable: true,
+    ...(navigator.platform.includes("Mac") ? { metaKey: true } : { ctrlKey: true }),
+  });
+  await act(async () => screen.anchor().dispatchEvent(modified));
+  expect(state.openFile).toHaveBeenCalledWith(threadRef, "docs/readme.md", undefined);
+
+  // An editor this machine lacks falls back to the app.
+  await setTarget("zed");
+  state.openEditor.mockClear();
+  await act(async () => screen.anchor().click());
+  expect(state.openFile).toHaveBeenCalledTimes(2);
+  expect(state.openEditor).not.toHaveBeenCalled();
+});
+
 it("preserves keyboard activation of a file-options button", async () => {
   using _setup = setup();
   await using screen = await render(
