@@ -24,6 +24,8 @@ import {
   useProjectGroupUpdate,
   useProjectPin,
 } from "../../hooks/useProjectGroupUpdate";
+import { editorLabelForPlatform } from "../../editorLabels";
+import { usePreferredEditor } from "../../editorPreferences";
 import {
   IssueProjectLinkDialog,
   IssueProjectLinksFields,
@@ -44,7 +46,7 @@ import { shellEnvironment } from "../../state/shell";
 import { readUnloadedThreadCount } from "../../state/olderSettledShelf";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useOrchestrationCommand } from "../../state/use-orchestration-command";
-import { VisualStudioCode } from "../Icons";
+import { editorIconOptions } from "../editorIcons";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { Button } from "../ui/button";
 import {
@@ -150,7 +152,12 @@ function ProjectFolderMenuItems({
   const removeBot = useRemoveBot(group); // t4code
   const isLocal = group.environmentId === primaryEnvironmentId;
   const canReveal = isLocal && config?.availableEditors.includes("file-manager") === true;
-  const canOpenVsCode = isLocal && config?.availableEditors.includes("vscode") === true;
+  // The same editor the thread panel's "Open in" button uses.
+  const [editor] = usePreferredEditor(config?.availableEditors ?? []);
+  const editorOption =
+    isLocal && editor !== "file-manager"
+      ? editorIconOptions(navigator.platform).find((option) => option.value === editor)
+      : undefined;
   const hasIssueBinding = useHasIssueBinding(group.environmentId, group.workspaceRoot);
   const { canPull, pulling, pull } = usePullProjectIssues(group.environmentId, group.id);
 
@@ -178,7 +185,7 @@ function ProjectFolderMenuItems({
           Pull Issues Now
         </MenuItem>
       ) : null}
-      {canReveal || canOpenVsCode ? <MenuSeparator /> : null}
+      {canReveal || editorOption ? <MenuSeparator /> : null}
       {canReveal ? (
         <MenuItem
           onClick={() =>
@@ -192,17 +199,17 @@ function ProjectFolderMenuItems({
           Open in {getLocalFileManagerName(navigator.platform)}
         </MenuItem>
       ) : null}
-      {canOpenVsCode ? (
+      {editorOption ? (
         <MenuItem
           onClick={() =>
             void openInEditor({
               environmentId: group.environmentId,
-              input: { cwd: group.workspaceRoot, editor: "vscode" },
+              input: { cwd: group.workspaceRoot, editor: editorOption.value },
             })
           }
         >
-          <VisualStudioCode />
-          Open in VS Code
+          <editorOption.Icon />
+          Open in {editorLabelForPlatform(editorOption.value, navigator.platform)}
         </MenuItem>
       ) : null}
       <MenuSeparator />
