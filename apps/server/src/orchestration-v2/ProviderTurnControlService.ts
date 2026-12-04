@@ -1,4 +1,4 @@
-import { projectComposerContextForProvider } from "@t3tools/shared/composerContextReferences";
+import { makeMessageProjector } from "../bots/botMentions.ts"; // t4code
 import {
   MessageId,
   type ModelSelection,
@@ -124,6 +124,7 @@ export const layer: Layer.Layer<
     const eventSink = yield* EventSink.EventSinkV2;
     const projections = yield* ProjectionStore.ProjectionStoreV2;
     const sessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
+    const projectMessage = yield* makeMessageProjector; // t4code
     const mcpAppModelContext = yield* McpAppModelContext.McpAppModelContext;
 
     const load = Effect.fn("ProviderTurnControlService.load")(function* (input: {
@@ -452,6 +453,7 @@ export const layer: Layer.Layer<
             mcpAppModelContext,
             input.threadId,
           );
+          const messageText = yield* projectMessage(input.threadId, message); // t4code
           yield* loaded.session.value
             .steerTurn({
               threadId: input.threadId,
@@ -466,10 +468,7 @@ export const layer: Layer.Layer<
                 messageId: message.id,
                 text: withMessageSenderNote(
                   message,
-                  projectComposerContextForProvider({
-                    text: message.text,
-                    records: message.context?.records ?? [],
-                  }),
+                  messageText, // t4code
                 ),
                 attachments: message.attachments,
                 createdBy: message.createdBy,

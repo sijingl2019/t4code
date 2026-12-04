@@ -12,6 +12,7 @@ import { useMessages } from "gt-react";
 import { memo, useEffect } from "react";
 import { useComposerDraftStore } from "../composerDraftStore";
 import { useStableCallback } from "../hooks/useStableCallback";
+import { terminalRefProject } from "../lib/projectTerminal"; // t4code
 import type { TerminalContextSelection } from "../lib/terminalContext";
 import { focusActiveDrawerTerminal, focusTerminal } from "../lib/terminalFocus";
 import { cn } from "~/lib/utils";
@@ -43,6 +44,8 @@ interface TerminalLaunchLocationWithEnv {
 interface PersistentThreadTerminalDrawerProps {
   threadRef: { environmentId: EnvironmentId; threadId: ThreadId };
   threadId: ThreadId;
+  /** t4code: the open chat's worktree, where this project drawer starts new terminals. */
+  worktreePath: string | null;
   active: boolean;
   composerHeight: number;
   launchContext: PersistentTerminalLaunchContext | null;
@@ -57,6 +60,7 @@ interface PersistentThreadTerminalDrawerProps {
 export const PersistentThreadTerminalDrawer = memo(function PersistentThreadTerminalDrawer({
   threadRef,
   threadId,
+  worktreePath,
   active,
   composerHeight,
   launchContext,
@@ -70,14 +74,7 @@ export const PersistentThreadTerminalDrawer = memo(function PersistentThreadTerm
   const messages = useMessages();
   const canOperateTerminal = useEnvironmentScope(threadRef.environmentId, AuthTerminalOperateScope);
   const terminalActions = useThreadTerminalActions(threadRef);
-  const serverThread = useQuietThreadShell(threadRef);
-  const draftThread = useComposerDraftStore((store) => store.getDraftThreadByRef(threadRef));
-  const projectRef = serverThread
-    ? scopeProjectRef(serverThread.environmentId, serverThread.projectId)
-    : draftThread
-      ? scopeProjectRef(draftThread.environmentId, draftThread.projectId)
-      : null;
-  const project = useProject(projectRef);
+  const project = useProject(terminalRefProject(threadRef)); // t4code
   const terminalUiState = useTerminalUiStateStore((state) =>
     selectThreadTerminalUiState(state.terminalUiStateByThreadKey, threadRef),
   );
@@ -134,7 +131,6 @@ export const PersistentThreadTerminalDrawer = memo(function PersistentThreadTerm
     if (snapshotId === undefined) return;
     reconcileTerminalIds(threadRef, serverOrderedTerminalIds, snapshotId);
   }, [reconcileTerminalIds, serverOrderedTerminalIds, snapshotId, threadRef]);
-  const worktreePath = serverThread?.worktreePath ?? draftThread?.worktreePath ?? null;
   const effectiveWorktreePath = launchContext !== null ? launchContext.worktreePath : worktreePath;
   const cwd =
     launchContext?.cwd ??

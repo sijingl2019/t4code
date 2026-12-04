@@ -65,6 +65,7 @@ import { MemoryService } from "../memory/MemoryService.ts";
 import { BotItemService } from "../bots/BotItemService.ts";
 import { BotUpkeep } from "../bots/BotUpkeep.ts";
 import { FeishuConnector } from "../bots/FeishuConnector.ts";
+import { BotAsks } from "../bots/BotAsks.ts";
 import { BotMail } from "../bots/BotMail.ts";
 import { BotPackages } from "../bots/BotPackages.ts";
 import { IssueService as TrackerIssueService } from "../issues/IssueService.ts";
@@ -88,6 +89,7 @@ const toolHandlerServices = Layer.mergeAll(
   Layer.mock(BotUpkeep)({}),
   Layer.mock(FeishuConnector)({}),
   Layer.mock(BotMail)({}),
+  Layer.mock(BotAsks)({}),
   Layer.mock(BotPackages)({}),
   Layer.mock(TrackerIssueService)({}),
   ThreadViewers.layer,

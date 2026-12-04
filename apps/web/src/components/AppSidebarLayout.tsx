@@ -30,6 +30,7 @@ import { isPreviewFocused } from "../lib/previewFocus";
 import { isTerminalFocused } from "../lib/terminalFocus";
 import { isModelPickerOpen } from "../modelPickerVisibility";
 import { selectActiveRightPanel, useRightPanelStore } from "../rightPanelStore";
+import { readDrawerTerminalRef } from "../lib/projectTerminal"; // t4code
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { cn, isMacPlatform } from "../lib/utils";
 import { primaryServerKeybindingsAtom } from "../state/server";
@@ -141,7 +142,7 @@ function readRoutePanelsOpen(router: AnyRouter) {
   return {
     terminalOpen: selectThreadTerminalUiState(
       useTerminalUiStateStore.getState().terminalUiStateByThreadKey,
-      routeThreadRef,
+      readDrawerTerminalRef(routeThreadRef),
     ).terminalOpen,
     previewOpen:
       selectActiveRightPanel(useRightPanelStore.getState().byThreadKey, routeThreadRef) ===

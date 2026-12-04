@@ -9,13 +9,14 @@ import * as Effect from "effect/Effect";
 
 import * as BotItemService from "../../../bots/BotItemService.ts";
 import * as BotUpkeep from "../../../bots/BotUpkeep.ts";
+import * as BotAsks from "../../../bots/BotAsks.ts";
 import * as BotMail from "../../../bots/BotMail.ts";
 import * as BotPackages from "../../../bots/BotPackages.ts";
 import * as FeishuConnector from "../../../bots/FeishuConnector.ts";
 import * as TrackerIssues from "../../../issues/IssueService.ts";
 import * as ServerSettingsModule from "../../../serverSettings.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
-import { loadCaller, unavailable } from "../../threadAccess.ts";
+import { assertTargetWithinLimits, loadCaller, unavailable } from "../../threadAccess.ts";
 import { BotsToolkit } from "./tools.ts";
 
 const refused = (error: BotError) =>
@@ -119,6 +120,20 @@ export const layer = McpToolAccess.toLayer(BotsToolkit, {
       const { bot, threadId } = yield* callingBot();
       const mail = yield* BotMail.BotMail;
       return yield* mail.send({ botId: bot.id, threadId }, input).pipe(Effect.mapError(refused));
+    }),
+  ),
+  t4_ask: McpToolAccess.actsAsCaller(({ to, question }) =>
+    Effect.gen(function* () {
+      const { caller, limits } = yield* loadCaller();
+      if (caller === undefined) return yield* unavailable();
+      const asks = yield* BotAsks.BotAsks;
+      const target = yield* asks.resolve(to).pipe(Effect.mapError(refused));
+      if (target.kind === "thread") yield* assertTargetWithinLimits(limits, target.shell);
+      const { threadId } = yield* asks.ask(caller, target, question).pipe(Effect.mapError(refused));
+      return {
+        threadId,
+        next: "Asked. Do any other work, then tell the user you asked and end your turn. The answer starts a new turn here.",
+      };
     }),
   ),
   t4_bot_import_read: McpToolAccess.readsAsCaller((input) =>

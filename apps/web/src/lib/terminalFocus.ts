@@ -2,6 +2,7 @@ import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 
 import { selectThreadRightPanelState, useRightPanelStore } from "../rightPanelStore";
+import { readDrawerTerminalRef } from "./projectTerminal"; // t4code
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 
 export type TerminalFocusOwner = "drawer" | "right-panel";
@@ -37,7 +38,10 @@ interface TerminalFocusTarget {
 }
 
 const focusTargets = new Set<TerminalFocusTarget>();
-const lastThreadFocus = new Map<string, "composer" | { terminalId: string }>();
+const lastThreadFocus = new Map<
+  string,
+  "composer" | { threadRef: ScopedThreadRef; terminalId: string }
+>();
 // One request at a time: the newest terminal the user asked for wins, so an
 // older request never fires later and steals focus.
 let pendingFocus: { readonly threadKey: string; readonly terminalId: string } | null = null;
@@ -132,10 +136,14 @@ export function restoreFocusOnThreadEnter(
   content: { readonly root: HTMLElement; readonly focusComposer: () => void },
 ): () => void {
   const threadKey = scopedThreadKey(threadRef);
+  // t4code: the drawer belongs to the thread's project.
+  const drawerRef = readDrawerTerminalRef(threadRef);
+  const drawerKey = scopedThreadKey(drawerRef);
+  const sameThread = lastEnteredThreadByRoot.get(content.root) === threadKey;
   const requestedByHandler =
     navigationRequestThreadKey === threadKey ||
-    (lastEnteredThreadByRoot.get(content.root) === threadKey &&
-      pendingFocus?.threadKey === threadKey);
+    (sameThread &&
+      (pendingFocus?.threadKey === threadKey || pendingFocus?.threadKey === drawerKey));
   if (!requestedByHandler) pendingFocus = null;
   lastEnteredThreadByRoot.set(content.root, threadKey);
   navigationRequestThreadKey = null;
@@ -146,8 +154,11 @@ export function restoreFocusOnThreadEnter(
     if (!element) return;
     const terminal = Array.from(focusTargets).find((target) => target.element?.contains(element));
     if (terminal) {
-      if (scopedThreadKey(terminal.threadRef) === threadKey)
-        lastThreadFocus.set(threadKey, { terminalId: terminal.terminalId });
+      if ([threadKey, drawerKey].includes(scopedThreadKey(terminal.threadRef)))
+        lastThreadFocus.set(threadKey, {
+          threadRef: terminal.threadRef,
+          terminalId: terminal.terminalId,
+        });
     } else if (
       content.root.contains(element) &&
       element.closest('[data-workspace-area="composer"]')
@@ -159,7 +170,7 @@ export function restoreFocusOnThreadEnter(
   if (!requestedByHandler) {
     const drawer = selectThreadTerminalUiState(
       useTerminalUiStateStore.getState().terminalUiStateByThreadKey,
-      threadRef,
+      drawerRef,
     );
     const panel = selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, threadRef);
     const panelTerminal = panel.isOpen
@@ -176,9 +187,14 @@ export function restoreFocusOnThreadEnter(
         (panelTerminal?.kind === "terminal" &&
           panelTerminal.terminalIds.includes(previous.terminalId)))
     ) {
-      focusTerminal(threadRef, previous.terminalId);
-    } else if (drawer.terminalOpen && drawer.activeTerminalId) {
-      focusTerminal(threadRef, drawer.activeTerminalId);
+      focusTerminal(previous.threadRef, previous.terminalId);
+    } else if (
+      drawer.terminalOpen &&
+      drawer.activeTerminalId &&
+      // t4code: switching chats under the project's open drawer starts in the composer.
+      (sameThread || drawerKey === threadKey)
+    ) {
+      focusTerminal(drawerRef, drawer.activeTerminalId);
     } else content.focusComposer();
   }
   if (requestedByHandler) remember();

@@ -1,10 +1,12 @@
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
-import { describe, expect, it } from "vite-plus/test";
+import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts";
+import { describe, expect, it, vi } from "vite-plus/test";
 
+import { DraftId, useComposerDraftStore } from "../composerDraftStore";
 import { useRightPanelStore } from "../rightPanelStore";
 import { useTerminalUiStateStore } from "../terminalUiStateStore";
 
+import { projectTerminalRef } from "./projectTerminal";
 import {
   consumePendingTerminalFocus,
   focusTerminal,
@@ -115,6 +117,38 @@ function mountThread(threadId: string, environmentId = "env") {
 }
 
 describe("thread focus restoration", () => {
+  it("enters a project's other chat in the composer, and its drawer terminal when opened there", () => {
+    const environmentId = EnvironmentId.make("env");
+    const project = scopeProjectRef(environmentId, ProjectId.make("shared-drawer"));
+    const ref = scopeThreadRef(environmentId, ThreadId.make("second-chat"));
+    useComposerDraftStore
+      .getState()
+      .setLogicalProjectDraftThreadId("shared-drawer", project, DraftId.make("second-chat"), {
+        threadId: ref.threadId,
+      });
+    const drawerRef = projectTerminalRef(project);
+    const drawer = useTerminalUiStateStore.getState();
+    drawer.ensureTerminal(drawerRef, "term-1", { open: true, active: true });
+    const root = document.createElement("div");
+    const focusComposer = vi.fn();
+    const focus = vi.fn(() => true);
+    const unregister = registerTerminalFocusTarget({
+      threadRef: drawerRef,
+      terminalId: "term-1",
+      focus,
+    });
+    restoreFocusOnThreadEnter(ref, { root, focusComposer })();
+    expect(focusComposer).toHaveBeenCalledTimes(1);
+    expect(focus).not.toHaveBeenCalled();
+
+    drawer.setTerminalOpen(drawerRef, false);
+    restoreFocusOnThreadEnter(ref, { root, focusComposer })();
+    drawer.setTerminalOpen(drawerRef, true);
+    restoreFocusOnThreadEnter(ref, { root, focusComposer })();
+    expect(focus).toHaveBeenCalledTimes(1);
+    unregister();
+  });
+
   it.each(["composer", "drawer", "panel", "remounted composer"] as const)(
     "restores %s focus when returning to a thread with both terminals open",
     (control) => {

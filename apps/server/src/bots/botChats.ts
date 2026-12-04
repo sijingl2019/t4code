@@ -5,6 +5,8 @@ import {
   MessageId,
   type Bot,
   type OrchestrationV2Actor,
+  type ProviderInteractionMode,
+  type RuntimeMode,
 } from "@t3tools/contracts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import * as Effect from "effect/Effect";
@@ -29,6 +31,8 @@ export const makeBotChatLauncher = Effect.gen(function* () {
       readonly title: string;
       readonly text: string;
       readonly createdBy: OrchestrationV2Actor;
+      readonly runtimeMode?: RuntimeMode;
+      readonly interactionMode?: ProviderInteractionMode;
     },
   ) {
     const settings = yield* settingsService.getSettings.pipe(Effect.mapError(fail));
@@ -43,8 +47,8 @@ export const makeBotChatLauncher = Effect.gen(function* () {
         projectId: bot.projectId,
         title: input.title.slice(0, 200),
         modelSelection,
-        runtimeMode: settings.defaultRuntimeMode,
-        interactionMode: DEFAULT_PROVIDER_INTERACTION_MODE,
+        runtimeMode: input.runtimeMode ?? settings.defaultRuntimeMode,
+        interactionMode: input.interactionMode ?? DEFAULT_PROVIDER_INTERACTION_MODE,
         workspaceStrategy: { type: "root" },
         initialMessage: { messageId: MessageId.make(input.id), text: input.text, attachments: [] },
         createdBy: input.createdBy,

@@ -20,6 +20,7 @@ import type {
   ThreadId,
   ThreadPullRequestLink,
 } from "@t3tools/contracts";
+import { DEFAULT_BOT_AVATAR } from "@t3tools/contracts"; // t4code
 import {
   composerPullRequestsFromLinks,
   filterComposerPullRequestMatches,
@@ -35,7 +36,7 @@ import {
   getProviderSlashCommandsForSlashMenu,
 } from "@t3tools/client-runtime/providerSkills";
 import { searchProviderSkills } from "../../providerSkillSearch";
-import { useProjects, useVisibleThreadShells } from "~/state/entities";
+import { useProjects, useServerConfigs, useVisibleThreadShells } from "~/state/entities";
 import { useEnvironmentIdentities, useEnvironmentMachines } from "~/state/environments";
 import { offersLinkedEnvironmentsAtom } from "~/state/peerLinks";
 import {
@@ -128,6 +129,7 @@ export function useComposerMenuItems({
   const isPathTrigger = composerTriggerKind === "path";
   const environmentThreadShells = useVisibleThreadShells(isPathTrigger);
   const projects = useProjects();
+  const serverConfigs = useServerConfigs(); // t4code
   // Mounts older settled threads matching the mention, here and on linked machines, which shells
   // may leave out.
   useThreadSearch(
@@ -213,7 +215,30 @@ export function useComposerMenuItems({
   const items = ((): ComposerCommandItem[] => {
     if (!composerTrigger) return [];
     if (composerTrigger.kind === "path") {
+      // t4code: bots get their own group, listed before anything is typed.
+      const botQuery = composerTrigger.query.trim().toLowerCase();
+      const bots = serverConfigs.get(environmentId)?.settings.bots ?? [];
+      const botItems = bots.flatMap((bot) => {
+        const project = projects.find(
+          (candidate) =>
+            candidate.environmentId === environmentId && candidate.id === bot.projectId,
+        );
+        if (!project || project.archivedAt || !bot.name.toLowerCase().includes(botQuery)) return [];
+        return [
+          {
+            id: `bot:${environmentId}:${bot.id}`,
+            type: "path" as const,
+            path: project.workspaceRoot,
+            pathKind: "directory" as const,
+            searchTarget: { environmentId, cwd: gitCwd, query: composerTrigger.query.trim() },
+            emoji: bot.avatar.trim() || DEFAULT_BOT_AVATAR,
+            label: bot.name,
+            description: "",
+          },
+        ];
+      });
       return [
+        ...botItems,
         ...matchComposerThreadItems(
           {
             shells: environmentThreadShells,
@@ -243,7 +268,7 @@ export function useComposerMenuItems({
           query: composerTrigger.query,
         }),
         ...matchComposerProjectItems({
-          projects,
+          projects: projects.filter((project) => !bots.some((bot) => bot.projectId === project.id)),
           environmentId,
           query: composerTrigger.query,
         }).map((item) => ({

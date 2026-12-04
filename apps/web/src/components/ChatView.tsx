@@ -139,7 +139,8 @@ import {
 import { formatModelSlugName, resolveSelectableModel } from "@t3tools/shared/model";
 import { projectScriptCwd, resolveProjectScripts } from "@t3tools/shared/projectScripts";
 import { runVscodeLaunchScript } from "~/vscode/vscodeLaunchScripts"; // t4code
-import { actionTerminalId } from "~/lib/actionTerminal"; // t4code
+import { actionTerminalId, checkoutActionId } from "~/lib/actionTerminal"; // t4code
+import { projectTerminalRef } from "~/lib/projectTerminal"; // t4code
 import { useVscodeLaunchRunner } from "~/vscode/VscodeInterpreterPicker"; // t4code
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { orchestrationV2WorktreePending } from "@t3tools/shared/orchestrationV2ThreadError";
@@ -912,8 +913,14 @@ export default function ChatView(props: ChatViewProps) {
   const setMultipleModelSelectionsStable = useStableCallback(setMultipleModelSelections);
   const feedbackUploadsInFlightRef = useRef(new Set<string>());
 
+  // t4code: every chat of a project shows the same terminal drawer.
+  const drawerProjectId = (serverThread ?? draftThread)?.projectId ?? null;
+  const drawerRef =
+    drawerProjectId === null
+      ? null
+      : projectTerminalRef(scopeProjectRef(environmentId, drawerProjectId));
   const terminalUiState = useTerminalUiStateStore((state) =>
-    selectThreadTerminalUiState(state.terminalUiStateByThreadKey, routeThreadRef),
+    selectThreadTerminalUiState(state.terminalUiStateByThreadKey, drawerRef),
   );
 
   const fallbackDraftProjectRef = draftThread
@@ -1178,10 +1185,19 @@ export default function ChatView(props: ChatViewProps) {
   const activeMessageCount = isServerThread
     ? Math.max(committedServerMessageIds.size, serverProjection?.messages.length ?? 0)
     : 0;
-  const runningTerminalIds = useThreadRunningTerminalIds({
-    environmentId: activeThread?.environmentId ?? null,
-    threadId: activeThreadId,
-  });
+  // t4code: the drawer's sessions; the right panel's stay under the thread.
+  const drawerSessionsTarget = {
+    environmentId: drawerRef?.environmentId ?? null,
+    threadId: drawerRef?.threadId ?? null,
+  };
+  const runningTerminalIds = useThreadRunningTerminalIds(drawerSessionsTarget);
+  const drawerKnownSessions = useKnownTerminalSessions(drawerSessionsTarget);
+  const drawerTerminalLabelsById = new Map(
+    (drawerKnownSessions ?? []).map((session) => [
+      session.target.terminalId,
+      resolveTerminalSessionLabel(session.target.terminalId, session.state.summary, messages),
+    ]),
+  );
   const activeThreadKnownSessionsRaw = useKnownTerminalSessions({
     environmentId: activeThread?.environmentId ?? null,
     threadId: activeThreadId,
@@ -1194,7 +1210,7 @@ export default function ChatView(props: ChatViewProps) {
       (session) => session.target.threadId === activeThreadId,
     );
   })();
-  const activeServerOrderedTerminalIds = activeThreadKnownSessions.map(
+  const activeServerOrderedTerminalIds = (drawerKnownSessions ?? []).map(
     (session) => session.target.terminalId,
   );
   const activeTerminalLabelsById = (() => {
@@ -1280,12 +1296,9 @@ export default function ChatView(props: ChatViewProps) {
   const activePreviewMiniPlayer = usePreviewMiniPlayerStore((state) =>
     selectThreadPreviewMiniPlayer(state.byThreadKey, activeThreadRef),
   );
-  const panelTerminalIds = new Set(
-    rightPanelState.surfaces.flatMap((surface) =>
-      surface.kind === "terminal" ? surface.terminalIds : [],
-    ),
-  );
-  const canReuseTerminal = activeThreadKnownSessionsRaw !== null;
+  // t4code: panel terminals belong to the thread, so none of the drawer's are ever in the panel.
+  const panelTerminalIds = new Set<string>();
+  const canReuseTerminal = drawerKnownSessions !== null;
   const previewPanelOpen = activeRightPanelKind === "preview" && browserAvailable;
   const rightPanelOpen = rightPanelState.isOpen;
   const { active: panelAnimationsActive, durationMs: panelAnimationDurationMs } =
@@ -2231,6 +2244,8 @@ export default function ChatView(props: ChatViewProps) {
     activeThread,
     activeThreadId,
     activeThreadRef,
+    drawerRef,
+    drawerTerminalLabelsById,
     activeProject,
     activeRightPanelSurface,
     runningTerminalIds,
@@ -2249,7 +2264,9 @@ export default function ChatView(props: ChatViewProps) {
   }); // t4code
   // t4code: an Action whose terminal still runs a process shows Restart in the Actions menu.
   const isActionRunning = (actionId: string) => {
-    const terminalId = activeThreadRef ? actionTerminalId(activeThreadRef, actionId) : null;
+    const terminalId = drawerRef
+      ? actionTerminalId(drawerRef, checkoutActionId(actionId, activeThread?.worktreePath))
+      : null;
     return terminalId !== null && runningTerminalIds.includes(terminalId);
   };
   const {
@@ -3141,6 +3158,11 @@ export default function ChatView(props: ChatViewProps) {
       },
       "thread.copyReference": ({ event }) => {
         if (!event.repeat) copyActiveThreadReference();
+      },
+      // t4code
+      "chat.sideChat": ({ event }) => {
+        if (!sideChat.available) return false;
+        if (!event.repeat) void sideChat.open();
       },
       "chat.find": () => {
         if (!isServerThread || serverConfig?.threadFind !== true || activeThreadKey === null)
@@ -4465,7 +4487,8 @@ export default function ChatView(props: ChatViewProps) {
 
         {embedded ? null : (
           <ChatTerminalDrawers
-            activeThreadKey={activeThreadKey}
+            activeThreadKey={drawerRef ? scopedThreadKey(drawerRef) : null}
+            activeWorktreePath={activeThread.worktreePath ?? null}
             activeTerminalOpen={Boolean(terminalUiState.terminalOpen)}
             composerHeight={composerReservedHeight}
             launchContext={activeTerminalLaunchContext ?? null}

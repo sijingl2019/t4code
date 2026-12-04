@@ -30,6 +30,7 @@ import {
   resolveExternalServerUrl,
   tunnelsEnvironmentLoopback,
 } from "../../browser/browserTargetResolver";
+import { readDrawerTerminalRef } from "../../lib/projectTerminal"; // t4code
 import { readLocalApi } from "../../localApi";
 import { cn, isMacPlatform } from "../../lib/utils";
 import { useDiscoveredPortsState } from "../../portDiscoveryState";
@@ -124,7 +125,10 @@ function ThreadServersList(props: ThreadServersPanelProps) {
       )
       .map((shell) => [shell.id, shell.title] as const),
   );
-  const inProject = (id: ThreadId) => id === props.threadId || titles.has(id);
+  const drawerId = readDrawerTerminalRef(
+    scopeThreadRef(props.environmentId, props.threadId),
+  ).threadId;
+  const inProject = (id: ThreadId) => id === props.threadId || id === drawerId || titles.has(id);
   const ownerOf = (server: DiscoveredLocalServer) =>
     [server.terminal?.threadId, server.agent?.threadId].find(
       (id): id is ThreadId => id !== undefined && inProject(id),

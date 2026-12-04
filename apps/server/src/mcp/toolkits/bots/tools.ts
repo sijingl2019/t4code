@@ -14,6 +14,7 @@ import { McpSchema, Tool, Toolkit } from "effect/ai";
 
 import * as BotItemService from "../../../bots/BotItemService.ts";
 import * as BotUpkeep from "../../../bots/BotUpkeep.ts";
+import * as BotAsks from "../../../bots/BotAsks.ts";
 import * as BotMail from "../../../bots/BotMail.ts";
 import * as BotPackages from "../../../bots/BotPackages.ts";
 import * as FeishuConnector from "../../../bots/FeishuConnector.ts";
@@ -33,6 +34,7 @@ const shared = {
     BotUpkeep.BotUpkeep,
     FeishuConnector.FeishuConnector,
     BotMail.BotMail,
+    BotAsks.BotAsks,
     BotPackages.BotPackages,
     TrackerIssues.IssueService,
   ],
@@ -190,6 +192,17 @@ const BotSendTool = Tool.make("t4_bot_send", {
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients)
   .annotate(Tool.Destructive, false);
 
+const AskTool = Tool.make("t4_ask", {
+  ...shared,
+  success: Schema.Struct({ threadId: Schema.String, next: Schema.String }),
+  description:
+    "Ask a bot (`to`: its name or id) or any thread here (`to`: its threadId) a question. Its answer comes back to this chat as a message, summarized. Use it instead of paging through a long thread. Don't wait or poll. `question` must make sense without this chat.",
+  parameters: Schema.Struct({ to: TrimmedNonEmptyString, question: TrimmedNonEmptyString }),
+})
+  .annotate(Tool.Title, "Ask a bot or thread")
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients)
+  .annotate(Tool.Destructive, false);
+
 const BotImportReadTool = Tool.make("t4_bot_import_read", {
   ...shared,
   success: Schema.String,
@@ -240,6 +253,7 @@ export const BotsToolkit = Toolkit.make(
   FeishuChatsTool,
   BotListTool,
   BotSendTool,
+  AskTool,
   BotImportReadTool,
   TrackerIssuesTool,
   TrackerDispatchTool,

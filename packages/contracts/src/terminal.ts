@@ -1,8 +1,13 @@
 import * as Schema from "effect/Schema";
-import { TrimmedNonEmptyString } from "./baseSchemas.ts";
+import { type ProjectId, ThreadId, TrimmedNonEmptyString } from "./baseSchemas.ts";
 import { ProviderInstanceId } from "./providerInstance.ts";
 
 export const DEFAULT_TERMINAL_ID = "term-1";
+
+/** t4code: the terminal drawer's sessions belong to the project, under this thread id stand-in. */
+export const PROJECT_TERMINAL_THREAD_PREFIX = "project-terminal.";
+export const projectTerminalThreadId = (projectId: ProjectId) =>
+  ThreadId.make(`${PROJECT_TERMINAL_THREAD_PREFIX}${projectId}`);
 export const DEFAULT_MAX_TERMINAL_BUFFER_BYTES = 512 * 1024;
 
 const historyEncoder = new TextEncoder();

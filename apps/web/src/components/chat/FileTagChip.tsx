@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { ContextChipLabel } from "../ContextChip";
 import { WorkspaceEntryIcon } from "./WorkspaceEntryIcon";
+import { BotMentionChipContent, mayBeBotHome } from "../../bots/BotMentionChipContent"; // t4code
 
 export function FileTagChipContent(props: {
   icon?: ReactNode;
@@ -11,7 +12,7 @@ export function FileTagChipContent(props: {
   environmentId?: EnvironmentId | null | undefined;
   cwd?: string | undefined;
 }) {
-  return (
+  const content = (
     <>
       {props.icon ?? (
         <WorkspaceEntryIcon
@@ -23,5 +24,15 @@ export function FileTagChipContent(props: {
       )}
       <ContextChipLabel>{props.label}</ContextChipLabel>
     </>
+  );
+  // t4code: a mentioned bot shows its name
+  return props.environmentId && mayBeBotHome(props.path) ? (
+    <BotMentionChipContent
+      environmentId={props.environmentId}
+      path={props.path}
+      fallback={content}
+    />
+  ) : (
+    content
   );
 }

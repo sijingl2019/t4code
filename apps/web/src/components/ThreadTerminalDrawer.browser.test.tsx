@@ -180,6 +180,7 @@ vi.mock("../state/terminalSessions", async () => {
     });
   };
   return {
+    useKnownTerminalSessions: () => [], // t4code: the Restart button reads it
     attachedTerminalSessionAtom: (environmentId: EnvironmentId, terminal: { threadId: ThreadId }) =>
       session(environmentId, terminal.threadId),
   };
@@ -385,6 +386,29 @@ it("activates a split pane whose running app stops pointer events for mouse repo
     mount.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0 }));
   }
   expect(onActiveTerminalChange.mock.calls).toEqual([["term-1"]]);
+});
+
+it("closes every terminal from the toolbar and one from its row", async () => {
+  const { original } = setup();
+  const onCloseTerminal = vi.fn();
+  await using screen = await render(
+    <Drawer
+      threadRef={original}
+      onCloseTerminal={onCloseTerminal}
+      terminalIds={["term-1", "term-2"]}
+      activeTerminalId="term-2"
+    />,
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Close Terminal Panel" }));
+  await vi.waitFor(() =>
+    expect(onCloseTerminal.mock.calls).toEqual([
+      ["term-1", original],
+      ["term-2", original],
+    ]),
+  );
+  onCloseTerminal.mockClear();
+  await userEvent.click(screen.getByRole("button", { name: "Close Terminal 1" }));
+  await vi.waitFor(() => expect(onCloseTerminal.mock.calls).toEqual([["term-1", original]]));
 });
 
 it("closes an exited terminal on its own thread after navigating to one reusing its ID", async () => {

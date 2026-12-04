@@ -44,6 +44,7 @@ import { previewEnvironment } from "../state/preview";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { environmentShell } from "../state/shell";
 import { useAtomCommand } from "../state/use-atom-command";
+import { readDrawerTerminalRef } from "../lib/projectTerminal"; // t4code
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import {
   buildDraftThreadRouteParams,
@@ -111,7 +112,10 @@ export function ReopenClosedViewShortcut() {
         : null;
   const terminalOpen = useTerminalUiStateStore(
     (state) =>
-      selectThreadTerminalUiState(state.terminalUiStateByThreadKey, threadRef).terminalOpen,
+      selectThreadTerminalUiState(
+        state.terminalUiStateByThreadKey,
+        threadRef && readDrawerTerminalRef(threadRef),
+      ).terminalOpen,
   );
   const previewOpen = useRightPanelStore(
     (state) => selectActiveRightPanel(state.byThreadKey, threadRef) === "preview",

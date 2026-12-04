@@ -57,6 +57,7 @@ import { isTerminalFocused, subscribeToTerminalFocusChanges } from "../lib/termi
 import { isPreviewFocused } from "../lib/previewFocus";
 import { isModelPickerOpen, subscribeToModelPickerVisibility } from "../modelPickerVisibility";
 import { shortcutModifierStore } from "../shortcutModifierState";
+import { readDrawerTerminalRef } from "../lib/projectTerminal"; // t4code
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { selectActiveRightPanel, useRightPanelStore } from "../rightPanelStore";
 
@@ -688,7 +689,7 @@ export function threadShortcutContext(routeThreadRef: ScopedThreadRef | null) {
       routeThreadRef !== null &&
       selectThreadTerminalUiState(
         useTerminalUiStateStore.getState().terminalUiStateByThreadKey,
-        routeThreadRef,
+        readDrawerTerminalRef(routeThreadRef),
       ).terminalOpen,
     previewFocus: isPreviewFocused(),
     previewOpen:

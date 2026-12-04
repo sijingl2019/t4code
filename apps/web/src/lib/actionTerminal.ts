@@ -18,6 +18,10 @@ const persist = () => {
   }
 };
 
+/** The drawer is shared by the project's threads, so each worktree runs its own copy of an Action. */
+export const checkoutActionId = (actionId: string, worktreePath: string | null | undefined) =>
+  worktreePath ? `${actionId}@${worktreePath}` : actionId;
+
 const actionKey = (target: ScopedThreadRef, actionId: string) =>
   JSON.stringify([target.environmentId, target.threadId, actionId]);
 

@@ -11,6 +11,7 @@ import { useComposerDraftStore } from "../../composerDraftStore";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { randomUUID } from "~/lib/utils";
 import { forgetClosedActionTerminal } from "../../lib/actionTerminal"; // t4code
+import { terminalRefProject } from "../../lib/projectTerminal"; // t4code
 import { selectThreadRightPanelState, useRightPanelStore } from "../../rightPanelStore";
 import { useProject, useQuietThreadShell } from "../../state/entities";
 import { readEnvironmentScope } from "../../state/session";
@@ -40,7 +41,7 @@ export function useThreadTerminalActions(threadRef: ScopedThreadRef | null) {
     ? scopeProjectRef(serverThread.environmentId, serverThread.projectId)
     : draftThread
       ? scopeProjectRef(draftThread.environmentId, draftThread.projectId)
-      : null;
+      : terminalRefProject(threadRef); // t4code
   const project = useProject(projectRef);
   const threadWorktreePath = serverThread?.worktreePath ?? draftThread?.worktreePath ?? null;
   const knownSessions = useKnownTerminalSessions({
@@ -96,7 +97,10 @@ export function useThreadTerminalActions(threadRef: ScopedThreadRef | null) {
     readonly restart?: boolean; // t4code
   }) => {
     if (!threadRef || !canWrite() || !project) return null;
-    const location = input.location ?? defaultLaunchLocation();
+    // t4code: relaunching a known terminal stays in its own checkout.
+    const summary = knownSessions?.find((session) => session.target.terminalId === input.terminalId)
+      ?.state.summary;
+    const location = input.location ?? summary ?? defaultLaunchLocation();
     if (!location) return null;
     const terminalId = input.terminalId ?? allocateTerminalId();
     input.place(terminalId);

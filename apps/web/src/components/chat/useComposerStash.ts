@@ -62,6 +62,7 @@ import {
 } from "@t3tools/shared/composerContextReferences";
 import { resizeSnapShotSource } from "../../lib/snapShotSource";
 import { registerCommands } from "../../shortcuts/dispatcher";
+import { readDrawerTerminalRef } from "../../lib/projectTerminal"; // t4code
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../../terminalUiStateStore";
 import { toastManager } from "../ui/toast";
 import type { useComposerTriggerState } from "./useComposerTriggerState";
@@ -903,7 +904,7 @@ export function useComposerStash(input: {
     terminalOpen: Boolean(
       selectThreadTerminalUiState(
         useTerminalUiStateStore.getState().terminalUiStateByThreadKey,
-        routeThreadRef,
+        readDrawerTerminalRef(routeThreadRef),
       ).terminalOpen,
     ),
   }));

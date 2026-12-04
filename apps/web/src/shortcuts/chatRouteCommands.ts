@@ -28,6 +28,7 @@ import { defaultProjectFallbackReadyAtom } from "../state/projects";
 import { environmentPresentations } from "../state/presentation";
 import { primaryEnvironmentIdAtom } from "../state/primaryEnvironment";
 import { readEnvironmentScope } from "../state/session";
+import { readDrawerTerminalRef } from "../lib/projectTerminal"; // t4code
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { useThreadSelectionStore } from "../threadSelectionStore";
 import { resolveThreadRouteTarget } from "../threadRoutes";
@@ -205,7 +206,7 @@ export function installChatRouteCommands(router: AnyRouter): () => void {
           terminalOpen: threadRef
             ? selectThreadTerminalUiState(
                 useTerminalUiStateStore.getState().terminalUiStateByThreadKey,
-                threadRef,
+                readDrawerTerminalRef(threadRef),
               ).terminalOpen
             : false,
           previewOpen: readPreviewOpen(),

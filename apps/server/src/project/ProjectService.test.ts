@@ -2,7 +2,7 @@ import * as Arr from "effect/Array";
 import * as Context from "effect/Context";
 import * as Queue from "effect/Queue";
 import * as Tracer from "effect/Tracer";
-import { assert, it } from "@effect/vitest";
+import { assert, it, vi } from "@effect/vitest";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import {
@@ -10,6 +10,7 @@ import {
   type Project,
   ProjectId,
   type ProjectTrackedFolder,
+  projectTerminalThreadId,
   ProviderInstanceId,
 } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
@@ -42,6 +43,7 @@ import * as ThreadCommandExecutor from "../orchestration-v2/ThreadCommandExecuto
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import * as TerminalManager from "../terminal/Manager.ts";
 import * as WorkspacePaths from "../workspace/WorkspacePaths.ts";
 import * as ProjectEnrichmentService from "./ProjectEnrichmentService.ts";
 import * as ProjectFaviconResolver from "./ProjectFaviconResolver.ts";
@@ -121,6 +123,31 @@ const layerTestFor = (
   );
 
 const layerTest = layerTestFor(layerMetadata);
+
+it.effect("closes the project's drawer terminals when it is deleted", () => {
+  const close = vi.fn(() => Effect.void);
+  return Effect.gen(function* () {
+    const service = yield* ProjectService.ProjectService;
+    const projectId = ProjectId.make("project:with-terminals");
+    yield* service.create({
+      commandId: CommandId.make("command:with-terminals:create"),
+      projectId,
+      title: "With terminals",
+      workspaceRoot: "/work/with-terminals",
+    });
+    yield* service.delete({
+      commandId: CommandId.make("command:with-terminals:delete"),
+      projectId,
+    });
+    assert.deepEqual(close.mock.calls as unknown, [
+      [{ threadId: projectTerminalThreadId(projectId), deleteHistory: true }],
+    ]);
+  }).pipe(
+    Effect.provide(
+      layerTest.pipe(Layer.provide(Layer.mock(TerminalManager.TerminalManager)({ close }))),
+    ),
+  );
+});
 
 it.effect("resolves only the requested active project page in creation order", () =>
   Effect.gen(function* () {

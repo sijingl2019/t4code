@@ -1,6 +1,14 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
 import { useNavigate } from "@tanstack/react-router";
-import { ChevronDownIcon, PlusIcon, Settings2Icon } from "lucide-react";
+import {
+  ChevronDownIcon,
+  DownloadIcon,
+  FileUpIcon,
+  LayoutTemplateIcon,
+  PlusIcon,
+  Settings2Icon,
+  UsersIcon,
+} from "lucide-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { DEFAULT_BOT_AVATAR, type Bot } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
@@ -172,12 +180,25 @@ export function SidebarBotsShelfHeader(props: {
               <PlusIcon aria-hidden />
             </MenuTrigger>
             <MenuPopup align="end">
-              <MenuItem onClick={() => setCreating("blank")}>New bot</MenuItem>
-              <MenuItem onClick={() => setCreating("template")}>From a template…</MenuItem>
-              <MenuItem onClick={() => fileInput.current?.click()}>Import a bot file…</MenuItem>
-              <MenuItem onClick={() => setCreating("app")}>From another app…</MenuItem>
+              <MenuItem onClick={() => setCreating("blank")}>
+                <PlusIcon aria-hidden />
+                New bot
+              </MenuItem>
+              <MenuItem onClick={() => setCreating("template")}>
+                <LayoutTemplateIcon aria-hidden />
+                From a template…
+              </MenuItem>
+              <MenuItem onClick={() => fileInput.current?.click()}>
+                <FileUpIcon aria-hidden />
+                Import a bot file…
+              </MenuItem>
+              <MenuItem onClick={() => setCreating("app")}>
+                <DownloadIcon aria-hidden />
+                From another app…
+              </MenuItem>
               <MenuSeparator />
               <MenuItem onClick={() => void navigate({ to: "/bot-groups", search: { new: true } })}>
+                <UsersIcon aria-hidden />
                 New bot group…
               </MenuItem>
             </MenuPopup>

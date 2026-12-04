@@ -712,7 +712,14 @@ function TerminalSessionViewport({
   const openLinkInSystemBrowser = useEffectEvent((url: string) => openInSystemBrowser(url));
   const openLinkInPreview = useEffectEvent(
     (url: string, forceBrowser: boolean, fallbackToBrowser: () => void) =>
-      openTerminalLinkInPreview({ url, threadRef, openPreview, fallbackToBrowser, forceBrowser }),
+      openTerminalLinkInPreview({
+        url,
+        // t4code: the drawer's ref is its project's; previews open in the chat on screen.
+        threadRef: metadataThreadRef ?? threadRef,
+        openPreview,
+        fallbackToBrowser,
+        forceBrowser,
+      }),
   );
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- sets the terminal input's readOnly from the operate grant and consumes a pending focus request
@@ -1845,9 +1852,7 @@ export default function ThreadTerminalDrawer({
   const newTerminalActionLabel = newShortcutLabel
     ? gt`New Terminal (${{ shortcut: newShortcutLabel }})`
     : gt`New Terminal`;
-  const closeTerminalActionLabel = closeShortcutLabel
-    ? gt`Close Terminal (${{ shortcut: closeShortcutLabel }})`
-    : gt`Close Terminal`;
+  const closePanelActionLabel = gt`Close Terminal Panel`; // t4code
   const onSplitTerminalAction = () => {
     if (!canOperateTerminal || hasReachedSplitLimit) return;
     onSplitTerminal();
@@ -1866,6 +1871,17 @@ export default function ThreadTerminalDrawer({
     void confirmTerminalClose([label]).then((confirmed) => {
       if (confirmed && readEnvironmentScope(threadRef.environmentId, AuthTerminalOperateScope)) {
         onCloseTerminal(terminalId, threadRef);
+      }
+    });
+  };
+  // t4code: the toolbar's trash ends every terminal here, which closes the panel; rows close one.
+  const confirmClosePanel = () => {
+    const [first, ...rest] = normalizedTerminalIds;
+    if (!canOperateTerminal || first === undefined) return;
+    const labelOf = (id: string) => terminalLabelById.get(id) ?? getTerminalLabel(id, m);
+    void confirmTerminalClose([labelOf(first), ...rest.map(labelOf)]).then((confirmed) => {
+      if (confirmed && readEnvironmentScope(threadRef.environmentId, AuthTerminalOperateScope)) {
+        for (const terminalId of [first, ...rest]) onCloseTerminal(terminalId, threadRef);
       }
     });
   };
@@ -2000,7 +2016,7 @@ export default function ThreadTerminalDrawer({
         {resizeHandle}
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-4 py-6 text-center text-sm text-muted-foreground">
           <p>
-            <T>No terminal sessions for this thread yet.</T>
+            <T>No terminal sessions for this project yet.</T>
           </p>
           <Button
             size="xs"
@@ -2080,8 +2096,8 @@ export default function ThreadTerminalDrawer({
             <TerminalActionButton
               disabled={!canOperateTerminal}
               className="p-1 text-foreground/90 transition-colors hover:bg-accent"
-              onClick={() => confirmCloseTerminal(resolvedActiveTerminalId)}
-              label={closeTerminalActionLabel}
+              onClick={confirmClosePanel}
+              label={closePanelActionLabel}
             >
               <Trash2 className="size-3.25" />
             </TerminalActionButton>
@@ -2163,8 +2179,8 @@ export default function ThreadTerminalDrawer({
                   <TerminalActionButton
                     disabled={!canOperateTerminal}
                     className="inline-flex h-full items-center border-l border-border/70 px-1 text-foreground/90 transition-colors hover:bg-accent/70"
-                    onClick={() => confirmCloseTerminal(resolvedActiveTerminalId)}
-                    label={closeTerminalActionLabel}
+                    onClick={confirmClosePanel}
+                    label={closePanelActionLabel}
                   >
                     <Trash2 className="size-3.25" />
                   </TerminalActionButton>

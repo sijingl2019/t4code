@@ -20,7 +20,7 @@ import {
   type ScopedThreadRef,
   type ThreadId,
 } from "@t3tools/contracts";
-import { projectScriptTerminalInput } from "@t3tools/shared/projectScripts";
+import { projectScriptCwd, projectScriptTerminalInput } from "@t3tools/shared/projectScripts";
 import { type SetStateAction } from "react";
 import {
   isAtomCommandInterrupted,
@@ -41,6 +41,7 @@ import { confirmTerminalClose } from "../../lib/terminalCloseConfirm";
 import { findReusableProjectScriptTerminal } from "../../lib/projectScriptTerminal";
 import {
   actionTerminalId, // t4code
+  checkoutActionId,
   findActionTerminal,
   forgetActionTerminal,
   rememberActionTerminal,
@@ -79,6 +80,9 @@ interface ChatTerminalActionsInput {
   readonly activeThread: EnvironmentThreadShell | undefined;
   readonly activeThreadId: ThreadId | null;
   readonly activeThreadRef: ScopedThreadRef | null;
+  /** t4code: the project's drawer; `terminalUiState` and the session lists below are its own. */
+  readonly drawerRef: ScopedThreadRef | null;
+  readonly drawerTerminalLabelsById: ReadonlyMap<string, string>;
   readonly activeProject: EnvironmentProject | null;
   readonly activeRightPanelSurface: RightPanelSurface | null;
   readonly runningTerminalIds: ReadonlyArray<string>;
@@ -103,6 +107,8 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
     activeThread,
     activeThreadId,
     activeThreadRef,
+    drawerRef,
+    drawerTerminalLabelsById,
     activeProject,
     activeRightPanelSurface,
     runningTerminalIds,
@@ -130,6 +136,18 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
   const storeNewTerminal = useTerminalUiStateStore((s) => s.newTerminal);
   const storeCloseTerminal = useTerminalUiStateStore((s) => s.closeTerminal);
   const terminalActions = useThreadTerminalActions(activeThreadRef);
+  // t4code: the shared drawer starts new terminals in the open chat's checkout.
+  const drawerActions = useThreadTerminalActions(drawerRef);
+  const activeWorktreePath = activeThread?.worktreePath ?? null;
+  const drawerLocation = activeProject
+    ? {
+        cwd: projectScriptCwd({
+          project: { cwd: activeProject.workspaceRoot },
+          worktreePath: activeWorktreePath,
+        }),
+        worktreePath: activeWorktreePath,
+      }
+    : null;
 
   const activeTerminalGroup =
     terminalUiState.terminalGroups.find(
@@ -147,13 +165,13 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
   };
   const addTerminalContextToDraftStable = useStableCallback(addTerminalContextToDraft);
   const setTerminalOpen = (open: boolean) => {
-    if (!activeThreadRef) return;
-    storeSetTerminalOpen(activeThreadRef, open);
-    focusActiveDrawerTerminal(activeThreadRef);
+    if (!drawerRef) return;
+    storeSetTerminalOpen(drawerRef, open);
+    focusActiveDrawerTerminal(drawerRef);
   };
   const setTerminalOpenStable = useStableCallback(setTerminalOpen);
   const toggleTerminalVisibility = () => {
-    if (!activeThreadRef) return;
+    if (!drawerRef) return;
     const nextOpen = !terminalUiState.terminalOpen;
     if (
       nextOpen &&
@@ -165,52 +183,55 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
       // Server-created setup terminals exist before this client's drawer mounts.
       // Reuse them before allocating a shell from the still-empty UI state.
       // The server lists a closing terminal until its close finishes, which would end the reopen.
-      const closingIds = new Set(closingTerminalIds(activeThreadRef));
+      const closingIds = new Set(closingTerminalIds(drawerRef));
       const isReusable = (id: string) => !panelTerminalIds.has(id) && !closingIds.has(id);
       const existingTerminalId =
         runningTerminalIds.find(isReusable) ?? activeServerOrderedTerminalIds.find(isReusable);
       if (existingTerminalId !== undefined) {
-        storeEnsureTerminal(activeThreadRef, existingTerminalId, { open: true, active: true });
-        focusActiveDrawerTerminal(activeThreadRef);
+        storeEnsureTerminal(drawerRef, existingTerminalId, { open: true, active: true });
+        focusActiveDrawerTerminal(drawerRef);
         return;
       }
-      void terminalActions.launchTerminal({
-        place: (terminalId) => storeEnsureTerminal(activeThreadRef, terminalId, { open: true }),
+      void drawerActions.launchTerminal({
+        location: drawerLocation,
+        place: (terminalId) => storeEnsureTerminal(drawerRef, terminalId, { open: true }),
       })?.result;
-      focusActiveDrawerTerminal(activeThreadRef);
+      focusActiveDrawerTerminal(drawerRef);
       return;
     }
     setTerminalOpen(nextOpen);
   };
   const toggleTerminalVisibilityStable = useStableCallback(toggleTerminalVisibility);
   const splitTerminal = (direction: "horizontal" | "vertical" = "horizontal") => {
-    if (!activeThreadRef || hasReachedSplitLimit) return;
-    const launched = terminalActions.launchTerminal({
+    if (!drawerRef || hasReachedSplitLimit) return;
+    const launched = drawerActions.launchTerminal({
+      location: drawerLocation,
       place: (terminalId) =>
         direction === "vertical"
-          ? storeSplitTerminalVertical(activeThreadRef, terminalId)
-          : storeSplitTerminal(activeThreadRef, terminalId),
+          ? storeSplitTerminalVertical(drawerRef, terminalId)
+          : storeSplitTerminal(drawerRef, terminalId),
     });
     if (!launched) return;
-    focusTerminal(activeThreadRef, launched.terminalId);
+    focusTerminal(drawerRef, launched.terminalId);
     void launched.result;
   };
   const splitTerminalStable = useStableCallback(splitTerminal);
   const createNewTerminal = () => {
-    if (!activeThreadRef) return;
-    const launched = terminalActions.launchTerminal({
-      place: (terminalId) => storeNewTerminal(activeThreadRef, terminalId),
+    if (!drawerRef) return;
+    const launched = drawerActions.launchTerminal({
+      location: drawerLocation,
+      place: (terminalId) => storeNewTerminal(drawerRef, terminalId),
     });
     if (!launched) return;
-    focusTerminal(activeThreadRef, launched.terminalId);
+    focusTerminal(drawerRef, launched.terminalId);
     void launched.result;
   };
   const createNewTerminalStable = useStableCallback(createNewTerminal);
   const closeTerminal = (terminalId: string) => {
-    if (!hasTerminalWriteAccess() || !activeThreadRef) return;
-    terminalActions.closeTerminalSession(terminalId, activeThreadRef);
-    storeCloseTerminal(activeThreadRef, terminalId);
-    focusActiveDrawerTerminal(activeThreadRef);
+    if (!hasTerminalWriteAccess() || !drawerRef) return;
+    drawerActions.closeTerminalSession(terminalId, drawerRef);
+    storeCloseTerminal(drawerRef, terminalId);
+    focusActiveDrawerTerminal(drawerRef);
   };
   const runProjectScript = async (
     script: ProjectScript,
@@ -230,21 +251,23 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
         return { ...current, [activeProject.id]: script.id };
       });
     }
+    const targetWorktreePath = options?.worktreePath ?? activeThread.worktreePath ?? null;
+    const actionId = checkoutActionId(script.id, targetWorktreePath); // t4code
     const targetCwd = options?.cwd ?? gitCwd ?? activeProject.workspaceRoot;
     const reuseActionTerminal =
       options?.reuseActionTerminal ?? options?.rememberAsLastInvoked !== false;
     const drawerTerminalIds = [
       ...new Set([...terminalUiState.terminalIds, ...activeServerOrderedTerminalIds]),
     ];
-    const pendingClosingTerminalIds = activeThreadRef ? closingTerminalIds(activeThreadRef) : [];
+    const pendingClosingTerminalIds = drawerRef ? closingTerminalIds(drawerRef) : [];
     // t4code: an Action's own terminal is reused by id from the drawer UI state, so it does not
     // wait for the server session list (a refresh of that list used to open a second terminal).
-    const remembered = activeThreadRef ? actionTerminalId(activeThreadRef, script.id) : null;
+    const remembered = drawerRef ? actionTerminalId(drawerRef, actionId) : null;
     const ownedTerminalId =
-      reuseActionTerminal && activeThreadRef
+      reuseActionTerminal && drawerRef
         ? findActionTerminal({
-            target: activeThreadRef,
-            actionId: script.id,
+            target: drawerRef,
+            actionId,
             drawerTerminalIds,
             panelTerminalIds,
             closingTerminalIds: pendingClosingTerminalIds,
@@ -274,25 +297,24 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
             runningTerminalIds,
             closingTerminalIds: pendingClosingTerminalIds,
           }));
-    const targetWorktreePath = options?.worktreePath ?? activeThread.worktreePath ?? null;
 
     setTerminalUiLaunchContext({
       threadId: activeThreadId,
       cwd: targetCwd,
       worktreePath: targetWorktreePath,
     });
-    if (!activeThreadRef) {
+    if (!drawerRef) {
       return;
     }
 
-    const launched = terminalActions.launchTerminal({
+    const launched = drawerActions.launchTerminal({
       // The drawer opens with the target already placed: opening it empty would claim
       // DEFAULT_THREAD_TERMINAL_ID, which a right-panel terminal may already own.
       // t4code: a new script terminal gets its own tab, never a split beside another.
       place: (terminalId) =>
         reusableTerminalId === null
-          ? storeNewTerminal(activeThreadRef, terminalId)
-          : storeEnsureTerminal(activeThreadRef, terminalId, { open: true }),
+          ? storeNewTerminal(drawerRef, terminalId)
+          : storeEnsureTerminal(drawerRef, terminalId, { open: true }),
       ...(reusableTerminalId === null
         ? { size: { cols: SCRIPT_TERMINAL_COLS, rows: SCRIPT_TERMINAL_ROWS } }
         : { terminalId: reusableTerminalId }),
@@ -304,12 +326,12 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
     if (!launched) return;
     const targetTerminalId = launched.terminalId;
     if (reuseActionTerminal) {
-      rememberActionTerminal(activeThreadRef, script.id, targetTerminalId);
+      rememberActionTerminal(drawerRef, actionId, targetTerminalId);
     }
-    focusTerminal(activeThreadRef, targetTerminalId);
+    focusTerminal(drawerRef, targetTerminalId);
     const openResult = await launched.result;
     if (openResult._tag === "Failure") {
-      if (reuseActionTerminal) forgetActionTerminal(activeThreadRef, script.id);
+      if (reuseActionTerminal) forgetActionTerminal(drawerRef, actionId);
       if (!isAtomCommandInterrupted(openResult)) {
         const error = squashAtomCommandFailure(openResult);
         setThreadError(
@@ -324,10 +346,10 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
       options?.shellHistory === "preserve"
         ? `${script.command}\r`
         : projectScriptTerminalInput(script.command);
-    const writeResult = await terminalActions.writeToTerminal(targetTerminalId, scriptInput);
+    const writeResult = await drawerActions.writeToTerminal(targetTerminalId, scriptInput);
     if (!writeResult) return;
     // t4code: Restart in the terminal sidebar runs this again.
-    rememberTerminalRelaunch(activeThreadRef, targetTerminalId, {
+    rememberTerminalRelaunch(drawerRef, targetTerminalId, {
       input: scriptInput,
       location: { cwd: targetCwd, worktreePath: targetWorktreePath },
       ...(options?.env ? { extraEnv: options.env } : {}),
@@ -346,6 +368,7 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
     if (
       script.autoOpenPreview &&
       script.previewUrl &&
+      activeThreadRef &&
       isPreviewAvailableFor(activeThreadRef.environmentId)
     ) {
       const previewResult = await openUrlInPreview({
@@ -438,7 +461,7 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
   const closePanelTerminalStable = useStableCallback(closePanelTerminal);
   const requestCloseTerminal = (terminalId: string) => {
     if (!hasTerminalWriteAccess()) return;
-    const label = activeTerminalLabelsById.get(terminalId) ?? getTerminalLabel(terminalId, m);
+    const label = drawerTerminalLabelsById.get(terminalId) ?? getTerminalLabel(terminalId, m);
     void confirmTerminalClose([label]).then((confirmed) => {
       if (confirmed && readEnvironmentScope(environmentId, AuthTerminalOperateScope)) {
         closeTerminal(terminalId);
@@ -472,11 +495,19 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
     },
     "terminal.previous": ({ terminalFocusOwner }) => {
       if (!activeThreadRef || !terminalFocusOwner) return false;
-      return cycleThreadTerminal(activeThreadRef, terminalFocusOwner, "previous");
+      return cycleThreadTerminal(
+        terminalFocusOwner === "drawer" && drawerRef ? drawerRef : activeThreadRef,
+        terminalFocusOwner,
+        "previous",
+      );
     },
     "terminal.next": ({ terminalFocusOwner }) => {
       if (!activeThreadRef || !terminalFocusOwner) return false;
-      return cycleThreadTerminal(activeThreadRef, terminalFocusOwner, "next");
+      return cycleThreadTerminal(
+        terminalFocusOwner === "drawer" && drawerRef ? drawerRef : activeThreadRef,
+        terminalFocusOwner,
+        "next",
+      );
     },
     "terminal.split": ({ terminalFocusOwner }) => {
       if (!hasTerminalWriteAccess()) return false;

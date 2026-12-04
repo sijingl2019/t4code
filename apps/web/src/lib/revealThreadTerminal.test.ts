@@ -49,10 +49,17 @@ it("reopens the existing panel and selects a running terminal in its split", () 
   ).toEqual([]);
 });
 
-it("reveals terminals in their own environment without changing another environment's drawer", () => {
+it("opens a thread's own terminal in its right panel, in its own environment", () => {
   revealThreadTerminal(threadRef, "default");
   revealThreadTerminal(remoteRef, "setup-install");
-  const state = useTerminalUiStateStore.getState().terminalUiStateByThreadKey;
-  expect(selectThreadTerminalUiState(state, threadRef).terminalIds).toEqual(["default"]);
-  expect(selectThreadTerminalUiState(state, remoteRef).terminalIds).toEqual(["setup-install"]);
+  const panels = useRightPanelStore.getState().byThreadKey;
+  expect(selectThreadRightPanelState(panels, threadRef)).toMatchObject({
+    isOpen: true,
+    surfaces: [{ kind: "terminal", terminalIds: ["default"] }],
+  });
+  expect(selectThreadRightPanelState(panels, remoteRef)).toMatchObject({
+    isOpen: true,
+    surfaces: [{ kind: "terminal", terminalIds: ["setup-install"] }],
+  });
+  expect(useTerminalUiStateStore.getState().terminalUiStateByThreadKey).toEqual({});
 });

@@ -1,7 +1,6 @@
 import type { ScopedThreadRef } from "@t3tools/contracts";
 
 import { selectThreadRightPanelState, useRightPanelStore } from "../rightPanelStore";
-import { useTerminalUiStateStore } from "../terminalUiStateStore";
 import { focusTerminalOnNavigation } from "./terminalFocus";
 
 export function revealThreadTerminal(threadRef: ScopedThreadRef, terminalId: string) {
@@ -15,9 +14,7 @@ export function revealThreadTerminal(threadRef: ScopedThreadRef, terminalId: str
     focusTerminalOnNavigation(threadRef, terminalId);
     return;
   }
-  useTerminalUiStateStore.getState().ensureTerminal(threadRef, terminalId, {
-    open: true,
-    active: true,
-  });
+  // t4code: the drawer holds the project's terminals; a thread's own (worktree setup) go beside it.
+  panels.openTerminal(threadRef, terminalId);
   focusTerminalOnNavigation(threadRef, terminalId);
 }

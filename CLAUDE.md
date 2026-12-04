@@ -199,6 +199,14 @@ Features:
   off the group header with tree elbow lines (`TerminalSidebarGroup`, marked `t4code`). Split panes are
   flex children with draggable dividers, each kept at least 160px (`TerminalSplitPanes`, marked `t4code`;
   upstream uses an equal-width grid).
+- One terminal drawer per project (a bot's home is a project), shared by all its chats and open until closed by hand:
+  its sessions, UI state and focus are kept under a stand-in thread id `project-terminal.<projectId>`
+  (`projectTerminalThreadId` in contracts `terminal.ts`; `apps/web/src/lib/projectTerminal.ts`), so thread deletion and
+  settling never touch them and `ProjectService.delete` closes them. New terminals start in the open chat's checkout;
+  an Action owns one terminal per worktree (`checkoutActionId`). Right-panel terminals and worktree setup terminals stay
+  the thread's own (setup opens in the right panel). `ChatView.tsx` `drawerRef` is the drawer, `activeThreadRef` the chat;
+  any `selectThreadTerminalUiState` by thread must go through `readDrawerTerminalRef`. The toolbar's trash closes every
+  terminal and the panel; a row's × closes that one.
 - Terminal restart: a Restart button in the terminal toolbars and on each sidebar row (`ThreadTerminalDrawer.tsx`,
   marked `t4code`) reopens the terminal with `terminal.open` `restart: true` (contracts `terminal.ts`; server
   `terminal/Manager.ts` treats it as a launch-context change and emits `restarted`), then retypes the script the
@@ -300,6 +308,22 @@ Features:
 - Agent icon before the title on one-line and folder thread rows (the card layout keeps its own "agents" item): one
   overlapping icon per agent the thread used, current last, deduplicated by agent rather than provider instance
   (`sidebar/sidebarAgentStack.ts`, `SidebarProviderStack` in `SidebarThreadRow.tsx`, lines marked `t4code`).
+- Grouped `@` list: headers Bots / Chats / Machines / Models / Projects / Files
+  (`chat/composerMenuGroups.ts`). Bots (their home projects, listed before anything is typed) are built in
+  `chat/useComposerMenuItems.ts` and left out of Projects; lines marked `t4code` there and in
+  `chat/ComposerCommandMenu.tsx`. The Bots header "+" menu items carry icons (`sidebar/SidebarBotsShelf.tsx`).
+- `@` a bot asks it (Orca's `bot-mention-context`): `apps/server/src/bots/botMentions.ts` finds bot home paths and thread
+  chips of bot chats in a message at turn start / steer and tells the agent who the bot is and how to ask it
+  (`t4_ask`) instead of reading its history;
+  a closed picked chat is refused, never rerouted. Hooks marked `t4code` in `ProviderTurn{Start,Control}Service.ts`.
+  MCP `t4_ask` (`bots/BotAsks.ts`, any agent, bot or thread) queues the question there (message id
+  `t4-ask:<asker>:<nonce>`) within the caller's modes; when that run ends its final message (asked to be a short summary,
+  cut at 4000 characters) is queued back into the asking chat as "[T4 answer from chat …]", failures and stops too.
+  An ordinary thread chip says: newest page first, then ask the thread (`composerContextReferences.ts`, `threadNote`;
+  upstream pages through it). The chip shows the bot's name (`bots/BotMentionChipContent.tsx`, in `FileTagChip.tsx`).
+- Side chat shortcut: command `chat.sideChat`, default `mod+alt+c`, rebindable in Keybindings settings (contracts and
+  shared `keybindings.ts`, label in `KeybindingsSettings.logic.ts`, `useChatShortcuts.ts`, `ChatView.tsx`; lines
+  marked `t4code`).
 - Terminal font picker: already upstream (`TypographySettings.tsx`, `FontFamilyPicker.tsx`).
 
 ## Desktop dev

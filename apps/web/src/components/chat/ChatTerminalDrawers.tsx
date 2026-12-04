@@ -1,15 +1,10 @@
 import type { ResolvedKeybindingsConfig } from "@t3tools/contracts";
-import {
-  parseScopedThreadKey,
-  scopedThreadKey,
-  scopeThreadRef,
-} from "@t3tools/client-runtime/environment";
+import { parseScopedThreadKey } from "@t3tools/client-runtime/environment";
 import { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { useComposerDraftStore } from "../../composerDraftStore";
+import { terminalRefProject } from "../../lib/projectTerminal"; // t4code
 import type { TerminalContextSelection } from "../../lib/terminalContext";
 import { usePanelAnimationSettings, usePanelPresence } from "../../panelAnimations";
-import { useThreadRefs } from "../../state/entities";
 import { useTerminalUiStateStore } from "../../terminalUiStateStore";
 import {
   MAX_HIDDEN_MOUNTED_TERMINAL_THREADS,
@@ -21,7 +16,9 @@ import {
 } from "../PersistentThreadTerminals";
 
 interface ChatTerminalDrawersProps {
+  /** t4code: the open chat's project drawer (`projectTerminalRef`), not the chat itself. */
   readonly activeThreadKey: string | null;
+  readonly activeWorktreePath: string | null;
   readonly activeTerminalOpen: boolean;
   readonly composerHeight: number;
   readonly launchContext: PersistentTerminalLaunchContext | null;
@@ -34,9 +31,9 @@ interface ChatTerminalDrawersProps {
 }
 
 /**
- * Keeps terminal drawers mounted for recently open threads, so switching back
- * to one finds its sessions as they were. Every thread's terminal and draft
- * state feeds the reconcile, so it subscribes here instead of in ChatView.
+ * Keeps terminal drawers mounted for recently open projects, so switching back
+ * to one finds its sessions as they were. Every drawer's state feeds the
+ * reconcile, so it subscribes here instead of in ChatView.
  */
 export function ChatTerminalDrawers(props: ChatTerminalDrawersProps) {
   const { activeThreadKey } = props;
@@ -44,15 +41,13 @@ export function ChatTerminalDrawers(props: ChatTerminalDrawersProps) {
     useShallow((state) =>
       Object.entries(state.terminalUiStateByThreadKey).flatMap(
         ([nextThreadKey, nextTerminalUiState]) =>
-          nextTerminalUiState.terminalOpen ? [nextThreadKey] : [],
+          // t4code: skips per-thread drawers saved before drawers belonged to projects.
+          nextTerminalUiState.terminalOpen &&
+          terminalRefProject(parseScopedThreadKey(nextThreadKey)) !== null
+            ? [nextThreadKey]
+            : [],
       ),
     ),
-  );
-  const serverThreadRefs = useThreadRefs();
-  const serverThreadKeys = serverThreadRefs.map(scopedThreadKey);
-  const draftThreadsByThreadKey = useComposerDraftStore((store) => store.draftThreadsByThreadKey);
-  const draftThreadKeys = Object.values(draftThreadsByThreadKey).map((draftThread) =>
-    scopedThreadKey(scopeThreadRef(draftThread.environmentId, draftThread.threadId)),
   );
   const { active: panelAnimationsActive, durationMs: panelAnimationDurationMs } =
     usePanelAnimationSettings();
@@ -64,13 +59,9 @@ export function ChatTerminalDrawers(props: ChatTerminalDrawersProps) {
     panelAnimationDurationMs,
   );
   const [mountedTerminalThreadKeys, setMountedTerminalThreadKeys] = useState<string[]>([]);
-  const existingOpenTerminalThreadKeys = (() => {
-    const existingThreadKeys = new Set<string>([...serverThreadKeys, ...draftThreadKeys]);
-    return openTerminalThreadKeys.filter((nextThreadKey) => existingThreadKeys.has(nextThreadKey));
-  })();
   const reconciledMountedTerminalThreadKeys = reconcileMountedTerminalThreadIds({
     currentThreadIds: mountedTerminalThreadKeys,
-    openThreadIds: existingOpenTerminalThreadKeys,
+    openThreadIds: openTerminalThreadKeys,
     activeThreadId: activeThreadKey,
     activeThreadTerminalOpen: activeTerminalDrawerPresence.present,
     maxHiddenThreadCount: MAX_HIDDEN_MOUNTED_TERMINAL_THREADS,
@@ -93,6 +84,7 @@ export function ChatTerminalDrawers(props: ChatTerminalDrawersProps) {
       key={mountedThreadKey}
       threadRef={mountedThreadRef}
       threadId={mountedThreadRef.threadId}
+      worktreePath={mountedThreadKey === activeThreadKey ? props.activeWorktreePath : null}
       active={mountedThreadKey === activeThreadKey}
       composerHeight={mountedThreadKey === activeThreadKey ? props.composerHeight : 0}
       launchContext={mountedThreadKey === activeThreadKey ? props.launchContext : null}
