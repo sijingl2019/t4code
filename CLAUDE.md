@@ -130,10 +130,14 @@ Features:
   dispatch would start and dispatch skips it), and "Pull Issues Now" in the folder's "…" menu (`issues.pull` →
   `pollProject`: the auto-dev dispatch for that one project). Every launch
   first looks up an existing thread for the issue (`issueThreads`), so an issue never gets a second thread.
-- Sidebar project folder "…" menu (Pin / Edit / Link Issues / Open in File Explorer / Open in VS Code / Archive / Remove) in place of
+- Sidebar project folder "…" menu (Pin / Edit / Link Issues / Open in File Explorer / Open in <the thread panel's preferred editor> / Archive / Remove) in place of
   the collapse chevron, with an Edit project dialog (name, icon, ONES projects, link to full settings):
   `components/sidebar/ProjectFolderMenu.tsx`, mounted in `SidebarProjectFolderHeader.tsx`
-  (`onOpenSettings` passed from `Sidebar.tsx`).
+  (`onOpenSettings` passed from `Sidebar.tsx`). Folders in the Settled shelf show none of the row buttons
+  (`showActions`); right-click still opens upstream's menu.
+- Settled shelf by project: in folder mode it lists every project with settled threads (unloaded ones too) in project
+  order, 6 threads each, and each folder pages itself (`sidebar/SettledFolderMore.tsx`, `sidebar/settledFolders.ts`;
+  `settledProjectFolders` in `Sidebar.tsx`, marked `t4code`). Upstream pages the whole shelf by settle time.
 - Tray icon (Windows/Linux) with Show App / Settings / Quit; closing the main window hides it to the
   tray instead of quitting: `apps/desktop/src/window/DesktopTray.ts`, created in
   `DesktopApplicationMenu.ts` `configure`, hide-on-close in `DesktopWindow.ts`'s `close` handler.

@@ -19,6 +19,7 @@ import { createWorkspaceFocusController, workspaceAreaProps } from "../lib/works
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import {
   DEFAULT_CLIENT_SETTINGS,
+  DEFAULT_SERVER_SETTINGS,
   EnvironmentId,
   IssueTrackerKind,
   type LocalApi,
@@ -1138,6 +1139,7 @@ describe("sidebar settled pagination", () => {
           activeProject.environmentId,
           {
             scratchWorkspaceRoot: null,
+            settings: DEFAULT_SERVER_SETTINGS, // t4code
             shellThreadFamilies: false,
           } as unknown as EnvironmentServerConfig,
         ],
@@ -1606,6 +1608,17 @@ describe("sidebar settled project folders", () => {
     const alpha = project("alpha");
     const beta = project("beta");
     const threads = [
+      // Newer than everything in beta: one busy project must not push another off the shelf.
+      ...Array.from({ length: 40 }, (_, index) =>
+        makeThreadFixture({
+          environmentId: alpha.environmentId,
+          projectId: alpha.id,
+          id: ThreadId.make(`busy-${index}`),
+          title: `Busy ${index}`,
+          settledOverride: "settled",
+          settledAt: "2026-01-02T00:00:00.000Z",
+        }),
+      ),
       makeThreadFixture({
         environmentId: alpha.environmentId,
         projectId: alpha.id,
@@ -1641,6 +1654,7 @@ describe("sidebar settled project folders", () => {
           alpha.environmentId,
           {
             scratchWorkspaceRoot: null,
+            settings: DEFAULT_SERVER_SETTINGS, // t4code
             shellThreadFamilies: false,
           } as unknown as EnvironmentServerConfig,
         ],
@@ -1658,15 +1672,27 @@ describe("sidebar settled project folders", () => {
     if (shelf.getAttribute("aria-expanded") === "false") await act(() => shelf.click());
 
     const settledFolders = Array.from(
-      screen.container.querySelectorAll<HTMLElement>('[data-sidebar-row^="settled-folder:"]'),
+      screen.container.querySelectorAll<HTMLElement>(
+        '[data-sidebar-row^="settled-folder:"][aria-expanded]',
+      ),
     );
     expect(settledFolders).toHaveLength(2);
     const alphaFolder = settledFolders.find((folder) => folder.textContent?.includes("alpha"));
     expect(alphaFolder).toBeDefined();
+    // 6 of alpha's 41, plus beta's one; alpha pages on its own.
+    const rowCount = () => screen.container.querySelectorAll("[data-thread-item]").length;
+    expect(rowCount()).toBe(7);
+    await expect.element(screen.getByText("Beta settled")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Show 25 more", exact: true }));
+    expect(rowCount()).toBe(32);
+    await userEvent.click(screen.getByRole("button", { name: "Show 10 more", exact: true }));
+    expect(rowCount()).toBe(42);
     const alphaRow = screen.getByText("Alpha settled").element().closest("[data-sidebar-row]");
     expect(alphaRow).toHaveAttribute(
       "data-sidebar-parent",
       alphaFolder!.getAttribute("data-sidebar-row"),
     );
+    await userEvent.click(screen.getByRole("button", { name: "Show less", exact: true }));
+    expect(rowCount()).toBe(7);
   });
 });

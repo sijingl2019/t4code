@@ -1,3 +1,4 @@
+import { RegistryProvider } from "@effect/atom-react";
 import { Atom } from "effect/reactivity";
 import {
   DEFAULT_SERVER_SETTINGS,
@@ -105,27 +106,44 @@ function setup(overrides: Partial<ServerSettings> = {}, options: { permitted?: b
   state.pendingPull = null;
 }
 
-async function renderHeader(group: SidebarProjectSnapshot = baseGroup) {
+async function renderHeader(
+  group: SidebarProjectSnapshot = baseGroup,
+  section: "active" | "settled" = "active",
+) {
   initializeI18n();
   return await render(
-    <GTProvider locale="en" translations={{}}>
-      <ul>
-        <SidebarProjectFolderHeader
-          group={group}
-          section="active"
-          collapsed={false}
-          hiddenThreads={[]}
-          onToggle={vi.fn()}
-          onNewThread={vi.fn()}
-          onContextMenu={vi.fn()}
-          onOpenSettings={vi.fn()}
-        />
-      </ul>
-    </GTProvider>,
+    // A registry per render: the shared one caches the settings of the previous test.
+    <RegistryProvider>
+      <GTProvider locale="en" translations={{}}>
+        <ul>
+          <SidebarProjectFolderHeader
+            group={group}
+            section={section}
+            collapsed={false}
+            hiddenThreads={[]}
+            onToggle={vi.fn()}
+            onNewThread={vi.fn()}
+            onContextMenu={vi.fn()}
+            onOpenSettings={vi.fn()}
+          />
+        </ul>
+      </GTProvider>
+    </RegistryProvider>,
   );
 }
 
 describe("SidebarProjectFolderHeader", () => {
+  it("shows project actions on the active folder but not on the settled one", async () => {
+    setup();
+    await using active = await renderHeader();
+    await expect
+      .element(active.getByRole("button", { name: "More actions for hos-platform" }))
+      .toBeVisible();
+    await active.unmount();
+    await using settled = await renderHeader(baseGroup, "settled");
+    await expect.element(settled.getByRole("button")).toHaveAccessibleName("hos-platform");
+  });
+
   it("hides the pull issues button when the project has no ONES binding", async () => {
     setup();
     await using screen = await renderHeader();
