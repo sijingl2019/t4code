@@ -464,6 +464,29 @@ function routeThreadOnly(
   return routeThread === undefined ? EMPTY_THREADS : [routeThread];
 }
 
+/** t4code: what a closed sidebar section still shows: the open thread, under its project. */
+function openThreadFolders<
+  TFolder extends {
+    readonly threads: readonly EnvironmentThreadShell[];
+    readonly hiddenThreads: readonly EnvironmentThreadShell[];
+  },
+>(folders: readonly TFolder[], openThreadKey: string | null) {
+  return folders.flatMap((folder) => {
+    const threads = routeThreadOnly([...folder.threads, ...folder.hiddenThreads], openThreadKey);
+    return threads.length === 0
+      ? []
+      : [
+          {
+            ...folder,
+            collapsed: false,
+            threads,
+            hiddenThreads: EMPTY_THREADS,
+            canShowLess: false,
+          },
+        ];
+  });
+}
+
 // Separate hooks cache maps independently of later Sidebar hooks and preserve dnd-kit inputs.
 function useSidebarThreads(input: {
   readonly projectScopeKey: string | null;
@@ -624,7 +647,8 @@ function useSidebarThreads(input: {
             )
         ).map((folder) => {
           const { group } = folder;
-          const collapsed = settledCollapsedProjectKeys.has(group.projectKey);
+          const collapsed =
+            settledShelfExpanded && settledCollapsedProjectKeys.has(group.projectKey);
           const visibleCount = settledFolderCounts.get(group.projectKey) ?? FOLDER_PREVIEW_COUNT;
           const tail = folder.threads.slice(visibleCount);
           const routeTail = routeThreadOnly(tail, shelfRouteThreadKey);
@@ -4038,7 +4062,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       const folderSection: SidebarProjectFolderSection | null =
                         item.marker === "active-placeholder"
                           ? "active"
-                          : item.marker === "settled-header" && archivedShelfExpanded
+                          : item.marker === "settled-header"
                             ? "archived"
                             : item.marker === "settled-placeholder"
                               ? "settled"
@@ -4074,15 +4098,23 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       }
                       const projectFoldersOnly =
                         activeFolders?.filter((folder) => !isBotFolder(folder)) ?? [];
+                      const openThreadKey =
+                        routeRowThreadKey === departingThreadKey ? null : routeRowThreadKey;
                       let projectsLabelPushed = false;
                       const folderGroups =
                         folderSection === "active"
                           ? activeFolders && [
-                              ...(botsExpanded ? botFolders : []),
-                              ...(projectsExpanded ? projectFoldersOnly : []),
+                              ...(botsExpanded
+                                ? botFolders
+                                : openThreadFolders(botFolders, openThreadKey)),
+                              ...(projectsExpanded
+                                ? projectFoldersOnly
+                                : openThreadFolders(projectFoldersOnly, openThreadKey)),
                             ]
                           : folderSection === "archived"
-                            ? archivedFolders
+                            ? archivedShelfExpanded
+                              ? archivedFolders
+                              : openThreadFolders(archivedFolders, openThreadKey)
                             : folderSection === "settled"
                               ? settledProjectFolders
                               : null;
@@ -4119,9 +4151,22 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               hiddenThreads={folder.hiddenThreads}
                               unloadedCount={settled?.unloadedCount ?? 0} // t4code
                               onToggle={
+                                // t4code: the open thread's folder in a closed section opens the section.
                                 folderSection === "settled"
-                                  ? toggleSettledProjectFolder
-                                  : toggleProjectFolder
+                                  ? settledShelfExpanded
+                                    ? toggleSettledProjectFolder
+                                    : toggleSettledShelf
+                                  : folderSection === "archived"
+                                    ? archivedShelfExpanded
+                                      ? toggleProjectFolder
+                                      : toggleArchivedShelf
+                                    : isBotFolder(folder)
+                                      ? botsExpanded
+                                        ? toggleProjectFolder
+                                        : () => setBotsExpanded(true)
+                                      : projectsExpanded
+                                        ? toggleProjectFolder
+                                        : () => setProjectsExpanded(true)
                               }
                               onNewThread={startThreadInProjectFolder}
                               onContextMenu={handleProjectFolderContextMenu}

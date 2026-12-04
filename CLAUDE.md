@@ -138,6 +138,8 @@ Features:
 - Settled shelf by project: in folder mode it lists every project with settled threads (unloaded ones too) in project
   order, 6 threads each, and each folder pages itself (`sidebar/SettledFolderMore.tsx`, `sidebar/settledFolders.ts`;
   `settledProjectFolders` in `Sidebar.tsx`, marked `t4code`). Upstream pages the whole shelf by settle time.
+- A closed sidebar section (Bots, Projects, Archived, Settled) still shows the open thread under its project, even when
+  that folder is collapsed (`openThreadFolders` in `Sidebar.tsx`); clicking that folder opens the section.
 - Tray icon (Windows/Linux) with Show App / Settings / Quit; closing the main window hides it to the
   tray instead of quitting: `apps/desktop/src/window/DesktopTray.ts`, created in
   `DesktopApplicationMenu.ts` `configure`, hide-on-close in `DesktopWindow.ts`'s `close` handler.

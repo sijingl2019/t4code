@@ -1661,6 +1661,7 @@ describe("sidebar settled project folders", () => {
       ]),
     );
 
+    localStorage.removeItem("t4code:sidebar:projects-expanded");
     await using screen = await render(
       <SidebarProvider>
         <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
@@ -1694,5 +1695,34 @@ describe("sidebar settled project folders", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Show less", exact: true }));
     expect(rowCount()).toBe(7);
+
+    // A closed section still shows the open thread under its project, even a collapsed one.
+    const open = (threadId: string) =>
+      vi.mocked(useThreadRouteTarget).mockReturnValue({
+        kind: "server",
+        threadRef: { environmentId: beta.environmentId, threadId: ThreadId.make(threadId) },
+      });
+    const titles = () =>
+      [...screen.container.querySelectorAll("[data-thread-item]")].map((row) => row.textContent);
+    open("settled-beta");
+    const betaFolder = settledFolders.find((folder) => folder.textContent?.includes("beta"))!;
+    await act(() => betaFolder.click());
+    expect(rowCount()).toBe(6);
+    await act(() => shelf.click());
+    expect(titles()).toEqual([expect.stringContaining("Beta settled")]);
+
+    vi.mocked(useQuietThreadShells).mockReturnValue([
+      ...threads,
+      threadShell(alpha.id, 1),
+      threadShell(beta.id, 2),
+    ]);
+    open("thread-2");
+    await act(() =>
+      (screen.getByRole("button", { name: /^Projects/ }).element() as HTMLElement).click(),
+    );
+    expect(titles()).toEqual([expect.stringContaining("Thread 2")]);
+    // Its folder opens the section again.
+    await userEvent.click(screen.getByRole("button", { name: /^beta/ }));
+    expect(rowCount()).toBe(2);
   });
 });
