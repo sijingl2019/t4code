@@ -248,6 +248,7 @@ export default function FileBrowserPanel({
         filePath: relativePath,
         workspaceRoot: cwd,
         isDirectory: item.kind === "directory",
+        openInApp: () => onOpenFile(panelPath(relativePath)), // t4code
       };
       const fileMenuItems = fileContextMenu.buildItems(fileTarget);
       const canOpenPreview =

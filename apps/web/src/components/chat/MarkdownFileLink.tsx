@@ -265,6 +265,10 @@ export const MarkdownFileLink = memo(function MarkdownFileLink({
         [
           ...(onOpenMedia ? ([{ id: "preview-media", label: gt`Preview media` }] as const) : []),
           ...(onOpen ? ([{ id: "open", label: openInEditorMenuLabel }] as const) : []),
+          // t4code
+          ...(onOpenByDefault && threadRef && panelPath
+            ? ([{ id: "open-in-app", label: gt`Open in built-in viewer` }] as const)
+            : []),
           ...(onOpenInBrowser
             ? ([{ id: "open-in-browser", label: gt`Open in integrated browser` }] as const)
             : []),
@@ -286,6 +290,10 @@ export const MarkdownFileLink = memo(function MarkdownFileLink({
       }
       if (clicked === "open") {
         handleOpenInEditor();
+        return;
+      }
+      if (clicked === "open-in-app") {
+        handleOpenInFilePreview();
         return;
       }
       if (clicked === "open-in-browser") {

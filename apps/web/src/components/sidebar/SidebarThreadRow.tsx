@@ -23,10 +23,7 @@ import {
   resolveThreadActivityTimestamp,
 } from "@t3tools/client-runtime/state/thread-sort";
 import { type EnvironmentThreadSearchMatch } from "@t3tools/client-runtime/state/thread-search";
-import {
-  formatWorkingDurationLabel,
-  resolveThreadProviderStack,
-} from "@t3tools/client-runtime/state/models";
+import { formatWorkingDurationLabel } from "@t3tools/client-runtime/state/models";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import {
@@ -159,6 +156,7 @@ import { useThreadHasUnsentDraft } from "../../composerDraftStore";
 import { ThreadDetailsIssueRows } from "../chat/ThreadDetailsIssueRows";
 import { IssueGlyph, issueStatePresentation } from "../issue/issuePresentation";
 import { SidebarApprovalStatusMenu } from "./SidebarApprovalStatusMenu"; // t4code
+import { resolveSidebarAgentStack } from "./sidebarAgentStack"; // t4code
 import { useThreadIntentPrefetch } from "./useThreadIntentPrefetch";
 
 // The fields thread rows show. Provider status pushes refresh `checkedAt`,
@@ -198,7 +196,7 @@ function PendingSyncLabel() {
 
 // Subscribes to the minute tick itself, so only the label re-renders each
 // minute. The minute is passed as the clock so it is the formatter's input.
-function RelativeTimeLabel(props: { timestamp: string | null }) {
+export function RelativeTimeLabel(props: { timestamp: string | null }) {
   const nowMinute = useNowMinute();
   const m = useMessages();
   return props.timestamp === null
@@ -258,10 +256,15 @@ function SidebarProviderStack(props: {
   thread: SidebarThreadSummary;
   providerEntryByInstanceId: ReadonlyMap<string, SidebarProviderEntry>;
 }) {
-  const stack = resolveThreadProviderStack(props.thread);
-  const currentInstanceId = stack[stack.length - 1]!;
+  // t4code: one icon per agent, where upstream shows one per provider instance.
+  const currentInstanceId =
+    props.thread.runtime?.providerInstanceId ?? props.thread.modelSelection.instanceId;
   const currentEntry = props.providerEntryByInstanceId.get(currentInstanceId) ?? null;
   if (currentEntry === null) return null;
+  const stack = resolveSidebarAgentStack(
+    [...props.thread.providerInstanceHistory, currentInstanceId],
+    props.providerEntryByInstanceId,
+  );
   const showInstanceBadge = shouldShowInstanceBadge(
     currentEntry,
     props.providerEntryByInstanceId.values(),
@@ -283,20 +286,20 @@ function SidebarProviderStack(props: {
   }
   return (
     <span className="inline-flex shrink-0 items-center">
-      {stack.slice(0, -1).map((instanceId) => {
-        const entry = props.providerEntryByInstanceId.get(instanceId);
-        if (entry === undefined) return null;
+      {stack.slice(0, -1).map((entry) => {
         return (
           <ProviderInstanceIcon
-            key={instanceId}
+            key={entry.instanceId}
             // The next icon overlaps this one. The mask cuts a circle around that icon's whole box
             // out of it, in rem so the cut follows the interface font size.
-            className="-mr-1.5 [mask-image:radial-gradient(circle_at_0.78125rem_50%,transparent_0.5625rem,black_0.59375rem)]"
+            // t4code: the cut is narrower and the icon keeps its color, so each agent stays readable.
+            className="-mr-1 [mask-image:radial-gradient(circle_at_1.125rem_50%,transparent_0.5rem,black_0.53125rem)]"
             driverKind={entry.driverKind}
             displayName={entry.displayName}
             acpRegistryAgentId={entry.acpRegistryAgentId}
             acpRegistryIconUrl={entry.acpRegistryIconUrl}
-            iconClassName="size-3 opacity-35 grayscale"
+            size="compact"
+            iconClassName="opacity-60"
           />
         );
       })}
@@ -1661,6 +1664,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       (token) =>
         token.id !== "projectIcon" &&
         token.id !== "projectName" &&
+        token.id !== "agents" && // t4code: leads the title instead
         token.id !== "title" &&
         token.id !== "time",
     );
@@ -1790,6 +1794,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               </span>
             )}
             {draftIndicator}
+            {/* t4code: the agent leads the title. */}
+            {shows("agents") ? providerIcon : null}
             {title}
             {multiline ? titleLineItems : null}
             {pinIndicator}

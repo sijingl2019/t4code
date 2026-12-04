@@ -5808,6 +5808,7 @@
   "0e573160f73e19bc": "Die Datei ist nicht verfügbar.",
   "6d55f7af5d5b5d2c": "Öffnen",
   "6bf73d8f769e6ec7": "Öffnen mit",
+  "71c44e87479c40d9": "Integrierte Ansicht",
   "f3ccff9ed3620d1d": ["Konnte nicht in ", ["editor"], " geöffnet werden"],
   "2ecc2a03a970aa21": "Datei konnte nicht geöffnet werden",
   "b493dfbf4be54572": "Datei kann nicht angezeigt werden",
@@ -9896,6 +9897,7 @@
   "62464c2e857ca14f": "Vollständiger Pfad konnte nicht kopiert werden",
   "b0f0eb1ac68d5dc8": "Zwischenablage-API nicht verfügbar.",
   "c0da2587fc795ced": "Medienvorschau",
+  "fa4f2b957ad39ac0": "In integrierter Ansicht öffnen",
   "46377bad527326ed": "Herunterladen",
   "ca2745d6d9c14356": ["Dateioptionen für ", ["label"]],
   "d69220a359d235f6": "Diagramm anzeigen",
@@ -16977,7 +16979,6 @@
     ]
   ],
   "fef2638aa5e797f4": "Vollständigen Fehler anzeigen",
-  "71c44e87479c40d9": "Integrierte Ansicht",
   "f3281d00e6b12201": [
     "Womit ein Klick auf eine Datei in einem Chat oder Diff sie öffnet. ",
     ["modifier"],

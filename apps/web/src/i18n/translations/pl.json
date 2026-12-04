@@ -6458,6 +6458,7 @@
   "0e573160f73e19bc": "Plik jest niedostępny.",
   "6d55f7af5d5b5d2c": "Otwórz",
   "6bf73d8f769e6ec7": "Otwórz za pomocą",
+  "71c44e87479c40d9": "Wbudowana przeglądarka plików",
   "f3ccff9ed3620d1d": ["Nie udało się otworzyć w ", ["editor"]],
   "2ecc2a03a970aa21": "Nie udało się otworzyć pliku",
   "b493dfbf4be54572": "Nie można pokazać pliku",
@@ -10794,6 +10795,7 @@
   "62464c2e857ca14f": "Nie udało się skopiować pełnej ścieżki",
   "b0f0eb1ac68d5dc8": "Clipboard API jest niedostępne.",
   "c0da2587fc795ced": "Podejrzyj multimedia",
+  "fa4f2b957ad39ac0": "Otwórz we wbudowanej przeglądarce plików",
   "46377bad527326ed": "Pobierz",
   "ca2745d6d9c14356": ["Opcje pliku ", ["label"]],
   "d69220a359d235f6": "Pokaż diagram",
@@ -18309,7 +18311,6 @@
     ]
   ],
   "fef2638aa5e797f4": "Pokaż pełny błąd",
-  "71c44e87479c40d9": "Wbudowana przeglądarka plików",
   "f3281d00e6b12201": [
     "Gdzie otwiera się plik kliknięty w czacie lub diffie. ",
     ["modifier"],

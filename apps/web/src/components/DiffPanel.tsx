@@ -983,11 +983,13 @@ export default function DiffPanel({
       </div>
     ) : null;
   };
-  const openDiffFile = (filePath: string) => {
+  const openDiffFile = (filePath: string, inApp = false) => {
     const repositoryFile = repositoryFileTarget(filePath);
     // t4code: without a thread the action opens the editor.
     const chosenEditor =
-      defaultFileEditor !== null && opensInCodeEditor(filePath) ? defaultFileEditor : undefined;
+      !inApp && defaultFileEditor !== null && opensInCodeEditor(filePath)
+        ? defaultFileEditor
+        : undefined;
     openDiffFilePrimaryAction({
       // The file viewer reads below the thread's folder; a repository outside it opens in the editor.
       threadRef:
@@ -1796,6 +1798,11 @@ export default function DiffPanel({
                     if (!filePath) return;
                     event.preventDefault();
                     const repositoryFile = repositoryFileTarget(filePath);
+                    // t4code: the viewer cannot read a repository outside the thread's folder.
+                    const openInApp =
+                      panelThreadRef && repositoryFile?.threadPath !== null
+                        ? () => openDiffFile(filePath, true)
+                        : undefined;
                     onFileContextMenu(
                       repositoryFile?.cwd === undefined
                         ? {
@@ -1803,11 +1810,13 @@ export default function DiffPanel({
                             filePath,
                             workspaceRoot: activeCwd,
                             repositoryRoot: repositoryFile ? undefined : diffPathRepositoryRoot,
+                            openInApp,
                           }
                         : {
                             environmentId: activeThread?.environmentId ?? null,
                             filePath: repositoryFile.path,
                             workspaceRoot: repositoryFile.cwd,
+                            openInApp,
                           },
                       event,
                     );

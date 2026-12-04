@@ -27,7 +27,12 @@ export function BotWorkerRows(props: {
     const shell = shells.find(
       (entry) => entry.id === worker.threadId && entry.environmentId === props.environmentId,
     );
-    return shell === undefined || shell.archivedAt !== null ? [] : [shell];
+    // A delegated subagent already has its row (SidebarSubagentRows).
+    return shell === undefined ||
+      shell.archivedAt !== null ||
+      shell.lineage.relationshipToParent === "subagent"
+      ? []
+      : [shell];
   });
   if (rows.length === 0) return null;
   return (

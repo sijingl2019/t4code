@@ -221,6 +221,8 @@ Features:
   `settings/FileOpenTargetSettings.tsx` (Chat settings, "Files"). Lines marked `t4code` in `ChatMarkdown.tsx`,
   `chat/MarkdownFileLink.tsx`, `chat/UserMessageContextChips.tsx`, `DiffPanel.tsx`, `editorPreferences.ts`;
   reset/search entries in `SettingsPanels.tsx` / `settingsSearch.ts`. The Files panel still opens tabs in the app.
+  With an editor as the default, the diff / Files right-click menu (`fileContextMenu.ts`) uses it for "Open" and lists the
+  other editors plus the built-in viewer under "Open with"; a chat link's menu adds "Open in built-in viewer".
 - Bots (ported from Orca `e:/workspace/orca`, `src/main/bots/`): server setting `bots` (written only by
   `apps/server/src/bots/BotService.ts`, RPCs `bots.*`). Each bot owns a home folder `<baseDir>/bots/<folder>`
   (`botHome.ts`: seeded SOUL.md / MEMORY.md the owner and the bot edit; generated AGENTS.md with Orca's
@@ -290,6 +292,14 @@ Features:
   Feishu chats are titled `Feishu · #<group> · …` or `Feishu · <person> · …`.
   Typecheck note: on this machine `vp run typecheck` can run out of commit memory; run
   `effect-tsgo tsrs --noEmit --singleThreaded` in the package instead.
+- Subagents in the sidebar (as in Orca): every thread row lists the subagents it started, finished ones too
+  (running + newest 3, then "Show N more"); a click opens the subagent's conversation
+  (`components/sidebar/SidebarSubagentRows.tsx`, `renderSubagentRows` in `Sidebar.tsx`, marked `t4code`). Cold shells
+  leave idle subagents out, so each shown row mounts them from its `threadFamilies` read. A provider-native subagent
+  has no run, so its failed state (and running, while the parent's own run is active) is known only while the parent is open.
+- Agent icon before the title on one-line and folder thread rows (the card layout keeps its own "agents" item): one
+  overlapping icon per agent the thread used, current last, deduplicated by agent rather than provider instance
+  (`sidebar/sidebarAgentStack.ts`, `SidebarProviderStack` in `SidebarThreadRow.tsx`, lines marked `t4code`).
 - Terminal font picker: already upstream (`TypographySettings.tsx`, `FontFamilyPicker.tsx`).
 
 ## Desktop dev

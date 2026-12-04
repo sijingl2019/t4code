@@ -310,6 +310,7 @@ import {
   useProjectsShelfExpanded,
 } from "./sidebar/SidebarBotsShelf"; // t4code
 import { BotWorkerRows } from "../bots/BotWorkerRows"; // t4code
+import { SidebarSubagentRows } from "./sidebar/SidebarSubagentRows"; // t4code
 import {
   SidebarDragBoundary,
   SidebarSectionHeader,
@@ -3911,6 +3912,24 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         />
                       );
                     };
+                    // t4code: a thread's subagents hang under it, finished ones too.
+                    const renderSubagentRows = (
+                      thread: EnvironmentThreadShell,
+                      inFolder: boolean,
+                    ) => (
+                      <SidebarSubagentRows
+                        key={`subagents:${threadShellKey(thread)}`}
+                        thread={thread}
+                        routeThreadKey={routeThreadKey}
+                        inFolder={inFolder}
+                        dragging={dragState !== null}
+                        providerEntryByInstanceId={
+                          providerEntriesByEnvironment.get(thread.environmentId) ??
+                          EMPTY_PROVIDER_ENTRIES
+                        }
+                        onOpen={navigateToThread}
+                      />
+                    );
                     const from = isContextDrag ? null : (dragState?.activeSection ?? null);
                     const items: ReactNode[] = [
                       <SidebarDraftBlock
@@ -3939,6 +3958,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           continue;
                         }
                         items.push(renderThreadRow(threadByKey.get(item.key)!, item.section));
+                        items.push(renderSubagentRows(threadByKey.get(item.key)!, false)); // t4code
                         continue;
                       }
                       // t4code: archived folders sit in their own shelf right above Settled.
@@ -4056,6 +4076,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 folderRow,
                               ),
                             );
+                            items.push(renderSubagentRows(thread, true)); // t4code
                             // t4code: a bot chat's workers hang under it.
                             if (isBotFolder(folder)) {
                               items.push(

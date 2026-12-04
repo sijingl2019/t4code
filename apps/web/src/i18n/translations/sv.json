@@ -5717,6 +5717,7 @@
   "0e573160f73e19bc": "Filen är inte tillgänglig.",
   "6d55f7af5d5b5d2c": "Öppna",
   "6bf73d8f769e6ec7": "Öppna med",
+  "71c44e87479c40d9": "Inbyggd visare",
   "f3ccff9ed3620d1d": ["Kunde inte öppna i ", ["editor"]],
   "2ecc2a03a970aa21": "Kunde inte öppna filen",
   "b493dfbf4be54572": "Det gick inte att visa filen",
@@ -9769,6 +9770,7 @@
   "62464c2e857ca14f": "Det gick inte att kopiera den fullständiga sökvägen",
   "b0f0eb1ac68d5dc8": "Urklipps-API:t är inte tillgängligt.",
   "c0da2587fc795ced": "Förhandsvisa media",
+  "fa4f2b957ad39ac0": "Öppna i inbyggd visare",
   "46377bad527326ed": "Ladda ned",
   "ca2745d6d9c14356": ["Filalternativ för ", ["label"]],
   "d69220a359d235f6": "Visa diagram",
@@ -16839,7 +16841,6 @@
     ]
   ],
   "fef2638aa5e797f4": "Visa hela felet",
-  "71c44e87479c40d9": "Inbyggd visare",
   "f3281d00e6b12201": [
     "Var en fil öppnas när du klickar på den i en chatt eller diff. ",
     ["modifier"],

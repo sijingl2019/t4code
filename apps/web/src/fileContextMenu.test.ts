@@ -5,6 +5,7 @@ import { resolveFileContextMenuAbsolutePath, useFileContextMenu } from "./fileCo
 import type { RemoteOpenResolution } from "./remoteOpen";
 
 const state = vi.hoisted(() => ({
+  defaultEditor: null as "cursor" | null,
   remoteOpen: { state: { mode: "local-exec" }, isResolved: true } as RemoteOpenResolution,
   openInEditor: vi.fn(async () => ({ _tag: "Success" })),
   openRemoteEditorUrl: vi.fn(async (_url: string) => true),
@@ -12,7 +13,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("@effect/atom-react", () => ({
   useAtomValue: () => ({
-    availableEditors: ["cursor", "file-manager"],
+    availableEditors: ["cursor", "vscode", "file-manager"],
     shellRevealInFileManager: true,
     shellRevealInFileManagerKind: "xdg-open",
     environment: { platform: { os: "linux" } },
@@ -25,6 +26,10 @@ vi.mock("gt-react", async (importOriginal) => {
 vi.mock(import("./state/session"), async (original) => ({
   ...(await original()),
   useEnvironmentScope: () => true,
+}));
+vi.mock(import("./defaultFileEditor"), async (original) => ({
+  ...(await original()),
+  useDefaultFileEditor: () => state.defaultEditor,
 }));
 vi.mock("./editorMenuIcons", () => ({ useEditorMenuIcons: () => new Map() }));
 vi.mock("./state/use-atom-command", () => ({ useAtomCommand: () => state.openInEditor }));
@@ -131,5 +136,34 @@ describe("useFileContextMenu", () => {
       environmentId: BASE_TARGET.environmentId,
       input: { cwd: "/workspace/project/src/index.ts", editor: "file-manager" },
     });
+  });
+
+  it("opens with the default editor and offers the other editors and the built-in viewer", async () => {
+    state.remoteOpen = { state: { mode: "local-exec" }, isResolved: true };
+    state.defaultEditor = "cursor";
+    state.openInEditor.mockClear();
+    const openInApp = vi.fn();
+    const target = { ...BASE_TARGET, openInApp };
+    try {
+      const menu = useFileContextMenu(BASE_TARGET.environmentId);
+      const openWith = (items: ReturnType<typeof menu.buildItems>) =>
+        items.find((item) => item.id === "open-with")?.children?.map((item) => item.id);
+      expect(openWith(menu.buildItems(target))).toEqual(["editor:vscode", "editor:app"]);
+      expect(openWith(menu.buildItems({ ...target, filePath: "src", isDirectory: true }))).toEqual([
+        "editor:cursor",
+        "editor:vscode",
+      ]);
+
+      await menu.activate("open", target);
+      expect(state.openInEditor).toHaveBeenCalledWith({
+        environmentId: BASE_TARGET.environmentId,
+        input: { cwd: "/workspace/project/src/index.ts", editor: "cursor" },
+      });
+      await menu.activate("editor:app", target);
+      expect(openInApp).toHaveBeenCalledOnce();
+      expect(state.openInEditor).toHaveBeenCalledOnce();
+    } finally {
+      state.defaultEditor = null;
+    }
   });
 });
