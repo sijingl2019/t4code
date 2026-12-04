@@ -1,9 +1,13 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
+import { useGT } from "gt-react";
 
-import { cn } from "~/lib/utils";
+import { ProviderInstanceIcon } from "~/components/chat/ProviderInstanceIcon";
+import { resolveSidebarRowStatus } from "~/components/Sidebar.logic";
+import { SidebarAgentStatus } from "~/components/sidebar/SidebarStatusGlyph";
+import { resolveThreadGlyphState } from "~/components/sidebar/SidebarStatusGlyph.logic";
+import type { SidebarProviderEntry } from "~/components/sidebar/SidebarThreadRow";
 import { useQuietThreadShells, useServerConfigs } from "~/state/entities";
 import { buildThreadRouteParams } from "~/threadRoutes";
 
@@ -15,7 +19,9 @@ export function BotWorkerRows(props: {
   environmentId: EnvironmentId;
   projectId: string;
   parentThreadId: string;
+  providerEntryByInstanceId: ReadonlyMap<string, SidebarProviderEntry>;
 }) {
+  const gt = useGT();
   const navigate = useNavigate();
   const shells = useQuietThreadShells();
   const workers =
@@ -37,18 +43,19 @@ export function BotWorkerRows(props: {
   if (rows.length === 0) return null;
   return (
     <>
-      {rows.map((shell, index) => {
-        const running = threadRuntimeIsActive(shell.runtime);
-        const failed = !running && shell.latestRun?.status === "failed";
+      {rows.map((shell) => {
+        const state = resolveThreadGlyphState(
+          resolveSidebarRowStatus(shell),
+          shell.latestRun?.status,
+        );
+        const entry = props.providerEntryByInstanceId.get(
+          shell.runtime?.providerInstanceId ?? shell.modelSelection.instanceId,
+        );
         return (
-          // Tree elbows from the parent chat's icon, like the terminal sidebar's groups.
+          // Each row draws its own elbow from the parent chat's agent icon.
           <li
             key={shell.id}
-            className={cn(
-              "relative ms-[42px] list-none ps-3 before:pointer-events-none before:absolute before:-top-2 before:left-0 before:h-[26px] before:w-2 before:rounded-bl-sm before:border-b before:border-l before:border-muted-foreground/40",
-              index < rows.length - 1 &&
-                "after:pointer-events-none after:absolute after:top-0 after:bottom-0 after:left-0 after:border-l after:border-muted-foreground/40",
-            )}
+            className="relative ms-[25px] list-none ps-3 before:pointer-events-none before:absolute before:-top-2 before:left-0 before:h-[26px] before:w-2 before:rounded-bl-sm before:border-b before:border-l before:border-muted-foreground/40"
           >
             <button
               type="button"
@@ -58,14 +65,30 @@ export function BotWorkerRows(props: {
                   params: buildThreadRouteParams(scopeThreadRef(props.environmentId, shell.id)),
                 })
               }
-              className="flex h-9 w-full items-center gap-2 rounded-(--control-radius) ps-1.5 pe-2.5 text-start text-xs text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
+              className="flex h-9 w-full items-center gap-1.5 rounded-(--control-radius) ps-1.5 pe-2.5 text-start text-xs text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
             >
-              <span
-                className={cn(
-                  "size-1.5 shrink-0 rounded-full",
-                  running ? "bg-info" : failed ? "bg-error" : "bg-success/70",
-                )}
-              />
+              <SidebarAgentStatus
+                state={state}
+                label={
+                  state === "working"
+                    ? gt({ context: "agent status" })`Running`
+                    : state === "failed"
+                      ? gt({ context: "agent status" })`Failed`
+                      : undefined
+                }
+              >
+                {entry ? (
+                  <ProviderInstanceIcon
+                    driverKind={entry.driverKind}
+                    displayName={entry.displayName}
+                    accentColor={entry.accentColor}
+                    acpRegistryAgentId={entry.acpRegistryAgentId}
+                    acpRegistryIconUrl={entry.acpRegistryIconUrl}
+                    size="compact"
+                    iconClassName="opacity-60"
+                  />
+                ) : null}
+              </SidebarAgentStatus>
               <span className="min-w-0 flex-1 truncate">{shell.title}</span>
             </button>
           </li>

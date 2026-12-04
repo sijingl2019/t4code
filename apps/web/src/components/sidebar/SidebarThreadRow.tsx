@@ -157,6 +157,8 @@ import { ThreadDetailsIssueRows } from "../chat/ThreadDetailsIssueRows";
 import { IssueGlyph, issueStatePresentation } from "../issue/issuePresentation";
 import { SidebarApprovalStatusMenu } from "./SidebarApprovalStatusMenu"; // t4code
 import { resolveSidebarAgentStack } from "./sidebarAgentStack"; // t4code
+import { SidebarAgentStatus, SidebarStatusGlyph } from "./SidebarStatusGlyph"; // t4code
+import { resolveThreadGlyphState, type SidebarGlyphState } from "./SidebarStatusGlyph.logic"; // t4code
 import { useThreadIntentPrefetch } from "./useThreadIntentPrefetch";
 
 // The fields thread rows show. Provider status pushes refresh `checkedAt`,
@@ -255,12 +257,16 @@ const LINE_BADGE_ROOM_CLASS_NAME = "-mr-0.75 pr-0.75";
 function SidebarProviderStack(props: {
   thread: SidebarThreadSummary;
   providerEntryByInstanceId: ReadonlyMap<string, SidebarProviderEntry>;
+  // t4code: badged on the current agent's corner.
+  status?: SidebarGlyphState | undefined;
 }) {
   // t4code: one icon per agent, where upstream shows one per provider instance.
   const currentInstanceId =
     props.thread.runtime?.providerInstanceId ?? props.thread.modelSelection.instanceId;
   const currentEntry = props.providerEntryByInstanceId.get(currentInstanceId) ?? null;
-  if (currentEntry === null) return null;
+  if (currentEntry === null) {
+    return props.status ? <SidebarStatusGlyph state={props.status} /> : null;
+  }
   const stack = resolveSidebarAgentStack(
     [...props.thread.providerInstanceHistory, currentInstanceId],
     props.providerEntryByInstanceId,
@@ -277,14 +283,13 @@ function SidebarProviderStack(props: {
       acpRegistryAgentId={currentEntry.acpRegistryAgentId}
       acpRegistryIconUrl={currentEntry.acpRegistryIconUrl}
       showBadge={showInstanceBadge}
+      // t4code: the status takes the bottom corner, so the instance badge moves up.
+      badgeClassName={props.status ? "top-[-0.1875rem] bottom-auto" : ""}
       size="compact"
       iconClassName="opacity-60"
     />
   );
-  if (stack.length === 1) {
-    return <span className="inline-flex shrink-0 items-center">{current}</span>;
-  }
-  return (
+  const icons = (
     <span className="inline-flex shrink-0 items-center">
       {stack.slice(0, -1).map((entry) => {
         return (
@@ -305,6 +310,11 @@ function SidebarProviderStack(props: {
       })}
       {current}
     </span>
+  );
+  return props.status ? (
+    <SidebarAgentStatus state={props.status}>{icons}</SidebarAgentStatus>
+  ) : (
+    icons
   );
 }
 
@@ -654,6 +664,10 @@ const TOP_STATUS_ICONS = {
 } as const;
 
 function TopStatusIcon(props: { icon: keyof typeof TOP_STATUS_ICONS; className: string }) {
+  // t4code: working is Orca's spinning ring.
+  if (props.icon === "working") {
+    return <SidebarStatusGlyph state="working" className={props.className} />;
+  }
   const Icon = TOP_STATUS_ICONS[props.icon];
   return <Icon aria-hidden className={cn("shrink-0", props.className)} />;
 }
@@ -1765,8 +1779,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 multiline
                   ? "flex flex-col justify-center px-2.5 py-1.5"
                   : "flex h-9 items-center gap-2.5 px-2.5",
-                // Lines titles up with the folder name, past its chevron and icon.
-                inFolder && "ps-9",
+                // Half of the icon+gap offset, placing thread icons under the folder icon center.
+                inFolder && "ps-4.5",
               )}
               onClick={handleClick}
               onPointerEnter={intentPrefetch.onPointerEnter}
@@ -1794,8 +1808,22 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               </span>
             )}
             {draftIndicator}
-            {/* t4code: the agent leads the title. */}
-            {shows("agents") ? providerIcon : null}
+            {/* t4code: the agent leads the title; in a folder it carries the status. */}
+            {!inFolder ? (
+              shows("agents") ? (
+                providerIcon
+              ) : null
+            ) : shows("agents") ? (
+              <SidebarProviderStack
+                thread={thread}
+                providerEntryByInstanceId={props.providerEntryByInstanceId}
+                status={resolveThreadGlyphState(status, thread.latestRun?.status)}
+              />
+            ) : (
+              <SidebarStatusGlyph
+                state={resolveThreadGlyphState(status, thread.latestRun?.status)}
+              />
+            )}
             {title}
             {multiline ? titleLineItems : null}
             {pinIndicator}
@@ -1870,7 +1898,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                         topStatus.className,
                       )}
                     >
-                      <TopStatusIcon icon={topStatus.icon} className="size-3" />
+                      {/* t4code: the agent's status badge already draws the run's state. */}
+                      {topStatus.icon === "connection" ? (
+                        <TopStatusIcon icon={topStatus.icon} className="size-3" />
+                      ) : null}
                       {topStatus.label}
                     </span>
                   ) : (

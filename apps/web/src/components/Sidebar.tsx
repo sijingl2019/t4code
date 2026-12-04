@@ -4190,6 +4190,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                   environmentId={thread.environmentId}
                                   projectId={folder.group.id}
                                   parentThreadId={thread.id}
+                                  providerEntryByInstanceId={
+                                    providerEntriesByEnvironment.get(thread.environmentId) ??
+                                    EMPTY_PROVIDER_ENTRIES
+                                  }
                                 />,
                               );
                             }
@@ -4221,7 +4225,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             items.push(
                               <li
                                 key={`project-folder-more:${folder.group.projectKey}`}
-                                className="list-none ps-6.5" // t4code: arrow lines up with thread titles
+                                className="list-none ps-2" // t4code: arrow lines up with thread icons
                               >
                                 <button
                                   type="button"

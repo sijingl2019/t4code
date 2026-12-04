@@ -22,6 +22,7 @@ import { environmentThreadShells, threadFamilies } from "~/state/threads";
 import { getTriggerDisplayModelName } from "../chat/providerIconUtils";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { SidebarAgentStatus } from "./SidebarStatusGlyph";
 import { resolveSubagentRowStatus, selectSubagentRows } from "./SidebarSubagentRows.logic";
 import { RelativeTimeLabel, type SidebarProviderEntry } from "./SidebarThreadRow";
 
@@ -121,10 +122,11 @@ export function SidebarSubagentRows(props: {
     }),
     expanded,
   );
-  const indent = props.inFolder ? "ms-[42px]" : "ms-5";
+  // The tree line drops from the middle of the parent row's agent icon.
+  const indent = props.inFolder ? "ms-[25px]" : "ms-5";
   return (
     <>
-      {visible.map(({ shell, rowKey, isOpen, status }, index) => {
+      {visible.map(({ shell, rowKey, isOpen, status }) => {
         const entry = props.providerEntryByInstanceId.get(shell.modelSelection.instanceId);
         const model = entry?.models.find(({ slug }) => slug === shell.modelSelection.model);
         const modelLabel = model
@@ -139,10 +141,9 @@ export function SidebarSubagentRows(props: {
         return (
           <li
             key={rowKey}
+            // Each row draws its own elbow: no trunk joins siblings.
             className={cn(
               "@container relative list-none ps-3 before:pointer-events-none before:absolute before:-top-2 before:left-0 before:h-[22px] before:w-2 before:rounded-bl-sm before:border-b before:border-l before:border-muted-foreground/40",
-              (index < visible.length - 1 || foldedCount > 0) &&
-                "after:pointer-events-none after:absolute after:top-0 after:-bottom-px after:left-0 after:border-l after:border-muted-foreground/40",
               indent,
               props.dragging && "invisible",
             )}
@@ -166,29 +167,31 @@ export function SidebarSubagentRows(props: {
                 />
               }
             >
-              <span
-                role={statusLabel ? "img" : undefined}
-                aria-label={statusLabel}
-                className={cn(
-                  "size-1.5 shrink-0 rounded-full",
+              <SidebarAgentStatus
+                label={statusLabel}
+                state={
                   status === "running"
-                    ? "bg-info"
+                    ? "working"
                     : status === "failed"
-                      ? "bg-error"
-                      : "bg-muted-foreground/45",
-                )}
-              />
-              {entry ? (
-                <ProviderInstanceIcon
-                  driverKind={entry.driverKind}
-                  displayName={entry.displayName}
-                  accentColor={entry.accentColor}
-                  acpRegistryAgentId={entry.acpRegistryAgentId}
-                  acpRegistryIconUrl={entry.acpRegistryIconUrl}
-                  size="compact"
-                  iconClassName="opacity-60"
-                />
-              ) : null}
+                      ? "failed"
+                      : shell.latestRun?.status === "interrupted" ||
+                          shell.latestRun?.status === "cancelled"
+                        ? "interrupted"
+                        : "done"
+                }
+              >
+                {entry ? (
+                  <ProviderInstanceIcon
+                    driverKind={entry.driverKind}
+                    displayName={entry.displayName}
+                    accentColor={entry.accentColor}
+                    acpRegistryAgentId={entry.acpRegistryAgentId}
+                    acpRegistryIconUrl={entry.acpRegistryIconUrl}
+                    size="compact"
+                    iconClassName="opacity-60"
+                  />
+                ) : null}
+              </SidebarAgentStatus>
               <span className="min-w-0 flex-1 truncate">{shell.title}</span>
               <span className="hidden max-w-2/5 shrink-0 truncate text-2xs text-secondary-label @[15rem]:inline">
                 {modelLabel}

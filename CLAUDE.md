@@ -311,6 +311,13 @@ Features:
   (`components/sidebar/SidebarSubagentRows.tsx`, `renderSubagentRows` in `Sidebar.tsx`, marked `t4code`). Cold shells
   leave idle subagents out, so each shown row mounts them from its `threadFamilies` read. A provider-native subagent
   has no run, so its failed state (and running, while the parent's own run is active) is known only while the parent is open.
+- Status badge (states after Orca's `AgentStateDot`) on the bottom-right corner of the agent icon, a third of its
+  height, on folder thread rows, subagent rows and bot worker rows (`SidebarAgentStatus` in
+  `sidebar/SidebarStatusGlyph{.tsx,.logic.ts}`; the full-size glyph stands in when there is no icon); a finished thread
+  keeps its check after it is read. The provider instance badge moves to the top corner. `SidebarThreadRow.tsx` also
+  draws the working icon of cards with the glyph, and a folder row's time slot keeps only the status label (lines
+  marked `t4code`). Tree lines of folder rows drop from the agent icon's middle (`ms-[25px]`);
+  each subagent and worker row draws its own elbow, with no trunk joining siblings.
 - Agent icon before the title on one-line and folder thread rows (the card layout keeps its own "agents" item): one
   overlapping icon per agent the thread used, current last, deduplicated by agent rather than provider instance
   (`sidebar/sidebarAgentStack.ts`, `SidebarProviderStack` in `SidebarThreadRow.tsx`, lines marked `t4code`).
