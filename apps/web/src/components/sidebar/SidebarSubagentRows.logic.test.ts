@@ -25,6 +25,13 @@ describe("selectSubagentRows", () => {
       1, 6, 5, 4, 3, 2,
     ]);
   });
+
+  it("lists only running and open subagents when asked to", () => {
+    const rows = [row(1, "running"), row(2, "ended", true), row(3), row(4, "failed")];
+    const selected = selectSubagentRows(rows, false, true);
+    expect(selected.visible.map(({ day }) => day)).toEqual([1, 2]);
+    expect(selected.foldedCount).toBe(0);
+  });
 });
 
 describe("resolveSubagentRowStatus", () => {

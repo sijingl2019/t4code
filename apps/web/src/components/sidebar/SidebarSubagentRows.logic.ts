@@ -25,15 +25,19 @@ export function resolveSubagentRowStatus(input: {
   }
 }
 
-/** Running first, then newest. Collapsed keeps every running row, the open one and the newest ended. */
+/**
+ * Running first, then newest. Collapsed keeps every running row, the open one and the newest ended.
+ * `runningOnly` keeps just the running rows and the open one, with nothing to expand.
+ */
 export function selectSubagentRows<
   Row extends {
     readonly status: SubagentRowStatus;
     readonly createdAt: string;
     readonly isOpen: boolean;
   },
->(rows: ReadonlyArray<Row>, expanded: boolean) {
-  const ordered = rows.toSorted(
+>(rows: ReadonlyArray<Row>, expanded: boolean, runningOnly: boolean = false) {
+  const listed = runningOnly ? rows.filter((row) => row.status === "running" || row.isOpen) : rows;
+  const ordered = listed.toSorted(
     (left, right) =>
       Number(right.status === "running") - Number(left.status === "running") ||
       Date.parse(right.createdAt) - Date.parse(left.createdAt),

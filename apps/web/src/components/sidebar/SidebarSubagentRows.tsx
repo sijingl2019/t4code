@@ -68,11 +68,13 @@ const omittedSubagentsAtom = Atom.family((parentKey: string) => {
   }).pipe(Atom.withLabel(`sidebar-omitted-subagents:${parentKey}`));
 });
 
-/** The subagents a thread started, finished ones too, hung under its row as Orca does. */
+/** The subagents a thread started, hung under its row as Orca does. */
 export function SidebarSubagentRows(props: {
   thread: EnvironmentThreadShell;
   routeThreadKey: string | null;
   inFolder: boolean;
+  /** Leave finished subagents out, except the open one. */
+  runningOnly: boolean;
   /** Rows keep their space but not their ink while a drag moves the rows around them. */
   dragging: boolean;
   providerEntryByInstanceId: ReadonlyMap<string, SidebarProviderEntry>;
@@ -86,9 +88,15 @@ export function SidebarSubagentRows(props: {
   const parentKey = scopedThreadKey(parentRef);
   const [expanded, setExpanded] = useState(false);
   const subagents = useAtomValue(subagentsAtom(parentAtomKey));
-  // Only the open thread's detail is already loaded; reading another's here would subscribe to it.
-  const tasks = useQuietThreadProjection(props.routeThreadKey === parentKey ? parentRef : null)
-    ?.projection.subagents;
+  // Reading a thread that isn't open subscribes to its detail. Running-only rows need that while the
+  // parent runs: only its record says whether a provider-native subagent (no run) is still going.
+  const needsParentRecord =
+    props.runningOnly &&
+    threadRuntimeIsActive(thread.runtime) &&
+    subagents.some((shell) => shell.latestRun === null);
+  const tasks = useQuietThreadProjection(
+    props.routeThreadKey === parentKey || needsParentRecord ? parentRef : null,
+  )?.projection.subagents;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- holds the idle subagents the shell leaves out in the thread family registry while the row shows
   useEffect(() => {
     const { environmentId } = parseThreadKey(parentAtomKey);
@@ -121,6 +129,7 @@ export function SidebarSubagentRows(props: {
       };
     }),
     expanded,
+    props.runningOnly,
   );
   // The tree line drops from the middle of the parent row's agent icon.
   const indent = props.inFolder ? "ms-[25px]" : "ms-5";

@@ -306,12 +306,14 @@ Features:
   Feishu chats are titled `Feishu · #<group> · …` or `Feishu · <person> · …`.
   Typecheck note: on this machine `vp run typecheck` can run out of commit memory; run
   `effect-tsgo tsrs --noEmit --singleThreaded` in the package instead.
-- Subagents in the sidebar (as in Orca): every thread row lists the subagents it started, finished ones too
-  (running + newest 3, then "Show N more"); a click opens the subagent's conversation
-  (`components/sidebar/SidebarSubagentRows.tsx`, `renderSubagentRows` in `Sidebar.tsx`, marked `t4code`). Cold shells
-  leave idle subagents out, so each shown row mounts them from its `threadFamilies` read. A provider-native subagent
-  has no run, so its failed state (and running, while the parent's own run is active) is known only while the parent is open.
-- Status badge (states after Orca's `AgentStateDot`) on the bottom-right corner of the agent icon, a third of its
+- Subagents in the sidebar (as in Orca): a project thread's row lists only its running subagents (and the open
+  one); a bot chat's row keeps finished ones too (running + newest 3, then "Show N more"). A click opens the
+  subagent's conversation (`components/sidebar/SidebarSubagentRows.tsx`, `renderSubagentRows` in `Sidebar.tsx`,
+  marked `t4code`). Cold shells leave idle subagents out, so each shown row mounts them from its `threadFamilies`
+  read. A provider-native subagent has no run, so its failed state (and running, while the parent's own run is
+  active) is known only from the parent's detail: loaded while the parent is open, and for running-only rows also
+  while the parent runs.
+- Status badge (states after Orca's `AgentStateDot`) on the bottom-right corner of the agent icon, half its
   height, on folder thread rows, subagent rows and bot worker rows (`SidebarAgentStatus` in
   `sidebar/SidebarStatusGlyph{.tsx,.logic.ts}`; the full-size glyph stands in when there is no icon); a finished thread
   keeps its check after it is read. The provider instance badge moves to the top corner. `SidebarThreadRow.tsx` also

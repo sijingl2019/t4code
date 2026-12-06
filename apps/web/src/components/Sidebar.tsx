@@ -4000,7 +4000,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         />
                       );
                     };
-                    // t4code: a thread's subagents hang under it, finished ones too.
+                    // t4code: a thread's subagents hang under it; only bot chats keep finished ones.
                     const renderSubagentRows = (
                       thread: EnvironmentThreadShell,
                       inFolder: boolean,
@@ -4010,6 +4010,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         thread={thread}
                         routeThreadKey={routeThreadKey}
                         inFolder={inFolder}
+                        runningOnly={
+                          !botProjectKeys.has(`${thread.environmentId}:${thread.projectId}`)
+                        }
                         dragging={dragState !== null}
                         providerEntryByInstanceId={
                           providerEntriesByEnvironment.get(thread.environmentId) ??
