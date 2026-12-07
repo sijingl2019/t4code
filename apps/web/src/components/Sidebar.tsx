@@ -627,14 +627,20 @@ function useSidebarThreads(input: {
       (sum, ref) => sum + (unloadedSettled.get(`${ref.environmentId}:${ref.projectId}`) ?? 0),
       0,
     );
+  // t4code: folders order by their newest settled thread (settledThreads is newest first).
   const allSettledFolders =
     folderGroups === null
       ? null
-      : groupSidebarThreadsByProject(
-          folderGroups,
-          settledThreads,
-          (group) => unloadedSettledOf(group) > 0,
-        );
+      : (() => {
+          const rank = new Map(settledThreads.map((thread, index) => [thread, index]));
+          const newest = (folder: { threads: readonly (typeof settledThreads)[number][] }) =>
+            folder.threads[0] === undefined ? Infinity : (rank.get(folder.threads[0]) ?? Infinity);
+          return groupSidebarThreadsByProject(
+            folderGroups,
+            settledThreads,
+            (group) => unloadedSettledOf(group) > 0,
+          ).toSorted((a, b) => newest(a) - newest(b));
+        })();
   const settledProjectFolders =
     folderGroups === null || allSettledFolders === null
       ? null
@@ -647,8 +653,9 @@ function useSidebarThreads(input: {
             )
         ).map((folder) => {
           const { group } = folder;
+          // t4code: folders start closed; the set holds the ones the user opened.
           const collapsed =
-            settledShelfExpanded && settledCollapsedProjectKeys.has(group.projectKey);
+            settledShelfExpanded && !settledCollapsedProjectKeys.has(group.projectKey);
           const visibleCount = settledFolderCounts.get(group.projectKey) ?? FOLDER_PREVIEW_COUNT;
           const tail = folder.threads.slice(visibleCount);
           const routeTail = routeThreadOnly(tail, shelfRouteThreadKey);
@@ -4228,7 +4235,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             items.push(
                               <li
                                 key={`project-folder-more:${folder.group.projectKey}`}
-                                className="list-none ps-2" // t4code: arrow lines up with thread icons
+                                className="list-none ps-6.5" // t4code: arrow lines up with thread titles
                               >
                                 <button
                                   type="button"

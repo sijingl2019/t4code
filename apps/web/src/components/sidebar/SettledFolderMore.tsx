@@ -36,7 +36,7 @@ export function SettledFolderMore(props: {
   if (props.collapsed || (hiddenCount === 0 && !props.canShowLess)) return null;
   const next = Math.min(hiddenCount, SETTLED_FOLDER_PAGE_COUNT);
   return (
-    <li className="list-none ps-2">
+    <li className="list-none ps-6.5">
       <button
         type="button"
         data-sidebar-row={`${props.folderRow}:more`}

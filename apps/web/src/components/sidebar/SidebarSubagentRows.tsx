@@ -132,7 +132,7 @@ export function SidebarSubagentRows(props: {
     props.runningOnly,
   );
   // The tree line drops from the middle of the parent row's agent icon.
-  const indent = props.inFolder ? "ms-[25px]" : "ms-5";
+  const indent = props.inFolder ? "ms-[42px]" : "ms-5";
   return (
     <>
       {visible.map(({ shell, rowKey, isOpen, status }) => {

@@ -55,7 +55,7 @@ export function BotWorkerRows(props: {
           // Each row draws its own elbow from the parent chat's agent icon.
           <li
             key={shell.id}
-            className="relative ms-[25px] list-none ps-3 before:pointer-events-none before:absolute before:-top-2 before:left-0 before:h-[26px] before:w-2 before:rounded-bl-sm before:border-b before:border-l before:border-muted-foreground/40"
+            className="relative ms-[42px] list-none ps-3 before:pointer-events-none before:absolute before:-top-2 before:left-0 before:h-[26px] before:w-2 before:rounded-bl-sm before:border-b before:border-l before:border-muted-foreground/40"
           >
             <button
               type="button"
