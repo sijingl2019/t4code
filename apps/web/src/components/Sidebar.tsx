@@ -628,19 +628,45 @@ function useSidebarThreads(input: {
       0,
     );
   // t4code: folders order by their newest settled thread (settledThreads is newest first).
-  const allSettledFolders =
+  // A folder first seen with nothing loaded stays at the bottom, so expanding it (which loads its
+  // older threads) does not make it jump.
+  const [unloadedFolderKeys, setUnloadedFolderKeys] = useState<ReadonlySet<string>>(new Set());
+  const rankedSettledFolders =
     folderGroups === null
       ? null
       : (() => {
           const rank = new Map(settledThreads.map((thread, index) => [thread, index]));
-          const newest = (folder: { threads: readonly (typeof settledThreads)[number][] }) =>
-            folder.threads[0] === undefined ? Infinity : (rank.get(folder.threads[0]) ?? Infinity);
           return groupSidebarThreadsByProject(
             folderGroups,
             settledThreads,
             (group) => unloadedSettledOf(group) > 0,
-          ).toSorted((a, b) => newest(a) - newest(b));
+          ).map((folder) => ({
+            folder,
+            rank:
+              folder.threads[0] === undefined
+                ? Infinity
+                : (rank.get(folder.threads[0]) ?? Infinity),
+          }));
         })();
+  const newlyUnloadedKeys =
+    rankedSettledFolders
+      ?.filter(
+        ({ folder, rank }) => rank === Infinity && !unloadedFolderKeys.has(folder.group.projectKey),
+      )
+      .map(({ folder }) => folder.group.projectKey) ?? [];
+  if (newlyUnloadedKeys.length > 0) {
+    setUnloadedFolderKeys(new Set([...unloadedFolderKeys, ...newlyUnloadedKeys]));
+  }
+  const allSettledFolders =
+    rankedSettledFolders === null
+      ? null
+      : rankedSettledFolders
+          .toSorted(
+            (a, b) =>
+              (unloadedFolderKeys.has(a.folder.group.projectKey) ? Infinity : a.rank) -
+              (unloadedFolderKeys.has(b.folder.group.projectKey) ? Infinity : b.rank),
+          )
+          .map(({ folder }) => folder);
   const settledProjectFolders =
     folderGroups === null || allSettledFolders === null
       ? null
