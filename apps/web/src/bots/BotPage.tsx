@@ -18,6 +18,7 @@ import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { SidebarInset } from "../components/ui/sidebar";
 import { Textarea } from "../components/ui/textarea";
+import { toastManager } from "../components/ui/toast";
 import { WorkspacePageContainer } from "../components/WorkspacePageContainer";
 import { useSidebarProjectGroups } from "../hooks/useSidebarProjectGroups";
 import { cn } from "../lib/utils";
@@ -111,6 +112,7 @@ function useSaveBot(environmentId: EnvironmentId, botId: string) {
     setBusy(true);
     const result = await updateBot({ environmentId, input: { id: botId, ...patch } });
     setBusy(false);
+    if (result._tag === "Success") toastManager.add({ type: "success", title: "Saved" });
     return result._tag === "Success";
   };
   return { save, busy };
