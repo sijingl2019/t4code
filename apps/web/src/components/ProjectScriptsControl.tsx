@@ -360,7 +360,11 @@ export default function ProjectScriptsControl({
                 // Tooltip replaces the button data-slot, so toolbar theming needs a separate hook.
                 data-toolbar-control=""
                 aria-disabled={!onRunScript || undefined}
-                onClick={() => onRunScript?.(primaryScript)}
+                onClick={() =>
+                  scripts.length + launchScripts.length > 1 // t4code
+                    ? openActionsMenu({ scripts: true, imports: false })
+                    : onRunScript?.(primaryScript)
+                }
               />
             }
             label={
