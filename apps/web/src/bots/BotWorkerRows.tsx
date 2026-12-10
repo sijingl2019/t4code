@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useGT } from "gt-react";
 
 import { ProviderInstanceIcon } from "~/components/chat/ProviderInstanceIcon";
-import { resolveSidebarRowStatus } from "~/components/Sidebar.logic";
+import { resolveThreadListRowStatus } from "@t3tools/client-runtime/state/thread-status";
 import { SidebarAgentStatus } from "~/components/sidebar/SidebarStatusGlyph";
 import { resolveThreadGlyphState } from "~/components/sidebar/SidebarStatusGlyph.logic";
 import type { SidebarProviderEntry } from "~/components/sidebar/SidebarThreadRow";
@@ -45,7 +45,7 @@ export function BotWorkerRows(props: {
     <>
       {rows.map((shell) => {
         const state = resolveThreadGlyphState(
-          resolveSidebarRowStatus(shell),
+          resolveThreadListRowStatus(shell),
           shell.latestRun?.status,
         );
         const entry = props.providerEntryByInstanceId.get(

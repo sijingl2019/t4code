@@ -1,4 +1,4 @@
-import type { SidebarThreadStatus } from "../Sidebar.logic";
+import type { ThreadListStatus as SidebarThreadStatus } from "@t3tools/client-runtime/state/thread-status";
 
 /** The agent states Orca draws. */
 export type SidebarGlyphState =

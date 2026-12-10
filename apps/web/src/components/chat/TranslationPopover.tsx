@@ -4,13 +4,13 @@ import {
   type EnvironmentId,
   type TranslateResult,
 } from "@t3tools/contracts";
+import { useGT } from "gt-react";
 import { CopyIcon, LanguagesIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { writeTextToClipboard } from "~/hooks/useCopyToClipboard";
 import { useStableCallback } from "~/hooks/useStableCallback";
-import type { SelectionActionPoint } from "~/lib/selectionActions";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
@@ -23,6 +23,8 @@ const failureMessage = (cause: unknown) =>
       : String(cause);
 
 /** Translates `text` with every enabled service of the environment and shows the results. */
+type SelectionActionPoint = { readonly x: number; readonly y: number };
+
 export function TranslationPopover(props: {
   readonly environmentId: EnvironmentId;
   readonly text: string;
@@ -30,6 +32,7 @@ export function TranslationPopover(props: {
   readonly onClose: () => void;
 }) {
   const { environmentId, text, onClose } = props;
+  const gt = useGT();
   const translate = useStableCallback(
     useAtomCommand(serverEnvironment.translateText, { reportFailure: false }),
   );
@@ -76,7 +79,7 @@ export function TranslationPopover(props: {
     <div
       ref={panelRef}
       role="dialog"
-      aria-label="Translation"
+      aria-label={gt`Translation`}
       className="dropdown-glass fixed z-50 flex w-[min(28rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-lg text-popover-foreground shadow-lg"
       style={{
         // Stays inside the window without measuring: the width is fixed, the height capped.
@@ -90,15 +93,15 @@ export function TranslationPopover(props: {
         <span className="flex-1">
           {state.kind === "done"
             ? `→ ${TRANSLATION_LANGUAGES[state.value.targetLanguage].label}`
-            : "Translate"}
+            : gt`Translate`}
         </span>
-        <Button size="icon-xs" variant="ghost" aria-label="Close translation" onClick={onClose}>
+        <Button size="icon-xs" variant="ghost" aria-label={gt`Close translation`} onClick={onClose}>
           <XIcon aria-hidden="true" />
         </Button>
       </div>
       <div className="grid gap-3 overflow-y-auto px-3 py-2 text-sm">
         {state.kind === "loading" ? (
-          <p className="text-muted-foreground">Translating…</p>
+          <p className="text-muted-foreground">{gt`Translating…`}</p>
         ) : state.kind === "error" ? (
           <p className="text-destructive-foreground">{state.message}</p>
         ) : (
@@ -110,7 +113,7 @@ export function TranslationPopover(props: {
                   <Button
                     size="icon-xs"
                     variant="ghost"
-                    aria-label={`Copy ${result.name} translation`}
+                    aria-label={gt`Copy ${{ name: result.name }} translation`}
                     onClick={() => void writeTextToClipboard(result.text ?? "")}
                   >
                     <CopyIcon aria-hidden="true" />

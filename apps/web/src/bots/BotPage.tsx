@@ -43,13 +43,20 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
+// Session-only: the tab a bot's page was last on, so coming back from Settings ("Change" model) keeps it.
+const lastTabs = new Map<string, Tab>();
+
 /** The /bots/$botId page: one bot's work, who it is, what it remembers, and how it is reached. */
 export function BotPage(props: { botId: string }) {
   const environmentId = usePrimaryEnvironmentId();
   const bot = useServerConfigs()
     .get(environmentId ?? ("" as EnvironmentId))
     ?.settings.bots.find((entry) => entry.id === props.botId);
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTabState] = useState<Tab>(() => lastTabs.get(props.botId) ?? "overview");
+  const setTab = (next: Tab) => {
+    lastTabs.set(props.botId, next);
+    setTabState(next);
+  };
   return (
     <SidebarInset className="h-dvh min-h-0 overflow-y-auto overscroll-y-none">
       <WorkspacePageContainer width="expanded">
