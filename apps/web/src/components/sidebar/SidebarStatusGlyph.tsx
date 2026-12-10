@@ -57,13 +57,14 @@ export function SidebarStatusGlyph(props: {
 const BADGE_CLASS_NAMES: Record<SidebarGlyphState, string> = {
   // The ring is its own spinner; reduced motion fills the gap so the still ring looks whole.
   working:
-    "border border-warning border-t-transparent bg-sidebar motion-safe:visible-animate-spin motion-reduce:border-t-warning",
-  monitoring: "border border-warning bg-sidebar",
+    "border border-warning border-t-transparent bg-sidebar bg-[linear-gradient(var(--status-row-bg,transparent),var(--status-row-bg,transparent))] motion-safe:visible-animate-spin motion-reduce:border-t-warning",
+  monitoring:
+    "border border-warning bg-sidebar bg-[linear-gradient(var(--status-row-bg,transparent),var(--status-row-bg,transparent))]",
   attention: "bg-warning",
   failed: "bg-error",
   interrupted: "bg-muted-foreground",
   done: "bg-success text-sidebar",
-  idle: "border border-muted-foreground bg-sidebar",
+  idle: "border border-muted-foreground bg-sidebar bg-[linear-gradient(var(--status-row-bg,transparent),var(--status-row-bg,transparent))]",
 };
 
 /**
@@ -89,7 +90,7 @@ export function SidebarAgentStatus(props: {
         data-status-badge={state}
         className={cn(
           // Above the agent icon, which stacks at z-30.
-          "absolute -right-0.5 -bottom-px z-40 flex aspect-square h-1/2 items-center justify-center rounded-full ring-1 ring-sidebar",
+          "absolute -right-0.5 -bottom-px z-40 flex aspect-square h-1/2 items-center justify-center rounded-full",
           BADGE_CLASS_NAMES[state],
         )}
       >
