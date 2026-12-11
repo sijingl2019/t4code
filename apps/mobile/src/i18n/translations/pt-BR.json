@@ -3596,7 +3596,7 @@
   "08ace06c89b1257e": "Concluir login",
   "702686f194689cec": "Não perguntar novamente",
   "688280f8a1e75025": "Desativar",
-  "6a8ce5846e51d3bd": ["Desativar ", ["server"], " para os agentes no T3 Code"],
+  "6a8ce5846e51d3bd": ["Desativar ", ["server"], " para os agentes no T4 Code"],
   "2f534072153fe558": "Desativado",
   "a10f79215faceff5": [["preview"], ", desativado"],
   "9fe86c1eda93d28b": ["Imagem indisponível. ", ["detail"]],
@@ -14104,6 +14104,6 @@
   "36f90da0385c22bf": ["Conectando a ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " ainda não aprovou este dispositivo."],
   "9a0dec0467a9d35e": ["Não foi possível conectar a ", ["target"], "."],
-  "308d0f4d21435be5": [["target"], " não está online no T3 Code."],
-  "8b02d3cdb4d6ac64": "Inicie o T3 Code lá e reconecte para vincular sem um código de pareamento."
+  "308d0f4d21435be5": [["target"], " não está online no T4 Code."],
+  "8b02d3cdb4d6ac64": "Inicie o T4 Code lá e reconecte para vincular sem um código de pareamento."
 }
