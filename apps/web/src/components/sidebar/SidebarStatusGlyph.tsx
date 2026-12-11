@@ -57,14 +57,14 @@ export function SidebarStatusGlyph(props: {
 const BADGE_CLASS_NAMES: Record<SidebarGlyphState, string> = {
   // The ring is its own spinner; reduced motion fills the gap so the still ring looks whole.
   working:
-    "border border-warning border-t-transparent bg-sidebar bg-[linear-gradient(var(--status-row-bg,transparent),var(--status-row-bg,transparent))] motion-safe:visible-animate-spin motion-reduce:border-t-warning",
+    "border border-warning border-t-transparent bg-sidebar bg-[linear-gradient(var(--status-row-bg,var(--sidebar-row-hover)),var(--status-row-bg,var(--sidebar-row-hover)))] motion-safe:visible-animate-spin motion-reduce:border-t-warning",
   monitoring:
-    "border border-warning bg-sidebar bg-[linear-gradient(var(--status-row-bg,transparent),var(--status-row-bg,transparent))]",
+    "border border-warning bg-sidebar bg-[linear-gradient(var(--status-row-bg,var(--sidebar-row-hover)),var(--status-row-bg,var(--sidebar-row-hover)))]",
   attention: "bg-warning",
   failed: "bg-error",
   interrupted: "bg-muted-foreground",
   done: "bg-success text-sidebar",
-  idle: "border border-muted-foreground bg-sidebar bg-[linear-gradient(var(--status-row-bg,transparent),var(--status-row-bg,transparent))]",
+  idle: "border border-muted-foreground bg-sidebar bg-[linear-gradient(var(--status-row-bg,var(--sidebar-row-hover)),var(--status-row-bg,var(--sidebar-row-hover)))]",
 };
 
 /**

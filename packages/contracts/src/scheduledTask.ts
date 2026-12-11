@@ -26,23 +26,26 @@ export const MIN_SCHEDULED_TASK_INTERVAL_MS = 60_000;
 
 const ScheduledTaskIntervalMs = Schema.Int.check(Schema.isGreaterThan(0));
 
+const ScheduledTaskWeekdays = Schema.optional(
+  Schema.Array(
+    Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 6 })).annotate({
+      description: "Weekday. 0 is Sunday, 6 is Saturday.",
+    }),
+  ).annotate({
+    description: "Default: every day.",
+  }),
+);
+
 const ScheduledTaskIntervalSchedule = Schema.Struct({
   type: Schema.Literal("interval"),
   everyMs: ScheduledTaskIntervalMs,
+  weekdays: ScheduledTaskWeekdays,
 });
 
 const ScheduledTaskFixedTimeSchedule = Schema.Struct({
   type: Schema.Literal("fixed_time"),
   timeOfDay: TimeOfDay,
-  weekdays: Schema.optional(
-    Schema.Array(
-      Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 6 })).annotate({
-        description: "Weekday. 0 is Sunday, 6 is Saturday.",
-      }),
-    ).annotate({
-      description: "Default: every day.",
-    }),
-  ),
+  weekdays: ScheduledTaskWeekdays,
 });
 
 const ISO_WITH_OFFSET =
@@ -220,6 +223,7 @@ export const ScheduledTaskUpsertSchedule = Schema.Union([
     ).annotate({
       description: "Min 60000.",
     }),
+    weekdays: ScheduledTaskWeekdays,
   }),
   ScheduledTaskFixedTimeSchedule,
   ScheduledTaskOnceSchedule,

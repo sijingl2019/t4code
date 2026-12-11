@@ -71,9 +71,15 @@ export function scheduleLabel(
   }
   if (schedule.type === "interval") {
     const minutes = schedule.everyMs / 60_000;
-    return Number.isInteger(minutes)
+    const label = Number.isInteger(minutes)
       ? resolve(msg`Every ${{ minutes }} min`)
       : resolve(msg`Every ${{ seconds: Math.round(schedule.everyMs / 1000) }} sec`);
+    const days = [...new Set(schedule.weekdays ?? [])]
+      .filter((day) => day >= 0 && day <= 6)
+      .toSorted((a, b) => a - b);
+    return days.length === 0 || days.length === 7
+      ? label
+      : `${label} · ${days.map((day) => weekdayShortLabel(day, locale)).join(", ")}`;
   }
   const weekdays = [...new Set(schedule.weekdays ?? [])]
     .filter((day) => day >= 0 && day <= 6)
@@ -145,6 +151,7 @@ export interface DraftState {
   /** The stored ISO run time, sent back unchanged when the field was not edited. */
   readonly savedRunAt: string;
   readonly weekdays: ReadonlySet<number>;
+  readonly intervalWeekdays: ReadonlySet<number>;
   readonly projectId: string;
   readonly threadId: string;
   /** The thread the form opened with, so a save can tell a cleared destination from an unbound one. */
@@ -314,7 +321,12 @@ export function scheduleFromDraft(draft: DraftState): ScheduledTaskUpsertSchedul
   }
   if (draft.scheduleMode === "interval") {
     const everyMs = Math.round(Number(draft.intervalMinutes) * 60_000);
-    return { type: "interval", everyMs };
+    const everyDay = draft.intervalWeekdays.size === 0 || draft.intervalWeekdays.size === 7;
+    return {
+      type: "interval",
+      everyMs,
+      ...(everyDay ? {} : { weekdays: [...draft.intervalWeekdays].toSorted() }),
+    };
   }
   const selectedEveryDay = draft.weekdays.size === 0 || draft.weekdays.size === 7;
   return {
@@ -344,6 +356,10 @@ export function taskToDraft(task: ScheduledTask): DraftState {
     runAt: schedule.type === "once" ? toDateTimeLocalValue(new Date(schedule.runAt)) : "",
     savedRunAt: schedule.type === "once" ? schedule.runAt : "",
     weekdays,
+    intervalWeekdays:
+      schedule.type === "interval" && schedule.weekdays && schedule.weekdays.length > 0
+        ? new Set(schedule.weekdays)
+        : new Set([0, 1, 2, 3, 4, 5, 6]),
     projectId: task.projectId,
     threadId: task.threadId ?? "",
     savedThreadId: task.threadId ?? "",

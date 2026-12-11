@@ -28,7 +28,18 @@ export function nextScheduledRunAt(
   }
   if (schedule.type === "interval") {
     // Intervals advance elapsed time, including across daylight-saving changes.
-    return DateTime.addDuration(from, effectiveIntervalMs(schedule.everyMs));
+    const next = DateTime.addDuration(from, effectiveIntervalMs(schedule.everyMs));
+    const days =
+      schedule.weekdays && schedule.weekdays.length > 0 ? new Set(schedule.weekdays) : null;
+    if (days === null || days.has(DateTime.toParts(next).weekDay)) return next;
+    // Skipped days resume at local midnight of the next allowed day.
+    for (let offset = 1; offset <= 7; offset += 1) {
+      const midnight = DateTime.mutate(DateTime.add(next, { days: offset }), (date) =>
+        date.setUTCHours(0, 0, 0, 0),
+      );
+      if (days.has(DateTime.toParts(midnight).weekDay)) return midnight;
+    }
+    return null;
   }
 
   const time = parseTimeOfDay(schedule.timeOfDay);
@@ -57,7 +68,9 @@ function weekdayKey(weekdays: ReadonlyArray<number> | undefined): string {
 export function isSameSchedule(a: ScheduledTaskSchedule, b: ScheduledTaskSchedule): boolean {
   if (a.type === "interval") {
     return (
-      b.type === "interval" && effectiveIntervalMs(a.everyMs) === effectiveIntervalMs(b.everyMs)
+      b.type === "interval" &&
+      effectiveIntervalMs(a.everyMs) === effectiveIntervalMs(b.everyMs) &&
+      weekdayKey(a.weekdays) === weekdayKey(b.weekdays)
     );
   }
   if (a.type === "webhook") return b.type === "webhook";
