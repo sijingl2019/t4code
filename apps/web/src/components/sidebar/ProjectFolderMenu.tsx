@@ -79,7 +79,7 @@ export function ProjectFolderMenu(props: {
   // t4code: a bot's folder opens the bot's page.
   const navigate = useNavigate();
   const bot = botForProject(
-    useServerConfigs().get(props.group.environmentId)?.settings.bots,
+    useServerConfigs().get(props.group.environmentId)?.settings?.bots,
     props.group.id,
   );
   return (
@@ -265,7 +265,7 @@ async function cleanupRemovedProjectDrafts(
 
 /** t4code: deletes the bot whose home this folder is, with its chats; SOUL.md and MEMORY.md stay. */
 function useRemoveBot(group: SidebarProjectSnapshot) {
-  const bot = botForProject(useServerConfigs().get(group.environmentId)?.settings.bots, group.id);
+  const bot = botForProject(useServerConfigs().get(group.environmentId)?.settings?.bots, group.id);
   const threads = useThreadShells();
   const deleteBot = useAtomCommand(serverEnvironment.deleteBot, { reportFailure: true });
   const navigate = useNavigate();

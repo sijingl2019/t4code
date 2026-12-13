@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- the Feishu SDK takes Node streams and paths.
 /**
  * Feishu for bots (Orca's Slack connector, on Feishu): each bot may own a Feishu app, linked by QR
  * (`registerApp`). DMs and group @mentions reach it over the app's long connection, one bot chat per

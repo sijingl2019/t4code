@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- compares home paths with Node path rules.
 /**
  * A bot, or one of its chats, picked under `@` (Orca's `bot-mention-context`): that message tells the
  * agent who the bot is and how to ask it, so it gets an answer instead of reading the bot's history.

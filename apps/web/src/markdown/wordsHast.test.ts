@@ -134,6 +134,19 @@ describe("wordsHast", () => {
   });
 
   it.each([
+    [
+      "<ruby>漢<rp>(<rt>kan<rp>)</ruby>",
+      '<p dir="ltr"><ruby>漢<rp>(</rp><rt>kan</rt><rp>)</rp></ruby></p>',
+    ],
+    [
+      "<ruby>東<rt>とう<rb>京<rt>きょう</ruby>",
+      '<p dir="ltr"><ruby>東<rt>とう</rt>京<rt>きょう</rt></ruby></p>',
+    ],
+  ])("closes ruby readings and brackets at the next one in %j", (markdown, html) => {
+    expect(wordsHtml(markdown)).toBe(html);
+  });
+
+  it.each([
     '<SVG width="16"><circle r="4"/></SVG> Status\n\n- [x] done\n- [ ] open\n\n<ul><li>one<li>two</ul>',
     '<p align="center"><Svg height="20"></Svg></p>\n\n<table><tr><td>a<td>b<tr><td>c<td>d</table>',
   ])("reads an svg tag name in any case, as an HTML parser does: %j", (markdown) => {
@@ -177,6 +190,22 @@ describe("wordsHast", () => {
     ],
   ])(
     "closes a heading at any heading end tag in %j, as an HTML parser does",
+    (markdown, closed) => {
+      expect(wordsHtml(markdown)).toBe(wordsHtml(closed));
+    },
+  );
+
+  it.each([
+    [
+      "<h1>Project<h2>Install</h2>\n\nRun the script.",
+      "<h1>Project</h1><h2>Install</h2>\n\nRun the script.",
+    ],
+    [
+      '<div><h2 align="center">Notes<h3>Fast</h3></div>\n\nBody.',
+      '<div><h2 align="center">Notes</h2><h3>Fast</h3></div>\n\nBody.',
+    ],
+  ])(
+    "closes an open heading at the next heading start tag in %j, as an HTML parser does",
     (markdown, closed) => {
       expect(wordsHtml(markdown)).toBe(wordsHtml(closed));
     },
@@ -379,6 +408,16 @@ describe("wordsHast", () => {
       expect(userHtml).toBe(expected);
       expect(userHtml).toBe(wordsHtml(source, { extensions: { userMessage: true } }));
     }
+  });
+
+  it("keeps prose direction separate from inline math", () => {
+    const dir = (source: string) =>
+      /^<\w+[^>]* dir="(\w+)"/.exec(wordsHtml(source, { math: true }))?.[1];
+    expect(dir("المتغيرات $a$، $b$، $c$")).toBe("rtl");
+    expect(dir("- المتغيرات: $a$، $b$، $c$\n- القيم: $x$، $y$، $z$")).toBe("rtl");
+    expect(dir("> الصيغة:\n>\n> $$\\text{total cost} = \\text{base price}$$")).toBe("ltr");
+    expect(dir("$x$")).toBe("ltr");
+    expect(dir("١٠ - $x$ = ٧؟")).toBe("ltr");
   });
 
   it("keeps control bytes, blank lines, unclosed blocks, shell vars, and table dollars intact in math", () => {

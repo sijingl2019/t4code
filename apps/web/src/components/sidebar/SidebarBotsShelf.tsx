@@ -35,7 +35,7 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 export function useBotProjectKeys(): ReadonlyMap<string, string | undefined> {
   const keys = new Map<string, string | undefined>();
   for (const [environmentId, config] of useServerConfigs()) {
-    for (const bot of config.settings.bots ?? []) {
+    for (const bot of config.settings?.bots ?? []) {
       keys.set(`${environmentId}:${bot.projectId}`, bot.homeThreadId);
     }
   }
@@ -154,12 +154,12 @@ export function SidebarBotsShelfHeader(props: {
   const configs = useServerConfigs();
   const botEntries: BotAvatarEntry[] = [];
   for (const [envId, config] of configs) {
-    for (const bot of config.settings.bots ?? []) {
+    for (const bot of config.settings?.bots ?? []) {
       botEntries.push({ key: `${envId}:${bot.id}`, bot });
     }
   }
   const needsYou = environmentId
-    ? (configs.get(environmentId)?.settings.bots ?? []).reduce(
+    ? (configs.get(environmentId)?.settings?.bots ?? []).reduce(
         (sum, bot) => sum + (bot.needsYou ?? 0),
         0,
       )

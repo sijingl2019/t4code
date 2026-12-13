@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- attachments are written with Node fs and path.
 /**
  * Issue tracker integration (adapters in issueTrackers.ts): listing tracker projects, listing/reading issues for bound T4 projects,
  * and `#!t4code` auto development (dispatched by a tracker bot through `pending` / `dispatch`).

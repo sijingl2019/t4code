@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- builds home paths the way the server does.
 import * as NodePath from "node:path";
 
 import { assert, describe, it } from "@effect/vitest";

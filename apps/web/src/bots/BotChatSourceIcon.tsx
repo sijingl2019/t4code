@@ -35,7 +35,7 @@ export function BotChatSourceIcon(props: {
 }) {
   const bot = useServerConfigs()
     .get(props.environmentId)
-    ?.settings.bots.find((entry) => entry.projectId === props.thread.projectId);
+    ?.settings?.bots.find((entry) => entry.projectId === props.thread.projectId);
   const source = bot ? botChatSource(bot, props.thread) : null;
   if (source === null) return null;
   const [Icon, label] = ICONS[source];

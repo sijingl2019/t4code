@@ -25,7 +25,7 @@ UPSTREAM_SOURCE=/e/workspace/t3code bash scripts/sync-upstream.sh
 ```
 
 The script refuses a dirty tree, fetches `upstream/main`, merges it, runs `pnpm install` and
-`pnpm typecheck`, and pushes to `origin`. On conflicts it stops; resolve, commit, push.
+`pnpm run check`, and pushes to `origin`. On conflicts it stops; resolve, commit, push.
 
 Rules that keep merges cheap (follow them for every t4code change):
 
@@ -40,8 +40,12 @@ Rules that keep merges cheap (follow them for every t4code change):
 
 Install note: npmmirror lags npm for some pre-release versions t3code pins, which fails pnpm's
 `minimumReleaseAge` check ("version not present in registry manifest"). Route just those scopes to
-npm in `~/.npmrc`, e.g. `@distilled.cloud:registry=https://registry.npmjs.org/`.
-Node 26 is required (nvm-windows: `D:\Softwares\Nvm\v26.7.0`).
+npm in `~/.npmrc`, e.g. `@distilled.cloud:registry=https://registry.npmjs.org/`; `@effect` needs it too (without
+it the Windows type checker `@effect/tsgo-win32-x64` is silently skipped and `check` fails).
+Node: use the version in `package.json` `engines` (nvm-windows).
+
+`pnpm run check` is the one static check (format, lint, types). t4code test files that use `vi.mock` /
+`Layer.mock` are listed in `oxlint-plugin-t3code/legacy-mock-soup-allowlist.json`; keep those entries on merge.
 
 ## Upstream files t4code touches
 
@@ -138,6 +142,7 @@ Features:
 - Settled shelf by project: in folder mode it lists every project with settled threads (unloaded ones too) in project
   order, 6 threads each, and each folder pages itself (`sidebar/SettledFolderMore.tsx`, `sidebar/settledFolders.ts`;
   `settledProjectFolders` in `Sidebar.tsx`, marked `t4code`). Upstream pages the whole shelf by settle time.
+  **Not wired since the 2026-12-10 upstream merge** (`settledProjectFolders` is `null`), pending a rebuild.
 - A closed sidebar section (Bots, Projects, Archived, Settled) still shows the open thread under its project, even when
   that folder is collapsed (`openThreadFolders` in `Sidebar.tsx`); clicking that folder opens the section.
 - Tray icon (Windows/Linux) with Show App / Settings / Quit; closing the main window hides it to the
@@ -168,7 +173,8 @@ Features:
   work, and hides empty folders.
 - Working shelf also folds threads waiting on approval, input, or a sub-thread (`isThreadWaiting` /
   `isThreadInWorkingShelf` in `client-runtime/src/state/threadInbox.ts`, used by web `Sidebar.tsx` and mobile
-  `threadListV2.ts`); upstream returns them to the inbox.
+  `threadListV2.ts`); upstream returns them to the inbox. The list itself is now split by `partitionThreadList`
+  (`client-runtime/src/state/threadList.ts`, web and mobile), which carries the `t4code` line.
 - Issue board (footer "Issue board" button in `SidebarChrome.tsx`, shown once `issueProjectBindings` is non-empty):
   a `/issue-board` page like `/pull-requests` (route `routes/_chat.issue-board.tsx`; upstream owns `/issues`, listed in
   `isSidebarUtilityPage` in `sidebar/mainAppLocation.ts`, marked `t4code`).
@@ -304,8 +310,6 @@ Features:
   messaged (`bots/BotWorkers.ts` watches `message.updated` for a `senderThreadId` in a bot's home and keeps
   the newest 40 on the bot's `workers`; `bots/BotWorkerRows.tsx`, one block marked `t4code` in `Sidebar.tsx`).
   Feishu chats are titled `Feishu · #<group> · …` or `Feishu · <person> · …`.
-  Typecheck note: on this machine `vp run typecheck` can run out of commit memory; run
-  `effect-tsgo tsrs --noEmit --singleThreaded` in the package instead.
 - Subagents in the sidebar (as in Orca): a project thread's row lists only its running subagents (and the open
   one); a bot chat's row keeps finished ones too (running + newest 3, then "Show N more"). A click opens the
   subagent's conversation (`components/sidebar/SidebarSubagentRows.tsx`, `renderSubagentRows` in `Sidebar.tsx`,
@@ -330,7 +334,7 @@ Features:
 - `@` a bot asks it (Orca's `bot-mention-context`): `apps/server/src/bots/botMentions.ts` finds bot home paths and thread
   chips of bot chats in a message at turn start / steer and tells the agent who the bot is and how to ask it
   (`t4_ask`) instead of reading its history;
-  a closed picked chat is refused, never rerouted. Hooks marked `t4code` in `ProviderTurn{Start,Control}Service.ts`.
+  a closed picked chat is refused, never rerouted. Hooks marked `t4code` in `ProviderTurn{Start,Control}Service.ts` and `restartSteerPrompt.ts`.
   MCP `t4_ask` (`bots/BotAsks.ts`, any agent, bot or thread) queues the question there (message id
   `t4-ask:<asker>:<nonce>`) within the caller's modes; when that run ends its final message (asked to be a short summary,
   cut at 4000 characters) is queued back into the asking chat as "[T4 answer from chat …]", failures and stops too.

@@ -1,4 +1,4 @@
-// @effect-diagnostics globalDate:off - plain Promise client wrapped by IssueService.
+// oxlint-disable effecttsgo/global-date -- plain Promise client wrapped by IssueService.
 /**
  * ONES (private deployment) adapter. Endpoints and fields were verified against a real server;
  * see docs/ones-api-notes.md in the kika project before changing them.

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- packages are read and written as plain files, using Node path and fs calls.
 /**
  * Where bots come from besides a blank one (Orca's sharing, templates and import): a shared
  * `.t4bot.json` package, a built-in template, or a bot another app keeps on this machine, which the new

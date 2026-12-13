@@ -27,6 +27,6 @@ if [ -n "$(git status --porcelain)" ]; then
 fi
 
 pnpm install
-pnpm typecheck
+pnpm run check
 git push origin "$branch"
 echo "已合并 upstream/main 并推送到 origin/$branch。"

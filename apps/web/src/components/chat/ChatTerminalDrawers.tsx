@@ -2,6 +2,7 @@ import type { ResolvedKeybindingsConfig } from "@t3tools/contracts";
 import { parseScopedThreadKey } from "@t3tools/client-runtime/environment";
 import { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
+import { useOwnerWindow } from "../../lib/ownerWindow";
 import { terminalRefProject } from "../../lib/projectTerminal"; // t4code
 import type { TerminalContextSelection } from "../../lib/terminalContext";
 import { usePanelAnimationSettings, usePanelPresence } from "../../panelAnimations";
@@ -31,9 +32,8 @@ interface ChatTerminalDrawersProps {
 }
 
 /**
- * Keeps terminal drawers mounted for recently open projects, so switching back
- * to one finds its sessions as they were. Every drawer's state feeds the
- * reconcile, so it subscribes here instead of in ChatView.
+ * Keeps terminal drawers mounted for recently open projects, so switching back to one finds its
+ * sessions as they were. A pop-out window keeps no drawer but its own chat's project.
  */
 export function ChatTerminalDrawers(props: ChatTerminalDrawersProps) {
   const { activeThreadKey } = props;
@@ -59,9 +59,10 @@ export function ChatTerminalDrawers(props: ChatTerminalDrawersProps) {
     panelAnimationDurationMs,
   );
   const [mountedTerminalThreadKeys, setMountedTerminalThreadKeys] = useState<string[]>([]);
+  const inMainWindow = useOwnerWindow() === window;
   const reconciledMountedTerminalThreadKeys = reconcileMountedTerminalThreadIds({
     currentThreadIds: mountedTerminalThreadKeys,
-    openThreadIds: openTerminalThreadKeys,
+    openThreadIds: inMainWindow ? openTerminalThreadKeys : [],
     activeThreadId: activeThreadKey,
     activeThreadTerminalOpen: activeTerminalDrawerPresence.present,
     maxHiddenThreadCount: MAX_HIDDEN_MOUNTED_TERMINAL_THREADS,

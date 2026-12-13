@@ -1,4 +1,4 @@
-// @effect-diagnostics extendsNativeError:off - plain Promise clients wrapped by IssueService.
+// oxlint-disable effecttsgo/extends-native-error -- plain Promise clients wrapped by IssueService.
 /**
  * Base class for issue tracker adapters. It owns what every tracker shares: the login session
  * (one login in flight, re-login once on 401), timed JSON requests, and attachment downloads.

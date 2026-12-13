@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- a bot's home folder is plain files.
 /**
  * A bot's home folder (ported from Orca's bot-home.ts): what it is (SOUL.md), what it remembers
  * (MEMORY.md, memory/), and the generated AGENTS.md / CLAUDE.md that point its agent at both.

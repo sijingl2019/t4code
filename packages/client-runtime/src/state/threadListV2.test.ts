@@ -11,7 +11,14 @@ const [pinned, active, working, settledOpen, settledOther] = previewThreads({
   providerInstanceId: ProviderInstanceId.make("codex"),
   now: Date.parse(NOW),
   random: null,
-}).map((sample) => ({ ...sample.thread, pinnedAt: null, settledOverride: null }));
+}).map((sample) => ({
+  ...sample.thread,
+  pinnedAt: null,
+  settledOverride: null,
+  // t4code folds waiting threads into Working; this layout wants one plain inbox row.
+  hasPendingApprovals: false,
+  hasPendingUserInput: false,
+}));
 
 describe("buildThreadListV2Items", () => {
   it("starts each shelf where its rows begin and keeps the open thread under a collapsed one", () => {

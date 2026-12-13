@@ -12,6 +12,7 @@ export const MEMORY_PROMPT_CHAR_BUDGET = 24_000;
 
 export class MemoryParseError extends Schema.TaggedError<MemoryParseError>()("MemoryParseError", {
   detail: Schema.String,
+  cause: Schema.optional(Schema.Defect()),
 }) {}
 
 const decodeJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
@@ -76,7 +77,9 @@ export const parseMemoryObservations = Effect.fn("memoryPrompt.parseMemoryObserv
     return yield* new MemoryParseError({ detail: "no JSON array in model output" });
   }
   const value = yield* decodeJson(text.slice(start, end + 1)).pipe(
-    Effect.mapError(() => new MemoryParseError({ detail: "model output is not valid JSON" })),
+    Effect.mapError(
+      (cause) => new MemoryParseError({ detail: "model output is not valid JSON", cause }),
+    ),
   );
   if (!Array.isArray(value)) {
     return yield* new MemoryParseError({ detail: "model output is not a JSON array" });

@@ -27,7 +27,7 @@ export function BotWorkerRows(props: {
   const workers =
     useServerConfigs()
       .get(props.environmentId)
-      ?.settings.bots.find((bot) => bot.projectId === props.projectId)
+      ?.settings?.bots.find((bot) => bot.projectId === props.projectId)
       ?.workers?.filter((worker) => worker.parentThreadId === props.parentThreadId) ?? [];
   const rows = workers.flatMap((worker) => {
     const shell = shells.find(
