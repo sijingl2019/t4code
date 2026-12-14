@@ -121,6 +121,9 @@ async function renderHeader(
             section={section}
             collapsed={false}
             hiddenThreads={[]}
+            onDragProject={undefined}
+            draggedProject={undefined}
+            onDropProject={vi.fn()}
             onToggle={vi.fn()}
             onNewThread={vi.fn()}
             onContextMenu={vi.fn()}
