@@ -455,7 +455,7 @@ export function BranchToolbarBranchSelector({
         stackedThreadToast({
           type: "error",
           title: gt`Failed to copy branch name`,
-          description: toBranchActionErrorMessage(error),
+          description: toBranchActionErrorMessage(error, messages),
         }),
       );
     });
@@ -634,7 +634,10 @@ export function BranchToolbarBranchSelector({
           stackedThreadToast({
             type: "error",
             title: gt`Failed to switch ref.`,
-            description: toBranchActionErrorMessage(squashAtomCommandFailure(checkoutResult)),
+            description: toBranchActionErrorMessage(
+              squashAtomCommandFailure(checkoutResult),
+              messages,
+            ),
           }),
         );
       }
@@ -687,7 +690,10 @@ export function BranchToolbarBranchSelector({
           stackedThreadToast({
             type: "error",
             title: gt`Failed to create and switch ref.`,
-            description: toBranchActionErrorMessage(squashAtomCommandFailure(createBranchResult)),
+            description: toBranchActionErrorMessage(
+              squashAtomCommandFailure(createBranchResult),
+              messages,
+            ),
           }),
         );
       }
@@ -806,7 +812,10 @@ export function BranchToolbarBranchSelector({
                 stackedThreadToast({
                   type: "error",
                   title: gt`Failed to delete branch.`,
-                  description: toBranchActionErrorMessage(squashAtomCommandFailure(result)),
+                  description: toBranchActionErrorMessage(
+                    squashAtomCommandFailure(result),
+                    messages,
+                  ),
                 }),
               );
             });
@@ -832,7 +841,10 @@ export function BranchToolbarBranchSelector({
                 stackedThreadToast({
                   type: "error",
                   title: gt`Failed to merge branch.`,
-                  description: toBranchActionErrorMessage(squashAtomCommandFailure(result)),
+                  description: toBranchActionErrorMessage(
+                    squashAtomCommandFailure(result),
+                    messages,
+                  ),
                 }),
               );
             });
@@ -862,7 +874,7 @@ export function BranchToolbarBranchSelector({
         stackedThreadToast({
           type: "error",
           title: gt`Failed to rename branch.`,
-          description: toBranchActionErrorMessage(squashAtomCommandFailure(result)),
+          description: toBranchActionErrorMessage(squashAtomCommandFailure(result), messages),
         }),
       );
     });

@@ -22,6 +22,7 @@ export function resolveThreadGlyphState(
       return "monitoring";
     case "approval":
     case "input":
+    case "action":
     case "request":
       return "attention";
     case "failed":

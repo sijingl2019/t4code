@@ -3,6 +3,7 @@ import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environ
 import { planProjectRemoval } from "@t3tools/client-runtime/state/projects";
 import { mapAtomCommandResult, settlePromise } from "@t3tools/client-runtime/state/runtime";
 import type { ProjectIconOverride } from "@t3tools/contracts";
+import { useMessages } from "gt-react";
 import {
   ArchiveIcon,
   ArchiveRestoreIcon,
@@ -291,13 +292,14 @@ function useRemoveBot(group: SidebarProjectSnapshot) {
 
 /** Same removal as Settings → Project → Danger, for the whole group. */
 function useRemoveProjectGroup(group: SidebarProjectSnapshot) {
+  const m = useMessages();
   const threads = useThreadShells();
   const deleteProject = useOrchestrationCommand(projectEnvironment.delete, {
     reportFailure: false,
   });
   return async () => {
     const members = group.memberProjects;
-    if (checkProjectAccess(members, "Failed to remove project")) return;
+    if (checkProjectAccess(members, "Failed to remove project", m)) return;
     const api = readLocalApi();
     if (!api) return;
     const { projectThreads, confirmationMessage } = planProjectRemoval({
@@ -313,7 +315,7 @@ function useRemoveProjectGroup(group: SidebarProjectSnapshot) {
     );
     if (confirmed._tag === "Failure" || !confirmed.value) return;
     for (const member of members) {
-      if (checkProjectAccess([member], "Failed to remove project")) return;
+      if (checkProjectAccess([member], "Failed to remove project", m)) return;
       const result = mapAtomCommandResult(
         await deleteProject({
           environmentId: member.environmentId,
@@ -322,7 +324,7 @@ function useRemoveProjectGroup(group: SidebarProjectSnapshot) {
         () => undefined,
       );
       if (result._tag === "Failure") {
-        reportProjectFailure(`Failed to remove "${member.title}"`, result);
+        reportProjectFailure(`Failed to remove "${member.title}"`, result, m);
         return;
       }
       await cleanupRemovedProjectDrafts(member.environmentId, member.id, projectThreads);

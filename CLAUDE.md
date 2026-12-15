@@ -40,7 +40,7 @@ Rules that keep merges cheap (follow them for every t4code change):
 
 Install note: npmmirror lags npm for some pre-release versions t3code pins, which fails pnpm's
 `minimumReleaseAge` check ("version not present in registry manifest"). Route just those scopes to
-npm in `~/.npmrc`, e.g. `@distilled.cloud:registry=https://registry.npmjs.org/`; `@effect` needs it too (without
+npm in `~/.npmrc`, e.g. `@distilled.cloud:registry=https://registry.npmjs.org/` (also `@generaltranslation`); `@effect` needs it too (without
 it the Windows type checker `@effect/tsgo-win32-x64` is silently skipped and `check` fails).
 Node: use the version in `package.json` `engines` (nvm-windows).
 
@@ -57,7 +57,7 @@ product name "T4 Code"):
 `packages/shared/src/{codexAuthHandoff,providerAuthReturnUrl}.ts`, `scripts/build-desktop-artifact.ts`
 (also: staged package name `t4code` so the default install dir is `%LOCALAPPDATA%\Programs\t4code`, not T3's;
 mac/linux protocol schemes `t4code`; NSIS assisted installer with a choosable install directory;
-`WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT` raised from 80 to 160, the current payload is 143 files (72 are server-compile-cache entries); `apps/desktop/resources/installer.nsh` `customHeader` undefines
+`WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT` raised from 80 to 160, the current payload is 144 files (72 are server-compile-cache entries); `apps/desktop/resources/installer.nsh` `customHeader` undefines
 `allowToChangeInstallationDirectory` after the directory page so reinstalling into the same folder
 keeps shortcuts and the taskbar pin).
 

@@ -5,7 +5,7 @@ import {
   runAtomCommand,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import { msg, useGT } from "gt-react";
+import { msg, useGT, useMessages } from "gt-react";
 import { applyEdits, modify } from "jsonc-parser";
 import { TerminalIcon } from "lucide-react";
 import { useState } from "react";
@@ -16,7 +16,7 @@ import { CommandPaletteResults } from "~/components/CommandPaletteResults";
 import { getProjectFileQueryAtom } from "~/components/files/projectFilesQueryState";
 import { CommandDialog, CommandDialogPopup } from "~/components/ui/command";
 import { toastManager } from "~/components/ui/toast";
-import { m } from "~/i18n/messages";
+import type { MessageResolver } from "~/i18n/messages";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { primaryServerKeybindingsAtom } from "~/state/server";
 import { projectEnvironment } from "~/state/projects";
@@ -52,6 +52,7 @@ async function findInterpreters(
   environmentId: EnvironmentId,
   cwd: string,
   windows: boolean,
+  m: MessageResolver,
 ): Promise<Interpreter[]> {
   const venvs = await Promise.all(
     VENV_DIRS.map(async (dir): Promise<Interpreter | null> => {
@@ -76,7 +77,12 @@ async function findInterpreters(
   return [...venvs.filter((venv) => venv !== null), ...globals];
 }
 
-async function saveInterpreter(environmentId: EnvironmentId, cwd: string, interpreter: string) {
+async function saveInterpreter(
+  environmentId: EnvironmentId,
+  cwd: string,
+  interpreter: string,
+  m: MessageResolver,
+) {
   const current = (await readOptional(environmentId, cwd, VSCODE_SETTINGS_FILE)) ?? "{}\n";
   const contents = applyEdits(
     current,
@@ -116,6 +122,7 @@ export function useVscodeLaunchRunner(input: {
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const gt = useGT();
+  const m = useMessages();
   const { environmentId, cwd, run } = input;
 
   const runScript = (script: VscodeLaunchScript) => {
@@ -125,7 +132,7 @@ export function useVscodeLaunchRunner(input: {
       return;
     }
     const python = script.python;
-    void findInterpreters(environmentId, cwd, python.os === "windows").then((interpreters) => {
+    void findInterpreters(environmentId, cwd, python.os === "windows", m).then((interpreters) => {
       setQuery("");
       setPending({ script, interpreters });
     });
@@ -136,7 +143,7 @@ export function useVscodeLaunchRunner(input: {
     const { script } = pending;
     const python = script.python!;
     setPending(null);
-    void saveInterpreter(environmentId, cwd, interpreter);
+    void saveInterpreter(environmentId, cwd, interpreter, m);
     run({
       ...script,
       command: pythonCommand(interpreter, python.tail, python.os, cwd),

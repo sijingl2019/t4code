@@ -12,7 +12,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
-import { initializeI18n } from "~/i18n/initializeI18n";
+import "~/i18n/initializeI18n";
 import { render } from "../../../test/render";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import { toastManager } from "../ui/toast";
@@ -110,7 +110,6 @@ async function renderHeader(
   group: SidebarProjectSnapshot = baseGroup,
   section: "active" | "settled" = "active",
 ) {
-  initializeI18n();
   return await render(
     // A registry per render: the shared one caches the settings of the previous test.
     <RegistryProvider>
