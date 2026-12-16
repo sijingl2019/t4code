@@ -940,6 +940,51 @@ effectIt.effect(
   },
 );
 
+// t4code
+effectIt.effect("lists an agent's server on Windows", () => {
+  const port = 43_128;
+  const layer = layerScanner.pipe(
+    Layer.provide(
+      Layer.mergeAll(
+        layerNoProc,
+        Layer.succeed(ProcessRunner.ProcessRunner, {
+          run: (input) => {
+            if (input.command === "netstat.exe") {
+              return Effect.succeed(
+                processOutput(
+                  input.args.includes("tcpv6")
+                    ? ""
+                    : `  TCP    127.0.0.1:${port}        0.0.0.0:0              LISTENING       4242\r\n`,
+                ),
+              );
+            }
+            return Effect.succeed(
+              processOutput(
+                input.command.endsWith("powershell.exe") ? "4242\t1\t1\tthread-a\tnode dev.js" : "",
+              ),
+            );
+          },
+        }),
+        Layer.succeed(HostProcess.Platform, "win32"),
+        Layer.succeed(HostProcess.Environment, {}),
+        FetchHttpClient.layer,
+      ),
+    ),
+  );
+
+  return Effect.gen(function* () {
+    const scanner = yield* PortScanner.PortDiscovery;
+    scanner.trackAgent();
+    expect(yield* scanner.scan()).toMatchObject([{ pid: 4242, agent: { threadId: "thread-a" } }]);
+  }).pipe(
+    Effect.scoped,
+    Effect.provide(layer),
+    Effect.provideService(WindowsProcessEnvironment.NativeBinding, null),
+    Effect.provideService(WindowsTcpListeners.NativeBinding, null),
+    Effect.provideService(WindowsProcessNames.NativeBinding, null),
+  );
+});
+
 effectIt.effect.each(["linux-proc", "linux-lsof", "darwin", "win32"] as const)(
   "detects per-PID agent servers on %s even across shared ports and refreshes reused PIDs while retained",
   (mode) => {

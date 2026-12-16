@@ -1107,10 +1107,10 @@ export const make = Effect.gen(function* PortDiscoveryMake() {
     // A server an agent started can outlive the agent, so listeners are read while the last scan
     // still found one.
     const agentsPossible =
-      hostPlatform !== "win32" &&
-      (runningAgents > 0 ||
-        agentScanPending ||
-        [...(yield* Ref.get(agentThreadsRef)).values()].some((threadId) => threadId !== null));
+      // t4code: Windows attributes agent servers too.
+      runningAgents > 0 ||
+      agentScanPending ||
+      [...(yield* Ref.get(agentThreadsRef)).values()].some((threadId) => threadId !== null);
     if (terminalOwners.size === 0 && configuredUrls.length === 0 && !agentsPossible) {
       return { discovered: [], configured: new Map() } satisfies WebProbeSnapshot;
     }
@@ -1122,8 +1122,13 @@ export const make = Effect.gen(function* PortDiscoveryMake() {
         processRunner,
         "netstat.exe",
       ).pipe(
-        Effect.map((snapshot) =>
-          snapshot === null ? null : discoveredWindowsListeners(snapshot, terminalOwners),
+        // t4code: agent owners come from each listening process's environment.
+        Effect.flatMap((snapshot) =>
+          snapshot === null
+            ? Effect.succeed(null)
+            : resolveOwners([
+                ...new Set(snapshot.flatMap(({ pid }) => (pid === null ? [] : [pid]))),
+              ]).pipe(Effect.map((owners) => discoveredWindowsListeners(snapshot, owners))),
         ),
         Effect.catchTags({
           ProcessSpawnError: recoverWindowsProbeFailure,

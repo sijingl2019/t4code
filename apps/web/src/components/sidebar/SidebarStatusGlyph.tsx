@@ -68,7 +68,7 @@ const BADGE_CLASS_NAMES: Record<SidebarGlyphState, string> = {
 };
 
 /**
- * An agent icon with its state on the bottom-right corner, half the icon's height. Without an icon
+ * An agent icon with its state on the bottom-left corner, half the icon's height. Without an icon
  * the state stands alone.
  */
 export function SidebarAgentStatus(props: {
@@ -90,7 +90,7 @@ export function SidebarAgentStatus(props: {
         data-status-badge={state}
         className={cn(
           // Above the agent icon, which stacks at z-30.
-          "absolute -right-0.5 -bottom-px z-40 flex aspect-square h-1/2 items-center justify-center rounded-full",
+          "absolute -bottom-px -left-0.5 z-40 flex aspect-square h-1/2 items-center justify-center rounded-full",
           BADGE_CLASS_NAMES[state],
         )}
       >

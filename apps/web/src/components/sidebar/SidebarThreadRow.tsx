@@ -298,28 +298,34 @@ export function SidebarProviderStack(props: {
       badgeClassName={props.status ? "top-[-0.1875rem] bottom-auto" : ""}
       size="compact"
       iconClassName="opacity-60"
+      // t4code: above the older icons, so its instance badge is not covered.
+      className="z-31"
     />
   );
   const icons = (
     <span className="inline-flex shrink-0 items-center">
-      {stack.slice(0, -1).map((entry) => {
-        return (
-          <ProviderInstanceIcon
-            key={entry.instanceId}
-            // The next icon overlaps this one. The mask cuts a circle around that icon's whole box
-            // out of it, in rem so the cut follows the interface font size.
-            // t4code: the cut is narrower and the icon keeps its color, so each agent stays readable.
-            className="-mr-1 [mask-image:radial-gradient(circle_at_1.125rem_50%,transparent_0.5rem,black_0.53125rem)]"
-            driverKind={entry.driverKind}
-            displayName={entry.displayName}
-            acpRegistryAgentId={entry.acpRegistryAgentId}
-            acpRegistryIconUrl={entry.acpRegistryIconUrl}
-            size="compact"
-            iconClassName="opacity-60"
-          />
-        );
-      })}
+      {/* t4code: current first, then older ones to its right. */}
       {current}
+      {stack
+        .slice(0, -1)
+        .toReversed()
+        .map((entry) => {
+          return (
+            <ProviderInstanceIcon
+              key={entry.instanceId}
+              // The previous icon overlaps this one. The mask cuts a circle around that icon's whole
+              // box out of it, in rem so the cut follows the interface font size.
+              // t4code: the cut is narrower and the icon keeps its color, so each agent stays readable.
+              className="-ml-1 [mask-image:radial-gradient(circle_at_-0.25rem_50%,transparent_0.5rem,black_0.53125rem)]"
+              driverKind={entry.driverKind}
+              displayName={entry.displayName}
+              acpRegistryAgentId={entry.acpRegistryAgentId}
+              acpRegistryIconUrl={entry.acpRegistryIconUrl}
+              size="compact"
+              iconClassName="opacity-60"
+            />
+          );
+        })}
     </span>
   );
   return props.status ? (

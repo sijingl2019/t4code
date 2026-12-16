@@ -189,6 +189,9 @@ Features:
 - "Open Issue" row under "Open in" in the thread details panel for auto-dev threads: the link is read
   from the opening prompt's `链接:` line (`apps/web/src/issues/AutoDevIssueButton.tsx`), passed as
   `issueUrl` from `ChatView.tsx` into `chat/ThreadDetailsPanel.tsx` (lines marked `t4code`).
+- Agent servers on Windows: the Servers list also shows servers an agent started (upstream's Windows scan attributes
+  terminal owners only and uses agent owners just to keep sessions alive): the `win32` branch of `scanUnlocked` in
+  `apps/server/src/preview/PortScanner.ts`, lines marked `t4code`.
 - Action terminals: every Action (project script or launch.json config) opens in its own terminal tab, never a
   split (upstream pairs two Actions side by side), and a rerun restarts that same terminal. Ownership is kept in
   `localStorage` (`lib/actionTerminal.ts`) and dropped on close (`useThreadTerminalActions.ts`); lines marked
@@ -320,7 +323,7 @@ Features:
   read. A provider-native subagent has no run, so its failed state (and running, while the parent's own run is
   active) is known only from the parent's detail: loaded while the parent is open, and for running-only rows also
   while the parent runs.
-- Status badge (states after Orca's `AgentStateDot`) on the bottom-right corner of the agent icon, half its
+- Status badge (states after Orca's `AgentStateDot`) on the bottom-left corner of the agent icon, half its
   height, on folder thread rows, subagent rows and bot worker rows (`SidebarAgentStatus` in
   `sidebar/SidebarStatusGlyph{.tsx,.logic.ts}`; the full-size glyph stands in when there is no icon); a finished thread
   keeps its check after it is read. The provider instance badge moves to the top corner. `SidebarThreadRow.tsx` also
@@ -328,7 +331,7 @@ Features:
   marked `t4code`). Tree lines of folder rows drop from the agent icon's middle (`ms-[42px]`);
   each subagent and worker row draws its own elbow, with no trunk joining siblings.
 - Agent icon before the title on one-line and folder thread rows (the card layout keeps its own "agents" item): one
-  overlapping icon per agent the thread used, current last, deduplicated by agent rather than provider instance
+  overlapping icon per agent the thread used, current first (leftmost), deduplicated by agent rather than provider instance
   (`sidebar/sidebarAgentStack.ts`, `SidebarProviderStack` in `SidebarThreadRow.tsx`, lines marked `t4code`).
 - Grouped `@` list: headers Bots / Chats / Machines / Models / Projects / Files
   (`chat/composerMenuGroups.ts`). Bots (their home projects, listed before anything is typed) are built in
