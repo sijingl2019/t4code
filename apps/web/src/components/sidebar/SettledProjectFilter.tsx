@@ -30,9 +30,9 @@ export function SettledProjectFilter(props: {
           value={selected?.projectKey ?? ALL}
           onValueChange={(value: string) => props.onChange(value === ALL ? null : value)}
         >
-          <MenuRadioItem value={ALL}>{gt`All projects`}</MenuRadioItem>
+          <MenuRadioItem value={ALL} closeOnClick>{gt`All projects`}</MenuRadioItem>
           {props.projects.map((project) => (
-            <MenuRadioItem key={project.projectKey} value={project.projectKey}>
+            <MenuRadioItem key={project.projectKey} value={project.projectKey} closeOnClick>
               <span className="block max-w-56 truncate">{project.displayName}</span>
             </MenuRadioItem>
           ))}
