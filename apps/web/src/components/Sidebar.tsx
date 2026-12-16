@@ -303,6 +303,7 @@ import {
   useDraftTerminalLabels,
   useSidebarDrafts,
 } from "./sidebar/SidebarDraftBlock";
+import { SettledProjectFilter } from "./sidebar/SettledProjectFilter"; // t4code
 import {
   SidebarProjectFolderHeader,
   sidebarFolderRowId,
@@ -526,6 +527,7 @@ function openThreadFolders<
 function useSidebarThreads(input: {
   readonly projectScopeKey: string | null;
   readonly scopedProjectKeys: ReadonlySet<string> | null;
+  readonly projectGroups: readonly SidebarProjectSnapshot[]; // t4code
   readonly serverConfigs: ReadonlyMap<EnvironmentId, EnvironmentServerConfig>;
   readonly connectedEnvironmentIds: readonly EnvironmentId[];
   readonly optimisticDrop: SidebarOptimisticDrop | null;
@@ -596,18 +598,26 @@ function useSidebarThreads(input: {
   const [projectsExpanded, setProjectsExpanded] = useProjectsShelfExpanded(); // t4code
   const setProjectExpanded = useUiStateStore((store) => store.setProjectExpanded);
   const [showAllFolderKeys, setShowAllFolderKeys] = useState<ReadonlySet<string>>(() => new Set());
+  // t4code: the Settled shelf's own project filter; null lists every project.
+  const [settledFilterKey, setSettledFilterKey] = useState<string | null>(null);
+  const settledFilterGroup = input.projectGroups.find(
+    (group) => group.projectKey === settledFilterKey,
+  );
+  const settledFilterRefs = settledFilterGroup
+    ? new Set(
+        settledFilterGroup.memberProjectRefs.map((ref) => `${ref.environmentId}:${ref.projectId}`),
+      )
+    : null;
+  const settledTailKey = `${projectScopeKey}\n${settledFilterKey}`; // t4code
   const [settledTail, setSettledTail] = useState({
-    scopeKey: projectScopeKey,
+    scopeKey: settledTailKey,
     count: THREAD_LIST_SETTLED_INITIAL_COUNT,
   });
-  if (settledTail.scopeKey !== projectScopeKey) {
-    setSettledTail({ scopeKey: projectScopeKey, count: THREAD_LIST_SETTLED_INITIAL_COUNT });
+  if (settledTail.scopeKey !== settledTailKey) {
+    setSettledTail({ scopeKey: settledTailKey, count: THREAD_LIST_SETTLED_INITIAL_COUNT });
   }
-  const [, setSettledCollapsedProjectKeys] = useState<ReadonlySet<string>>(() => new Set());
   const settledVisibleCount =
-    settledTail.scopeKey === projectScopeKey
-      ? settledTail.count
-      : THREAD_LIST_SETTLED_INITIAL_COUNT;
+    settledTail.scopeKey === settledTailKey ? settledTail.count : THREAD_LIST_SETTLED_INITIAL_COUNT;
 
   const partition = partitionSidebarThreads({
     threads,
@@ -627,7 +637,7 @@ function useSidebarThreads(input: {
   const olderSettledShelf = useOlderSettledShelf({
     scopes: resolveOlderSettledScopes({
       environmentIds: [...serverConfigs.keys()],
-      scopedProjectKeys,
+      scopedProjectKeys: settledFilterRefs ?? scopedProjectKeys, // t4code
     }),
     expanded: settledShelfExpanded,
     visibleCount: settledVisibleCount,
@@ -635,7 +645,13 @@ function useSidebarThreads(input: {
   const shelves = deriveThreadListShelves({
     workingThreads,
     snoozedThreads,
-    settledThreads,
+    // t4code
+    settledThreads:
+      settledFilterRefs === null
+        ? settledThreads
+        : settledThreads.filter((thread) =>
+            settledFilterRefs.has(`${thread.environmentId}:${thread.projectId}`),
+          ),
     workingShelfExpanded,
     snoozedShelfExpanded,
     settledShelfExpanded,
@@ -656,6 +672,23 @@ function useSidebarThreads(input: {
     visibleSnoozedThreads,
     visibleWorkingThreads,
   } = shelves;
+  // t4code: the filter offers the projects with settled threads, loaded or not.
+  const settledRefs = new Set(
+    settledThreads.map((thread) => `${thread.environmentId}:${thread.projectId}`),
+  );
+  for (const [environmentId, { older }] of olderSettledShelf.environments) {
+    for (const [projectId, count] of older?.counts ?? []) {
+      const ref = `${environmentId}:${projectId}`;
+      if (count > 0 && (scopedProjectKeys?.has(ref) ?? true)) settledRefs.add(ref);
+    }
+  }
+  const settledFilterProjects = input.projectGroups.filter(
+    (group) =>
+      group === settledFilterGroup ||
+      group.memberProjectRefs.some((ref) =>
+        settledRefs.has(`${ref.environmentId}:${ref.projectId}`),
+      ),
+  );
   const foldersFor = (
     threads: readonly EnvironmentThreadShell[],
     keepFolder: (group: SidebarProjectSnapshot) => boolean,
@@ -699,9 +732,6 @@ function useSidebarThreads(input: {
         ? runningCollapsedProjectKeys.has(group.projectKey)
         : !resolveProjectExpanded(projectExpandedById, sidebarFolderExpansionKeys(group)),
   );
-  // t4code: the header's icon stack lists every project with settled threads, shelf open or not.
-  const settledProjectFolders = null;
-  const settledHeaderProjects = undefined;
   const allProjectFoldersCollapsed =
     projectFolders !== null &&
     projectFolders.length > 0 &&
@@ -760,6 +790,12 @@ function useSidebarThreads(input: {
       })),
     settledShelfExpanded,
     toggleSettledShelf: () => setSettledShelfExpanded((value) => !value),
+    settledFilterKey: settledFilterGroup?.projectKey ?? null, // t4code
+    settledFilterProjects, // t4code
+    filterSettled: (projectKey: string | null) => {
+      setSettledFilterKey(projectKey);
+      setSettledShelfExpanded(true);
+    },
     snoozedShelfExpanded,
     toggleSnoozedShelf: () => setSnoozedShelfExpanded((value) => !value),
     workingShelfExpanded,
@@ -781,25 +817,12 @@ function useSidebarThreads(input: {
         setProjectExpanded(keys, !resolveProjectExpanded(projectExpandedById, keys));
       }
     },
-    toggleSettledProjectFolder: (group: SidebarProjectSnapshot) => {
-      setSettledCollapsedProjectKeys((current) => {
-        const next = new Set(current);
-        if (next.has(group.projectKey)) {
-          next.delete(group.projectKey);
-        } else {
-          next.add(group.projectKey);
-        }
-        return next;
-      });
-    },
     toggleProjectFolderShowAll: (projectKey: string) =>
       setShowAllFolderKeys((current) => {
         const next = new Set(current);
         if (!next.delete(projectKey)) next.add(projectKey);
         return next;
       }),
-    settledProjectFolders,
-    settledHeaderProjects, // t4code
     renderedSettledThreads,
     visibleSnoozedThreads,
     visibleWorkingThreads,
@@ -1564,6 +1587,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     showMoreSettled,
     settledShelfExpanded,
     toggleSettledShelf,
+    settledFilterKey, // t4code
+    settledFilterProjects, // t4code
+    filterSettled, // t4code
     snoozedShelfExpanded,
     toggleSnoozedShelf,
     workingShelfExpanded,
@@ -1578,9 +1604,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     projectsExpanded, // t4code
     setProjectsExpanded, // t4code
     toggleProjectFolder,
-    toggleSettledProjectFolder,
-    settledProjectFolders,
-    settledHeaderProjects, // t4code
     toggleProjectFolderShowAll,
     renderedSettledThreads,
     visibleSnoozedThreads,
@@ -1597,6 +1620,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   } = useSidebarThreads({
     projectScopeKey,
     scopedProjectKeys,
+    projectGroups, // t4code
     serverConfigs,
     connectedEnvironmentIds,
     optimisticDrop,
@@ -4335,9 +4359,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           ? "active"
                           : item.marker === "settled-header"
                             ? "archived"
-                            : item.marker === "settled-placeholder"
-                              ? "settled"
-                              : null;
+                            : null;
                       // t4code: bot folders lead the active folders, under the Bots shelf.
                       const isBotFolder = (folder: { group: SidebarProjectSnapshot }) =>
                         botProjectKeys.has(`${folder.group.environmentId}:${folder.group.id}`);
@@ -4386,9 +4408,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             ? archivedShelfExpanded
                               ? archivedFolders
                               : openThreadFolders(archivedFolders, openThreadKey)
-                            : folderSection === "settled"
-                              ? settledProjectFolders
-                              : null;
+                            : null;
                       if (folderSection !== null && folderGroups !== null) {
                         for (const folder of folderGroups) {
                           if (
@@ -4419,30 +4439,22 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               section={folderSection}
                               collapsed={folder.collapsed}
                               hiddenThreads={folder.hiddenThreads}
-                              onDragProject={
-                                manualProjectOrder && folderSection !== "settled" // t4code
-                                  ? setDraggedProjectKey
-                                  : undefined
-                              }
+                              onDragProject={manualProjectOrder ? setDraggedProjectKey : undefined}
                               draggedProject={draggedProject}
                               onDropProject={dropProject}
                               onToggle={
                                 // t4code: the open thread's folder in a closed section opens the section.
-                                folderSection === "settled"
-                                  ? settledShelfExpanded
-                                    ? toggleSettledProjectFolder
-                                    : toggleSettledShelf
-                                  : folderSection === "archived"
-                                    ? archivedShelfExpanded
+                                folderSection === "archived"
+                                  ? archivedShelfExpanded
+                                    ? toggleProjectFolder
+                                    : toggleArchivedShelf
+                                  : isBotFolder(folder)
+                                    ? botsExpanded
                                       ? toggleProjectFolder
-                                      : toggleArchivedShelf
-                                    : isBotFolder(folder)
-                                      ? botsExpanded
-                                        ? toggleProjectFolder
-                                        : () => setBotsExpanded(true)
-                                      : projectsExpanded
-                                        ? toggleProjectFolder
-                                        : () => setProjectsExpanded(true)
+                                      : () => setBotsExpanded(true)
+                                    : projectsExpanded
+                                      ? toggleProjectFolder
+                                      : () => setProjectsExpanded(true)
                               }
                               onNewThread={startThreadInProjectFolder}
                               onContextMenu={handleProjectFolderContextMenu}
@@ -4450,13 +4462,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             />,
                           );
                           for (const thread of folder.threads) {
-                            items.push(
-                              renderThreadRow(
-                                thread,
-                                folderSection === "settled" ? "settled" : "active",
-                                folderRow,
-                              ),
-                            );
+                            items.push(renderThreadRow(thread, "active", folderRow));
                             items.push(renderSubagentRows(thread, true)); // t4code
                             // t4code: a bot chat's workers hang under it.
                             if (isBotFolder(folder)) {
@@ -4519,9 +4525,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           ); // t4code
                         }
                         if (item.marker === "active-placeholder") continue;
-                        if (item.marker === "settled-placeholder" && folderGroups.length > 0) {
-                          continue;
-                        }
                       }
                       switch (item.marker) {
                         case "pinned-header":
@@ -4606,7 +4609,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               )}
                               label={gt({ context: "sidebar section" })`Settled`}
                               count={settledCount}
-                              projects={settledHeaderProjects} // t4code
+                              filter={
+                                <SettledProjectFilter
+                                  projects={settledFilterProjects}
+                                  value={settledFilterKey}
+                                  onChange={filterSettled}
+                                />
+                              } // t4code
                               dragging={from !== null}
                               isDropTarget={dragTargetSection === "settled"}
                               toggle={{
@@ -4638,9 +4647,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     }
                     return items;
                   })()}
-                  {settledProjectFolders === null &&
-                  settledShelfExpanded &&
-                  hiddenSettledCount > 0 ? (
+                  {settledShelfExpanded && hiddenSettledCount > 0 ? (
                     <li className="list-none">
                       <button
                         type="button"

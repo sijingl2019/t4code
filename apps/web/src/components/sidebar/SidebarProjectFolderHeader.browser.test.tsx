@@ -106,10 +106,7 @@ function setup(overrides: Partial<ServerSettings> = {}, options: { permitted?: b
   state.pendingPull = null;
 }
 
-async function renderHeader(
-  group: SidebarProjectSnapshot = baseGroup,
-  section: "active" | "settled" = "active",
-) {
+async function renderHeader(group: SidebarProjectSnapshot = baseGroup) {
   return await render(
     // A registry per render: the shared one caches the settings of the previous test.
     <RegistryProvider>
@@ -117,7 +114,7 @@ async function renderHeader(
         <ul>
           <SidebarProjectFolderHeader
             group={group}
-            section={section}
+            section="active"
             collapsed={false}
             hiddenThreads={[]}
             onDragProject={undefined}
@@ -135,17 +132,6 @@ async function renderHeader(
 }
 
 describe("SidebarProjectFolderHeader", () => {
-  it("shows project actions on the active folder but not on the settled one", async () => {
-    setup();
-    await using active = await renderHeader();
-    await expect
-      .element(active.getByRole("button", { name: "More actions for hos-platform" }))
-      .toBeVisible();
-    await active.unmount();
-    await using settled = await renderHeader(baseGroup, "settled");
-    await expect.element(settled.getByRole("button")).toHaveAccessibleName("hos-platform");
-  });
-
   it("hides the pull issues button when the project has no ONES binding", async () => {
     setup();
     await using screen = await renderHeader();

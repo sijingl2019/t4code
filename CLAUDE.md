@@ -137,13 +137,12 @@ Features:
 - Sidebar project folder "…" menu (Pin / Edit / Link Issues / Open in File Explorer / Open in <the thread panel's preferred editor> / Archive / Remove) in place of
   the collapse chevron, with an Edit project dialog (name, icon, ONES projects, link to full settings):
   `components/sidebar/ProjectFolderMenu.tsx`, mounted in `SidebarProjectFolderHeader.tsx`
-  (`onOpenSettings` passed from `Sidebar.tsx`). Folders in the Settled shelf show none of the row buttons
-  (`showActions`); right-click still opens upstream's menu.
-- Settled shelf by project: in folder mode it lists every project with settled threads (unloaded ones too) in project
-  order, 6 threads each, and each folder pages itself (`sidebar/SettledFolderMore.tsx`, `sidebar/settledFolders.ts`;
-  `settledProjectFolders` in `Sidebar.tsx`, marked `t4code`). Upstream pages the whole shelf by settle time.
-  **Not wired since the 2026-12-10 upstream merge** (`settledProjectFolders` is `null`), pending a rebuild.
-- A closed sidebar section (Bots, Projects, Archived, Settled) still shows the open thread under its project, even when
+  (`onOpenSettings` passed from `Sidebar.tsx`).
+- Settled shelf project filter: a dropdown before the Settled count (`sidebar/SettledProjectFilter.tsx`, default all,
+  not persisted; `settledFilterKey` in `Sidebar.tsx`, `filter` prop in `sidebar/SidebarListMarkers.tsx`, marked
+  `t4code`). It narrows the loaded rows, the count and the older-settled page scopes. The shelf is otherwise upstream's
+  flat list.
+- A closed sidebar section (Bots, Projects, Archived) still shows the open thread under its project, even when
   that folder is collapsed (`openThreadFolders` in `Sidebar.tsx`); clicking that folder opens the section.
 - Tray icon (Windows/Linux) with Show App / Settings / Quit; closing the main window hides it to the
   tray instead of quitting: `apps/desktop/src/window/DesktopTray.ts`, created in

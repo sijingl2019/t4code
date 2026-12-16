@@ -43,7 +43,7 @@ const FOLDER_DOT_LABEL = {
   working: msg({ context: "project folder status, read after its name" })`, working`,
 } as const;
 
-export type SidebarProjectFolderSection = "active" | "archived" | "settled";
+export type SidebarProjectFolderSection = "active" | "archived";
 
 function folderSection(group: SidebarProjectSnapshot) {
   return group.archived ? "archived" : group.pinned ? "pinned" : "open";
@@ -67,8 +67,6 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
   section: SidebarProjectFolderSection;
   collapsed: boolean;
   hiddenThreads: readonly EnvironmentThreadShell[];
-  /** Settled threads not loaded yet; the closed folder's count includes them. */
-  unloadedCount?: number; // t4code
   onDragProject: ((key: string | null) => void) | undefined;
   draggedProject: SidebarProjectSnapshot | undefined;
   onDropProject: (group: SidebarProjectSnapshot) => void;
@@ -98,14 +96,10 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
   // t4code: unbound projects get a "Link trackers" button in the issue button's place.
   const settings = useServerConfigs().get(group.environmentId)?.settings;
   const bot = botForProject(settings?.bots, group.id); // t4code
-  // t4code: the project's own folder above carries the actions; a settled one only groups history.
-  const showActions = section !== "settled";
-  const showIssueBinding = showActions && !bot && hasIssueBinding;
-  const canLinkTracker =
-    showActions && !bot && !hasIssueBinding && linkableIssueTrackers(settings).length > 0;
+  const showIssueBinding = !bot && hasIssueBinding;
+  const canLinkTracker = !bot && !hasIssueBinding && linkableIssueTrackers(settings).length > 0;
   const [linkOpen, setLinkOpen] = useState(false);
   const hasHiddenThreads = hiddenThreads.length > 0;
-  const hiddenCount = hiddenThreads.length + (props.unloadedCount ?? 0); // t4code
   const dot = hasHiddenThreads
     ? resolveSidebarFolderDot(
         hiddenThreads.map((thread) => ({
@@ -193,90 +187,86 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
             <span className="sr-only">{m(FOLDER_DOT_LABEL[dot])}</span>
           </span>
         ) : null}
-        {collapsed && hiddenCount > 0 ? (
+        {collapsed && hiddenThreads.length > 0 ? (
           <span className="shrink-0 text-xs tabular-nums text-sidebar-muted-foreground">
-            {hiddenCount}
+            {hiddenThreads.length}
           </span>
         ) : null}
         {/* Room for the always-visible buttons that sit over this slot. */}
-        {showActions ? (
-          <span
-            aria-hidden
-            className={cn(
-              "shrink-0",
-              showIssueBinding ? "w-24" : canLinkTracker || bot ? "w-18" : "w-12",
-            )}
-          />
-        ) : null}
+        <span
+          aria-hidden
+          className={cn(
+            "shrink-0",
+            showIssueBinding ? "w-24" : canLinkTracker || bot ? "w-18" : "w-12",
+          )}
+        />
       </button>
       {/* Always visible, on the same line as the project name. */}
-      {showActions ? (
-        <span className="absolute inset-y-0 right-1 flex items-center">
-          {showIssueBinding ? (
-            <>
-              <PullProjectIssuesButton
-                environmentId={group.environmentId}
-                projectId={group.id}
-                projectName={group.displayName}
-              />
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      size="icon-xs"
-                      variant="ghost-muted"
-                      aria-label={`New thread from an issue in ${group.displayName}`}
-                      onClick={() => setIssuePickerOpen(true)}
-                    />
-                  }
-                >
-                  <TicketIcon aria-hidden />
-                </TooltipTrigger>
-                <TooltipPopup>New thread from an issue</TooltipPopup>
-              </Tooltip>
-            </>
-          ) : null}
-          {canLinkTracker ? (
+      <span className="absolute inset-y-0 right-1 flex items-center">
+        {showIssueBinding ? (
+          <>
+            <PullProjectIssuesButton
+              environmentId={group.environmentId}
+              projectId={group.id}
+              projectName={group.displayName}
+            />
             <Tooltip>
               <TooltipTrigger
                 render={
                   <Button
                     size="icon-xs"
                     variant="ghost-muted"
-                    aria-label={`Link trackers to ${group.displayName}`}
-                    onClick={() => setLinkOpen(true)}
+                    aria-label={`New thread from an issue in ${group.displayName}`}
+                    onClick={() => setIssuePickerOpen(true)}
                   />
                 }
               >
-                <LinkIcon aria-hidden />
+                <TicketIcon aria-hidden />
               </TooltipTrigger>
-              <TooltipPopup>Link trackers</TooltipPopup>
+              <TooltipPopup>New thread from an issue</TooltipPopup>
             </Tooltip>
-          ) : null}
-          {bot ? <BotPageButton botId={bot.id} name={bot.name} /> : null /* t4code */}
-          <ProjectFolderMenu group={group} onOpenSettings={props.onOpenSettings} />
-          <SharedTooltipTrigger
-            render={
-              <Button
-                data-sidebar-action-for={rowId}
-                size="icon-xs"
-                variant="ghost-muted"
-                aria-label={gt`New thread in ${{ project: group.displayName }}`}
-                onClick={() => props.onNewThread(group)}
-              />
-            }
-            label={
-              <>
-                <T>
-                  New thread in <Var>{group.displayName}</Var>
-                </T>
-              </>
-            }
-          >
-            <PlusIcon aria-hidden />
-          </SharedTooltipTrigger>
-        </span>
-      ) : null}
+          </>
+        ) : null}
+        {canLinkTracker ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  size="icon-xs"
+                  variant="ghost-muted"
+                  aria-label={`Link trackers to ${group.displayName}`}
+                  onClick={() => setLinkOpen(true)}
+                />
+              }
+            >
+              <LinkIcon aria-hidden />
+            </TooltipTrigger>
+            <TooltipPopup>Link trackers</TooltipPopup>
+          </Tooltip>
+        ) : null}
+        {bot ? <BotPageButton botId={bot.id} name={bot.name} /> : null /* t4code */}
+        <ProjectFolderMenu group={group} onOpenSettings={props.onOpenSettings} />
+        <SharedTooltipTrigger
+          render={
+            <Button
+              data-sidebar-action-for={rowId}
+              size="icon-xs"
+              variant="ghost-muted"
+              aria-label={gt`New thread in ${{ project: group.displayName }}`}
+              onClick={() => props.onNewThread(group)}
+            />
+          }
+          label={
+            <>
+              <T>
+                New thread in <Var>{group.displayName}</Var>
+              </T>
+            </>
+          }
+        >
+          <PlusIcon aria-hidden />
+        </SharedTooltipTrigger>
+      </span>
       {showIssueBinding ? (
         <OnesIssuePickerDialog
           open={issuePickerOpen}
