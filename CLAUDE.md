@@ -142,6 +142,9 @@ Features:
   not persisted; `settledFilterKey` in `Sidebar.tsx`, `filter` prop in `sidebar/SidebarListMarkers.tsx`, marked
   `t4code`). It narrows the loaded rows, the count and the older-settled page scopes. The shelf is otherwise upstream's
   flat list.
+- Project order ignores older settled threads (`apps/web/src/state/projectActivityThreads.ts`, used in
+  `hooks/useSidebarProjectGroups.ts` and `CommandPaletteLookups.ts`, marked `t4code`): opening the Settled shelf loads
+  them, which upstream lets reorder the projects.
 - A closed sidebar section (Bots, Projects, Archived) still shows the open thread under its project, even when
   that folder is collapsed (`openThreadFolders` in `Sidebar.tsx`); clicking that folder opens the section.
 - Tray icon (Windows/Linux) with Show App / Settings / Quit; closing the main window hides it to the
@@ -169,7 +172,8 @@ Features:
   project only while it has active threads.
 - Running-only thread filter: a header toggle next to the project filter in `Sidebar.tsx` (`runningOnly`,
   marked `t4code`) keeps only threads with an active runtime or waiting on approval/input/a sub-thread/background
-  work, and hides empty folders.
+  work, and hides empty folders. It opens the Bots, Projects and Archived sections while on (`useFilteredExpanded`);
+  turning it off restores their stored state.
 - Working shelf also folds threads waiting on approval, input, or a sub-thread (`isThreadWaiting` /
   `isThreadInWorkingShelf` in `client-runtime/src/state/threadInbox.ts`, used by web `Sidebar.tsx` and mobile
   `threadListV2.ts`); upstream returns them to the inbox. The list itself is now split by `partitionThreadList`

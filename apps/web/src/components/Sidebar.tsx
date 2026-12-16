@@ -523,6 +523,17 @@ function openThreadFolders<
   });
 }
 
+// t4code: running-only opens every section without touching its stored state, so turning the filter
+// off restores it. A section closed while filtering opens again the next time the filter turns on.
+function useFilteredExpanded(
+  stored: ReturnType<typeof useProjectsShelfExpanded>,
+  runningOnly: boolean,
+): ReturnType<typeof useProjectsShelfExpanded> {
+  const [expanded, setExpanded] = useState(true);
+  if (!runningOnly && !expanded) setExpanded(true);
+  return runningOnly ? [expanded, setExpanded] : stored;
+}
+
 // Separate hooks cache maps independently of later Sidebar hooks and preserve dnd-kit inputs.
 function useSidebarThreads(input: {
   readonly projectScopeKey: string | null;
@@ -593,9 +604,15 @@ function useSidebarThreads(input: {
   );
   // Shared with the old per-project sidebar, so folders keep their open state.
   const projectExpandedById = useUiStateStore((store) => store.projectExpandedById);
-  const [archivedShelfExpanded, setArchivedShelfExpanded] = useArchivedShelfExpanded(); // t4code
-  const [botsExpanded, setBotsExpanded] = useBotsShelfExpanded(); // t4code
-  const [projectsExpanded, setProjectsExpanded] = useProjectsShelfExpanded(); // t4code
+  const [archivedShelfExpanded, setArchivedShelfExpanded] = useFilteredExpanded(
+    useArchivedShelfExpanded(),
+    runningOnly,
+  ); // t4code
+  const [botsExpanded, setBotsExpanded] = useFilteredExpanded(useBotsShelfExpanded(), runningOnly); // t4code
+  const [projectsExpanded, setProjectsExpanded] = useFilteredExpanded(
+    useProjectsShelfExpanded(),
+    runningOnly,
+  ); // t4code
   const setProjectExpanded = useUiStateStore((store) => store.setProjectExpanded);
   const [showAllFolderKeys, setShowAllFolderKeys] = useState<ReadonlySet<string>>(() => new Set());
   // t4code: the Settled shelf's own project filter; null lists every project.
