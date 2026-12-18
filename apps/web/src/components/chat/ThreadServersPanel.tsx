@@ -14,8 +14,8 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { isLoopbackHost } from "@t3tools/shared/preview";
-import { T, useGT, Var } from "gt-react";
-import { m } from "~/i18n/messages";
+import { useMessages, T, useGT, Var } from "gt-react";
+
 import {
   CableIcon,
   GlobeIcon,
@@ -108,6 +108,7 @@ function RestartServerButton(props: {
 }
 
 function ThreadServersList(props: ThreadServersPanelProps) {
+  const m = useMessages();
   const gt = useGT();
   // t4code: servers of every thread in the same project, this thread's first.
   const environmentPorts = useDiscoveredPortsState(props.environmentId).servers;
@@ -184,7 +185,7 @@ function ThreadServersList(props: ThreadServersPanelProps) {
       // Starting a forward runs the probe; only a confirmed local environment opens directly.
       const forwarding = forwardable && locality !== "local";
       const url = forwarding
-        ? await forwardPort(props.environmentId, server.port).then(
+        ? await forwardPort(props.environmentId, server.port, m).then(
             (forward) => forwardedUrl(forward, server.url),
             (error: unknown) => {
               reportFailure(gt`Could not forward port ${{ port: server.port }}`, error);
@@ -238,7 +239,7 @@ function ThreadServersList(props: ThreadServersPanelProps) {
     await (
       forwarded
         ? stopPortForward(props.environmentId, server.port)
-        : forwardPort(props.environmentId, server.port)
+        : forwardPort(props.environmentId, server.port, m)
     ).catch((error: unknown) =>
       reportFailure(gt`Could not forward port ${{ port: server.port }}`, error),
     );

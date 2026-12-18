@@ -313,8 +313,9 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   };
 
   return (
+    // Keep room for undo and updates at the minimum sidebar width.
     <SidebarMenu
-      className="relative isolate flex-row items-center"
+      className="relative isolate flex-row items-center @max-[14.5rem]:has-[[data-host-pressure]]:[&_[data-size=icon]]:max-w-6"
       onPointerLeave={hideUtilityCapsule}
       onPointerOver={handleUtilityPointerOver}
       ref={menuRef}
@@ -388,20 +389,26 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
       )}
       <SidebarThreadUndoNotice />
       <SidebarUpdatePill />
+      <SidebarHostPressureWarning />
     </SidebarMenu>
   );
 });
 
-export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
+export const SidebarChromeFooter = memo(function SidebarChromeFooter({
+  isElectron,
+}: {
+  isElectron: boolean;
+}) {
   return (
-    <SidebarFooter>
+    <SidebarFooter className="@container">
       {/* Half the footer's gap: the icon buttons below already have space above their icons. */}
       <div className="-mb-1 flex flex-col gap-2 empty:hidden">
-        <SidebarHostPressureWarning />
         <SidebarProviderUpdatePill />
         <SidebarUpdateArchitectureWarning />
       </div>
-      <SidebarUtilityMenu />
+      <div className={cn(isElectron && "drag-region")}>
+        <SidebarUtilityMenu />
+      </div>
     </SidebarFooter>
   );
 });

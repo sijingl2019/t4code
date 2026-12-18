@@ -3,7 +3,7 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/model
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
 import type { ContextMenuSource, EnvironmentId, ProjectId } from "@t3tools/contracts";
-import { LinkIcon, PlusIcon, TicketIcon } from "lucide-react";
+import { LinkIcon, PinIcon, PlusIcon, TicketIcon } from "lucide-react";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { memo, useState } from "react";
 
@@ -27,6 +27,8 @@ import { botForProject } from "@t3tools/contracts"; // t4code
 import { BotNeedsYouBadge, BotPageButton } from "./SidebarBotsShelf"; // t4code
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
+const PROJECT_DRAG_TYPE = "application/x-t3-project-folder";
+
 const FOLDER_DOT_CLASS_NAME = {
   attention: "bg-warning",
   failed: "bg-error",
@@ -41,7 +43,11 @@ const FOLDER_DOT_LABEL = {
   working: msg({ context: "project folder status, read after its name" })`, working`,
 } as const;
 
-export type SidebarProjectFolderSection = "active" | "archived" | "settled";
+export type SidebarProjectFolderSection = "active" | "archived";
+
+function folderSection(group: SidebarProjectSnapshot) {
+  return group.archived ? "archived" : group.pinned ? "pinned" : "open";
+}
 
 /** The folder's sidebar tree row; its thread rows name it as their parent. */
 export function sidebarFolderRowId(
@@ -61,8 +67,9 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
   section: SidebarProjectFolderSection;
   collapsed: boolean;
   hiddenThreads: readonly EnvironmentThreadShell[];
-  /** Settled threads not loaded yet; the closed folder's count includes them. */
-  unloadedCount?: number; // t4code
+  onDragProject: ((key: string | null) => void) | undefined;
+  draggedProject: SidebarProjectSnapshot | undefined;
+  onDropProject: (group: SidebarProjectSnapshot) => void;
   onToggle: (group: SidebarProjectSnapshot) => void;
   onNewThread: (group: SidebarProjectSnapshot) => void;
   onContextMenu: (
@@ -75,6 +82,13 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
   const gt = useGT();
   const m = useMessages();
   const { group, section, collapsed, hiddenThreads } = props;
+  const [dragOver, setDragOver] = useState(false);
+  const canDrop =
+    props.onDragProject &&
+    props.draggedProject &&
+    props.draggedProject !== group &&
+    folderSection(props.draggedProject) === folderSection(group);
+  if (dragOver && !canDrop) setDragOver(false);
   const rowId = sidebarFolderRowId(group.projectKey, section);
   const localLastVisitedAtById = useUiStateStore((state) => state.threadLastVisitedAtById);
   const hasIssueBinding = useHasIssueBinding(group.environmentId, group.workspaceRoot);
@@ -82,14 +96,10 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
   // t4code: unbound projects get a "Link trackers" button in the issue button's place.
   const settings = useServerConfigs().get(group.environmentId)?.settings;
   const bot = botForProject(settings?.bots, group.id); // t4code
-  // t4code: the project's own folder above carries the actions; a settled one only groups history.
-  const showActions = section !== "settled";
-  const showIssueBinding = showActions && !bot && hasIssueBinding;
-  const canLinkTracker =
-    showActions && !bot && !hasIssueBinding && linkableIssueTrackers(settings).length > 0;
+  const showIssueBinding = !bot && hasIssueBinding;
+  const canLinkTracker = !bot && !hasIssueBinding && linkableIssueTrackers(settings).length > 0;
   const [linkOpen, setLinkOpen] = useState(false);
   const hasHiddenThreads = hiddenThreads.length > 0;
-  const hiddenCount = hiddenThreads.length + (props.unloadedCount ?? 0); // t4code
   const dot = hasHiddenThreads
     ? resolveSidebarFolderDot(
         hiddenThreads.map((thread) => ({
@@ -113,6 +123,34 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
         data-sidebar-row={rowId}
         data-project-folder={group.projectKey}
         aria-expanded={!collapsed}
+        draggable={!!props.onDragProject}
+        onDragStart={(event) => {
+          event.dataTransfer.setData(PROJECT_DRAG_TYPE, "");
+          event.dataTransfer.effectAllowed = "move";
+          props.onDragProject?.(group.projectKey);
+        }}
+        onDragEnd={() => props.onDragProject?.(null)}
+        onDragOver={(event) => {
+          if (!canDrop || !event.dataTransfer.types.includes(PROJECT_DRAG_TYPE)) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "move";
+          setDragOver(true);
+        }}
+        onDragLeave={(event) => {
+          if (
+            event.relatedTarget instanceof Node &&
+            event.currentTarget.contains(event.relatedTarget)
+          )
+            return;
+          setDragOver(false);
+        }}
+        onDrop={(event) => {
+          if (!canDrop || !event.dataTransfer.types.includes(PROJECT_DRAG_TYPE)) return;
+          event.preventDefault();
+          setDragOver(false);
+          props.onDropProject(group);
+        }}
+        data-thread-move-over={dragOver ? "" : undefined}
         onClick={() => props.onToggle(group)}
         onContextMenu={(event) => {
           event.preventDefault();
@@ -122,12 +160,12 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
             contextMenuSourceOf(event),
           );
         }}
-        className="flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-(--control-radius) px-(--sidebar-row-content-inset) text-left outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-thread-move-over:bg-sidebar-row-hover data-thread-move-over:ring-1 data-thread-move-over:ring-inset data-thread-move-over:ring-primary/70"
+        className="flex h-8 w-full cursor-pointer [&[draggable=true]]:cursor-grab items-center gap-2.5 rounded-(--control-radius) px-(--sidebar-row-content-inset) text-left outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-thread-move-over:bg-sidebar-row-hover data-thread-move-over:ring-1 data-thread-move-over:ring-inset data-thread-move-over:ring-primary/70"
       >
         <ProjectFavicon
           project={group}
           fallbackProjects={groupIconFallbacks(group.memberProjects, group)}
-          className="size-4 shrink-0"
+          className="pointer-events-none size-4 shrink-0"
         />
         <span
           className="min-w-0 flex-1 truncate text-sm font-medium text-sidebar-foreground/90"
@@ -137,95 +175,98 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
         </span>
         {/* t4code: a bot's items waiting on you. */}
         <BotNeedsYouBadge count={bot?.needsYou} />
+        {group.pinned ? (
+          <PinIcon
+            aria-label={gt`Pinned`}
+            role="img"
+            className="size-3 shrink-0 text-sidebar-muted-foreground"
+          />
+        ) : null}
         {dot ? (
           <span className={cn("size-1.5 shrink-0 rounded-full", FOLDER_DOT_CLASS_NAME[dot])}>
             <span className="sr-only">{m(FOLDER_DOT_LABEL[dot])}</span>
           </span>
         ) : null}
-        {collapsed && hiddenCount > 0 ? (
+        {collapsed && hiddenThreads.length > 0 ? (
           <span className="shrink-0 text-xs tabular-nums text-sidebar-muted-foreground">
-            {hiddenCount}
+            {hiddenThreads.length}
           </span>
         ) : null}
         {/* Room for the always-visible buttons that sit over this slot. */}
-        {showActions ? (
-          <span
-            aria-hidden
-            className={cn(
-              "shrink-0",
-              showIssueBinding ? "w-24" : canLinkTracker || bot ? "w-18" : "w-12",
-            )}
-          />
-        ) : null}
+        <span
+          aria-hidden
+          className={cn(
+            "shrink-0",
+            showIssueBinding ? "w-24" : canLinkTracker || bot ? "w-18" : "w-12",
+          )}
+        />
       </button>
       {/* Always visible, on the same line as the project name. */}
-      {showActions ? (
-        <span className="absolute inset-y-0 right-1 flex items-center">
-          {showIssueBinding ? (
-            <>
-              <PullProjectIssuesButton
-                environmentId={group.environmentId}
-                projectId={group.id}
-                projectName={group.displayName}
-              />
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      size="icon-xs"
-                      variant="ghost-muted"
-                      aria-label={`New thread from an issue in ${group.displayName}`}
-                      onClick={() => setIssuePickerOpen(true)}
-                    />
-                  }
-                >
-                  <TicketIcon aria-hidden />
-                </TooltipTrigger>
-                <TooltipPopup>New thread from an issue</TooltipPopup>
-              </Tooltip>
-            </>
-          ) : null}
-          {canLinkTracker ? (
+      <span className="absolute inset-y-0 right-1 flex items-center">
+        {showIssueBinding ? (
+          <>
+            <PullProjectIssuesButton
+              environmentId={group.environmentId}
+              projectId={group.id}
+              projectName={group.displayName}
+            />
             <Tooltip>
               <TooltipTrigger
                 render={
                   <Button
                     size="icon-xs"
                     variant="ghost-muted"
-                    aria-label={`Link trackers to ${group.displayName}`}
-                    onClick={() => setLinkOpen(true)}
+                    aria-label={`New thread from an issue in ${group.displayName}`}
+                    onClick={() => setIssuePickerOpen(true)}
                   />
                 }
               >
-                <LinkIcon aria-hidden />
+                <TicketIcon aria-hidden />
               </TooltipTrigger>
-              <TooltipPopup>Link trackers</TooltipPopup>
+              <TooltipPopup>New thread from an issue</TooltipPopup>
             </Tooltip>
-          ) : null}
-          {bot ? <BotPageButton botId={bot.id} name={bot.name} /> : null /* t4code */}
-          <ProjectFolderMenu group={group} onOpenSettings={props.onOpenSettings} />
-          <SharedTooltipTrigger
-            render={
-              <Button
-                data-sidebar-action-for={rowId}
-                size="icon-xs"
-                variant="ghost-muted"
-                aria-label={gt`New thread in ${{ project: group.displayName }}`}
-                onClick={() => props.onNewThread(group)}
-              />
-            }
-            label={
-              <>
-                <T>
-                  New thread in <Var>{group.displayName}</Var>
-                </T>
-              </>
-            }
-          >
-            <PlusIcon aria-hidden />
-          </SharedTooltipTrigger>
-        </span>
-      ) : null}
+          </>
+        ) : null}
+        {canLinkTracker ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  size="icon-xs"
+                  variant="ghost-muted"
+                  aria-label={`Link trackers to ${group.displayName}`}
+                  onClick={() => setLinkOpen(true)}
+                />
+              }
+            >
+              <LinkIcon aria-hidden />
+            </TooltipTrigger>
+            <TooltipPopup>Link trackers</TooltipPopup>
+          </Tooltip>
+        ) : null}
+        {bot ? <BotPageButton botId={bot.id} name={bot.name} /> : null /* t4code */}
+        <ProjectFolderMenu group={group} onOpenSettings={props.onOpenSettings} />
+        <SharedTooltipTrigger
+          render={
+            <Button
+              data-sidebar-action-for={rowId}
+              size="icon-xs"
+              variant="ghost-muted"
+              aria-label={gt`New thread in ${{ project: group.displayName }}`}
+              onClick={() => props.onNewThread(group)}
+            />
+          }
+          label={
+            <>
+              <T>
+                New thread in <Var>{group.displayName}</Var>
+              </T>
+            </>
+          }
+        >
+          <PlusIcon aria-hidden />
+        </SharedTooltipTrigger>
+      </span>
       {showIssueBinding ? (
         <OnesIssuePickerDialog
           open={issuePickerOpen}

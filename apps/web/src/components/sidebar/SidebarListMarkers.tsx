@@ -8,8 +8,6 @@ import {
   sidebarMarkerId,
   type SidebarListMarker,
 } from "../Sidebar.logic";
-import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
-import { ProjectAvatarStack } from "./SidebarBotsShelf";
 import { SIDEBAR_SORTABLE_DRAG_DISABLED } from "./SidebarThreadRow";
 
 function SortableSidebarMarker(props: {
@@ -117,8 +115,8 @@ export function SidebarSectionHeader(props: {
   label: string;
   /** A muted trailing count. */
   count: number;
-  /** t4code: when given, shown as a project icon stack after the chevron instead of the far count. */
-  projects?: readonly SidebarProjectSnapshot[] | undefined;
+  /** t4code: a control before the count, outside the toggle button. */
+  filter?: ReactNode;
   className?: string;
   dragging?: boolean;
   isDropTarget?: boolean;
@@ -136,26 +134,31 @@ export function SidebarSectionHeader(props: {
       data-testid={`sidebar-${props.marker}`}
       className={cn("relative mx-0.5 h-8", props.className)}
     >
-      <CollapsibleSectionHeader
-        data-sidebar-row={`shelf:${shelf}`}
-        onClick={props.toggle.onToggle}
-        expanded={props.toggle.expanded}
-        chevronFirst
-        tone={props.isDropTarget ? "accent" : props.dragging ? "emphasized" : "muted"}
-        data-testid={`sidebar-${shelf}-shelf-toggle`}
-        afterChevron={
-          props.projects ? (
-            <ProjectAvatarStack projects={props.projects} count={props.count} />
-          ) : undefined
-        }
-        accessory={
-          props.projects?.length ? undefined : (
-            <span className="font-normal tabular-nums">{props.count}</span>
-          )
-        }
-      >
-        <span className="text-2xs font-semibold uppercase tracking-wider">{props.label}</span>
-      </CollapsibleSectionHeader>
+      <div className="flex items-center">
+        <CollapsibleSectionHeader
+          data-sidebar-row={`shelf:${shelf}`}
+          onClick={props.toggle.onToggle}
+          expanded={props.toggle.expanded}
+          chevronFirst
+          tone={props.isDropTarget ? "accent" : props.dragging ? "emphasized" : "muted"}
+          data-testid={`sidebar-${shelf}-shelf-toggle`}
+          accessory={
+            props.filter ? undefined : (
+              <span className="font-normal tabular-nums">{props.count}</span>
+            )
+          }
+        >
+          <span className="text-2xs font-semibold uppercase tracking-wider">{props.label}</span>
+        </CollapsibleSectionHeader>
+        {props.filter ? (
+          <>
+            {props.filter}
+            <span className="pe-2 ps-1 text-xs font-medium tabular-nums text-sidebar-muted-foreground">
+              {props.count}
+            </span>
+          </>
+        ) : null}
+      </div>
     </SortableSidebarMarker>
   );
 }

@@ -24,9 +24,10 @@ export interface OnesConnection {
   readonly password: string;
 }
 
-const LIMIT = 500;
+// Newest first, so a cap never hides recent issues (explicit status filters also list done ones).
+const LIMIT = 1000;
 const LIST_QUERY = (user: string, filtered: boolean): string =>
-  `{ tasks(filter: { assign_in: ["${user}"]${filtered ? ', statusCategory_notIn: ["done"]' : ""} }, limit: ${LIMIT}) { uuid number name status{uuid name} project{uuid} descriptionText serverUpdateStamp } }`;
+  `{ tasks(filter: { assign_in: ["${user}"]${filtered ? ', statusCategory_notIn: ["done"]' : ""} }, orderBy: { createTime: DESC }, limit: ${LIMIT}) { uuid number name status{uuid name} project{uuid} descriptionText serverUpdateStamp } }`;
 // The verified query has no status category, so done tasks are also filtered by name.
 const DONE_NAME = /^(?![未待]).*(完成|关闭|取消|已发布|done|closed|resolved)$/i;
 

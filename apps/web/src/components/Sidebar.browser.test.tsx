@@ -777,6 +777,62 @@ describe("sidebar settled pagination", () => {
     await expect.element(moreButton).toBeInTheDocument();
     expect(settledRows()).toBe(35);
   });
+
+  // regression: #55393 one offline environment's failed page blocked revealing rows other environments already loaded
+  it("reveals loaded rows while another environment's page has failed", async () => {
+    const originalShelf = vi.mocked(shelfHooks.useOlderSettledShelf).getMockImplementation()!;
+    using _shelf = vi.spyOn(shelfHooks, "useOlderSettledShelf").mockImplementation((input) => ({
+      ...originalShelf(input),
+      isListed: () => true,
+      failed: true,
+      retry: () => {},
+    }));
+    const activeProject = project("active");
+    const threads = Array.from({ length: 70 }, (_, index) =>
+      makeThreadFixture({
+        environmentId: activeProject.environmentId,
+        projectId: activeProject.id,
+        id: ThreadId.make(`settled-${String(index).padStart(2, "0")}`),
+        title: `Settled thread ${index}`,
+        settledOverride: "settled",
+        settledAt: "2026-01-01T00:00:00.000Z",
+      }),
+    );
+    vi.mocked(useProjects).mockReturnValue([activeProject]);
+    vi.mocked(useQuietThreadShells).mockReturnValue(threads);
+    vi.mocked(useServerConfigs).mockReturnValue(
+      new Map([
+        [
+          activeProject.environmentId,
+          {
+            scratchWorkspaceRoot: null,
+            shellThreadFamilies: false,
+          } as unknown as EnvironmentServerConfig,
+        ],
+      ]),
+    );
+    await using screen = await render(
+      <SidebarProvider>
+        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+      </SidebarProvider>,
+    );
+    const shelf = screen.container.querySelector<HTMLElement>(
+      '[data-sidebar-row="shelf:settled"]',
+    )!;
+    if (shelf.getAttribute("aria-expanded") === "false") await act(() => shelf.click());
+    const settledRows = () =>
+      screen.container.querySelectorAll(
+        '[data-sidebar-parent="shelf:settled"][data-sidebar-row]:not([data-sidebar-row="settled:more"])',
+      ).length;
+    const more = () =>
+      screen.container.querySelector<HTMLButtonElement>('[data-sidebar-row="settled:more"]')!;
+    await expect.poll(() => more()).not.toBeNull();
+    expect(settledRows()).toBe(10);
+
+    await act(() => more().click());
+
+    await expect.poll(settledRows).toBe(35);
+  });
 });
 
 async function useDesktopViewport() {
@@ -1366,137 +1422,6 @@ describe("sidebar thread group collapse", () => {
     await userEvent.click(heading("snoozed"));
     await expect.element(heading("snoozed")).toHaveAttribute("aria-expanded", "true");
     expect(heading("active").getAttribute("aria-expanded")).toBe("true");
-  });
-});
-
-describe("sidebar settled project folders", () => {
-  it("groups settled threads under their project folders", async () => {
-    using stack = new DisposableStack();
-    const previousSettings = getClientSettings();
-    stack.defer(() => __setClientSettingsForTests(previousSettings));
-    __setClientSettingsForTests({
-      ...DEFAULT_CLIENT_SETTINGS,
-      boringSidebarEnabled: true,
-    });
-    const alpha = project("alpha");
-    const beta = project("beta");
-    const threads = [
-      // Newer than everything in beta: one busy project must not push another off the shelf.
-      ...Array.from({ length: 40 }, (_, index) =>
-        makeThreadFixture({
-          environmentId: alpha.environmentId,
-          projectId: alpha.id,
-          id: ThreadId.make(`busy-${index}`),
-          title: `Busy ${index}`,
-          settledOverride: "settled",
-          settledAt: "2026-01-02T00:00:00.000Z",
-        }),
-      ),
-      makeThreadFixture({
-        environmentId: alpha.environmentId,
-        projectId: alpha.id,
-        id: ThreadId.make("settled-alpha"),
-        title: "Alpha settled",
-        settledOverride: "settled",
-        settledAt: "2026-01-01T00:00:00.000Z",
-      }),
-      makeThreadFixture({
-        environmentId: beta.environmentId,
-        projectId: beta.id,
-        id: ThreadId.make("settled-beta"),
-        title: "Beta settled",
-        settledOverride: "settled",
-        settledAt: "2026-01-01T00:00:00.000Z",
-      }),
-    ];
-    vi.mocked(useProjects).mockReturnValue([alpha, beta]);
-    vi.mocked(useQuietThreadShells).mockReturnValue(threads);
-    vi.mocked(useThreadRouteTarget).mockReturnValue(null);
-    vi.mocked(useHandleNewThread).mockReturnValue({
-      activeDraftThread: null,
-      activeThread: null,
-      defaultProjectRef: { environmentId: alpha.environmentId, projectId: alpha.id },
-      defaultProjectFallbackReady: true,
-      handleNewThread: vi.fn().mockResolvedValue(null),
-      routeDraftId: null,
-      routeThreadRef: null,
-    });
-    vi.mocked(useServerConfigs).mockReturnValue(
-      new Map([
-        [
-          alpha.environmentId,
-          {
-            scratchWorkspaceRoot: null,
-            settings: DEFAULT_SERVER_SETTINGS, // t4code
-            shellThreadFamilies: false,
-          } as unknown as EnvironmentServerConfig,
-        ],
-      ]),
-    );
-
-    localStorage.removeItem("t4code:sidebar:projects-expanded");
-    await using screen = await render(
-      <SidebarProvider>
-        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
-      </SidebarProvider>,
-    );
-    const shelf = screen.container.querySelector<HTMLElement>(
-      '[data-sidebar-row="shelf:settled"]',
-    )!;
-    if (shelf.getAttribute("aria-expanded") === "false") await act(() => shelf.click());
-
-    const settledFolders = Array.from(
-      screen.container.querySelectorAll<HTMLElement>(
-        '[data-sidebar-row^="settled-folder:"][aria-expanded]',
-      ),
-    );
-    expect(settledFolders).toHaveLength(2);
-    const alphaFolder = settledFolders.find((folder) => folder.textContent?.includes("alpha"));
-    expect(alphaFolder).toBeDefined();
-    // 6 of alpha's 41, plus beta's one; alpha pages on its own.
-    const rowCount = () => screen.container.querySelectorAll("[data-thread-item]").length;
-    expect(rowCount()).toBe(7);
-    await expect.element(screen.getByText("Beta settled")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Show 25 more", exact: true }));
-    expect(rowCount()).toBe(32);
-    await userEvent.click(screen.getByRole("button", { name: "Show 10 more", exact: true }));
-    expect(rowCount()).toBe(42);
-    const alphaRow = screen.getByText("Alpha settled").element().closest("[data-sidebar-row]");
-    expect(alphaRow).toHaveAttribute(
-      "data-sidebar-parent",
-      alphaFolder!.getAttribute("data-sidebar-row"),
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Show less", exact: true }));
-    expect(rowCount()).toBe(7);
-
-    // A closed section still shows the open thread under its project, even a collapsed one.
-    const open = (threadId: string) =>
-      vi.mocked(useThreadRouteTarget).mockReturnValue({
-        kind: "server",
-        threadRef: { environmentId: beta.environmentId, threadId: ThreadId.make(threadId) },
-      });
-    const titles = () =>
-      [...screen.container.querySelectorAll("[data-thread-item]")].map((row) => row.textContent);
-    open("settled-beta");
-    const betaFolder = settledFolders.find((folder) => folder.textContent?.includes("beta"))!;
-    await act(() => betaFolder.click());
-    expect(rowCount()).toBe(6);
-    await act(() => shelf.click());
-    expect(titles()).toEqual([expect.stringContaining("Beta settled")]);
-
-    vi.mocked(useQuietThreadShells).mockReturnValue([
-      ...threads,
-      threadShell(alpha.id, 1),
-      threadShell(beta.id, 2),
-    ]);
-    open("thread-2");
-    await act(() =>
-      (screen.getByRole("button", { name: /^Projects/ }).element() as HTMLElement).click(),
-    );
-    expect(titles()).toEqual([expect.stringContaining("Thread 2")]);
-    // Its folder opens the section again.
-    await userEvent.click(screen.getByRole("button", { name: /^beta/ }));
-    expect(rowCount()).toBe(2);
   });
 });
 

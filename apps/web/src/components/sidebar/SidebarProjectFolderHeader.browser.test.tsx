@@ -12,7 +12,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
-import { initializeI18n } from "~/i18n/initializeI18n";
+import "~/i18n/initializeI18n";
 import { render } from "../../../test/render";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import { toastManager } from "../ui/toast";
@@ -106,11 +106,7 @@ function setup(overrides: Partial<ServerSettings> = {}, options: { permitted?: b
   state.pendingPull = null;
 }
 
-async function renderHeader(
-  group: SidebarProjectSnapshot = baseGroup,
-  section: "active" | "settled" = "active",
-) {
-  initializeI18n();
+async function renderHeader(group: SidebarProjectSnapshot = baseGroup) {
   return await render(
     // A registry per render: the shared one caches the settings of the previous test.
     <RegistryProvider>
@@ -118,9 +114,12 @@ async function renderHeader(
         <ul>
           <SidebarProjectFolderHeader
             group={group}
-            section={section}
+            section="active"
             collapsed={false}
             hiddenThreads={[]}
+            onDragProject={undefined}
+            draggedProject={undefined}
+            onDropProject={vi.fn()}
             onToggle={vi.fn()}
             onNewThread={vi.fn()}
             onContextMenu={vi.fn()}
@@ -133,17 +132,6 @@ async function renderHeader(
 }
 
 describe("SidebarProjectFolderHeader", () => {
-  it("shows project actions on the active folder but not on the settled one", async () => {
-    setup();
-    await using active = await renderHeader();
-    await expect
-      .element(active.getByRole("button", { name: "More actions for hos-platform" }))
-      .toBeVisible();
-    await active.unmount();
-    await using settled = await renderHeader(baseGroup, "settled");
-    await expect.element(settled.getByRole("button")).toHaveAccessibleName("hos-platform");
-  });
-
   it("hides the pull issues button when the project has no ONES binding", async () => {
     setup();
     await using screen = await renderHeader();

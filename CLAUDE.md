@@ -40,7 +40,7 @@ Rules that keep merges cheap (follow them for every t4code change):
 
 Install note: npmmirror lags npm for some pre-release versions t3code pins, which fails pnpm's
 `minimumReleaseAge` check ("version not present in registry manifest"). Route just those scopes to
-npm in `~/.npmrc`, e.g. `@distilled.cloud:registry=https://registry.npmjs.org/`; `@effect` needs it too (without
+npm in `~/.npmrc`, e.g. `@distilled.cloud:registry=https://registry.npmjs.org/` (also `@generaltranslation`); `@effect` needs it too (without
 it the Windows type checker `@effect/tsgo-win32-x64` is silently skipped and `check` fails).
 Node: use the version in `package.json` `engines` (nvm-windows).
 
@@ -57,7 +57,7 @@ product name "T4 Code"):
 `packages/shared/src/{codexAuthHandoff,providerAuthReturnUrl}.ts`, `scripts/build-desktop-artifact.ts`
 (also: staged package name `t4code` so the default install dir is `%LOCALAPPDATA%\Programs\t4code`, not T3's;
 mac/linux protocol schemes `t4code`; NSIS assisted installer with a choosable install directory;
-`WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT` raised from 80 to 160, the current payload is 139 files (72 are server-compile-cache entries); `apps/desktop/resources/installer.nsh` `customHeader` undefines
+`WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT` raised from 80 to 160, the current payload is 144 files (72 are server-compile-cache entries); `apps/desktop/resources/installer.nsh` `customHeader` undefines
 `allowToChangeInstallationDirectory` after the directory page so reinstalling into the same folder
 keeps shortcuts and the taskbar pin).
 
@@ -137,13 +137,15 @@ Features:
 - Sidebar project folder "…" menu (Pin / Edit / Link Issues / Open in File Explorer / Open in <the thread panel's preferred editor> / Archive / Remove) in place of
   the collapse chevron, with an Edit project dialog (name, icon, ONES projects, link to full settings):
   `components/sidebar/ProjectFolderMenu.tsx`, mounted in `SidebarProjectFolderHeader.tsx`
-  (`onOpenSettings` passed from `Sidebar.tsx`). Folders in the Settled shelf show none of the row buttons
-  (`showActions`); right-click still opens upstream's menu.
-- Settled shelf by project: in folder mode it lists every project with settled threads (unloaded ones too) in project
-  order, 6 threads each, and each folder pages itself (`sidebar/SettledFolderMore.tsx`, `sidebar/settledFolders.ts`;
-  `settledProjectFolders` in `Sidebar.tsx`, marked `t4code`). Upstream pages the whole shelf by settle time.
-  **Not wired since the 2026-12-10 upstream merge** (`settledProjectFolders` is `null`), pending a rebuild.
-- A closed sidebar section (Bots, Projects, Archived, Settled) still shows the open thread under its project, even when
+  (`onOpenSettings` passed from `Sidebar.tsx`).
+- Settled shelf project filter: a dropdown before the Settled count (`sidebar/SettledProjectFilter.tsx`, default all,
+  not persisted; `settledFilterKey` in `Sidebar.tsx`, `filter` prop in `sidebar/SidebarListMarkers.tsx`, marked
+  `t4code`). It narrows the loaded rows, the count and the older-settled page scopes. The shelf is otherwise upstream's
+  flat list.
+- Project order ignores older settled threads (`apps/web/src/state/projectActivityThreads.ts`, used in
+  `hooks/useSidebarProjectGroups.ts` and `CommandPaletteLookups.ts`, marked `t4code`): opening the Settled shelf loads
+  them, which upstream lets reorder the projects.
+- A closed sidebar section (Bots, Projects, Archived) still shows the open thread under its project, even when
   that folder is collapsed (`openThreadFolders` in `Sidebar.tsx`); clicking that folder opens the section.
 - Tray icon (Windows/Linux) with Show App / Settings / Quit; closing the main window hides it to the
   tray instead of quitting: `apps/desktop/src/window/DesktopTray.ts`, created in
@@ -170,7 +172,8 @@ Features:
   project only while it has active threads.
 - Running-only thread filter: a header toggle next to the project filter in `Sidebar.tsx` (`runningOnly`,
   marked `t4code`) keeps only threads with an active runtime or waiting on approval/input/a sub-thread/background
-  work, and hides empty folders.
+  work, and hides empty folders. It opens the Bots, Projects and Archived sections while on (`useFilteredExpanded`);
+  turning it off restores their stored state.
 - Working shelf also folds threads waiting on approval, input, or a sub-thread (`isThreadWaiting` /
   `isThreadInWorkingShelf` in `client-runtime/src/state/threadInbox.ts`, used by web `Sidebar.tsx` and mobile
   `threadListV2.ts`); upstream returns them to the inbox. The list itself is now split by `partitionThreadList`
@@ -186,6 +189,9 @@ Features:
 - "Open Issue" row under "Open in" in the thread details panel for auto-dev threads: the link is read
   from the opening prompt's `链接:` line (`apps/web/src/issues/AutoDevIssueButton.tsx`), passed as
   `issueUrl` from `ChatView.tsx` into `chat/ThreadDetailsPanel.tsx` (lines marked `t4code`).
+- Agent servers on Windows: the Servers list also shows servers an agent started (upstream's Windows scan attributes
+  terminal owners only and uses agent owners just to keep sessions alive): the `win32` branch of `scanUnlocked` in
+  `apps/server/src/preview/PortScanner.ts`, lines marked `t4code`.
 - Action terminals: every Action (project script or launch.json config) opens in its own terminal tab, never a
   split (upstream pairs two Actions side by side), and a rerun restarts that same terminal. Ownership is kept in
   `localStorage` (`lib/actionTerminal.ts`) and dropped on close (`useThreadTerminalActions.ts`); lines marked
@@ -317,7 +323,7 @@ Features:
   read. A provider-native subagent has no run, so its failed state (and running, while the parent's own run is
   active) is known only from the parent's detail: loaded while the parent is open, and for running-only rows also
   while the parent runs.
-- Status badge (states after Orca's `AgentStateDot`) on the bottom-right corner of the agent icon, half its
+- Status badge (states after Orca's `AgentStateDot`) on the bottom-left corner of the agent icon, half its
   height, on folder thread rows, subagent rows and bot worker rows (`SidebarAgentStatus` in
   `sidebar/SidebarStatusGlyph{.tsx,.logic.ts}`; the full-size glyph stands in when there is no icon); a finished thread
   keeps its check after it is read. The provider instance badge moves to the top corner. `SidebarThreadRow.tsx` also
@@ -325,7 +331,7 @@ Features:
   marked `t4code`). Tree lines of folder rows drop from the agent icon's middle (`ms-[42px]`);
   each subagent and worker row draws its own elbow, with no trunk joining siblings.
 - Agent icon before the title on one-line and folder thread rows (the card layout keeps its own "agents" item): one
-  overlapping icon per agent the thread used, current last, deduplicated by agent rather than provider instance
+  overlapping icon per agent the thread used, current first (leftmost), deduplicated by agent rather than provider instance
   (`sidebar/sidebarAgentStack.ts`, `SidebarProviderStack` in `SidebarThreadRow.tsx`, lines marked `t4code`).
 - Grouped `@` list: headers Bots / Chats / Machines / Models / Projects / Files
   (`chat/composerMenuGroups.ts`). Bots (their home projects, listed before anything is typed) are built in
