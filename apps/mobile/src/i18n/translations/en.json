@@ -275,12 +275,12 @@
   "82bcca755b3375da": "The preview tunnel is off there, so its local servers only open in the streamed browser.",
   "02149a5e94cf92b9": "This device can't open localhost pages",
   "01e9eeba94f16e47": [["reason"], " You can still use the streamed browser for this tab."],
-  "dfeb121b3d5b58c6": ["Update T4 Code on ", ["environment"]],
+  "dfeb121b3d5b58c6": ["Update T3 Code on ", ["environment"]],
   "75468727bc97f171": ["Not connected to ", ["environment"]],
   "ef0966762e0bc8a2": ["Can't reach ", ["host"]],
   "af5b12bdf2165f3d": [
     ["environment"],
-    " runs a version of T4 Code that can't open its localhost pages on this device. Update it there, then try again."
+    " runs a version of T3 Code that can't open its localhost pages on this device. Update it there, then try again."
   ],
   "e0024a2eaf9b5531": [
     "Pages on ",
@@ -341,7 +341,7 @@
     ["device"],
     " connected through ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access in T4 Code on that computer."
+    ". If this was not you, remove it in Settings → Access in T3 Code on that computer."
   ],
   "c8b9648b261cadc6": [
     [
@@ -354,13 +354,13 @@
     ],
     " connected through ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access in T4 Code on that computer."
+    ". If this was not you, remove them in Settings → Access in T3 Code on that computer."
   ],
   "264a434905bff2fe": [
     ["device"],
     " connected through ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access in T4 Code on each computer."
+    ". If this was not you, remove it in Settings → Access in T3 Code on each computer."
   ],
   "6d9f3fb9c7f97392": [
     [
@@ -373,7 +373,7 @@
     ],
     " connected through ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access in T4 Code on each computer."
+    ". If this was not you, remove them in Settings → Access in T3 Code on each computer."
   ],
   "1b724aa461039271": "Deny",
   "24cb27df6ff1c9fc": "Approve",
@@ -630,12 +630,18 @@
   "20de429f218cecde": [["name"], " is overloaded"],
   "cc68f10e6c5a1150": "Agents keep waiting while the system frees up memory, so they may stop responding. Stopping the largest agent helps the rest.",
   "86bfd4007360f1b2": "Agents fail once the disk is full. Remove worktrees you no longer need.",
-  "54088d2b7b56b87b": [
+  "6085dba916e0e88e": [
     ["free"],
     " left where T4 Code keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
   ],
   "a2ef71d438eccb33": "Some tasks are waiting for a free CPU.",
   "17fa2f20e4ca5c3f": "Some tasks are waiting for disk reads or writes.",
+  "4c3024def1f9daaa": "macOS can include local agents and their tools in T4 Code’s memory total.",
+  "2d7f3f27711b57e6": [
+    "Local agents and their tools use about ",
+    ["usage"],
+    ". macOS can include this in T4 Code’s memory total."
+  ],
   "8331636ba4228be0": [["agent"], " (shared)"],
   "c1063e828b48acfd": "Could not force stop the agent",
   "64fc680292b5ee66": "Force stop the agent?",
@@ -891,7 +897,7 @@
   "06f372b474ad4cc7": "Environment offline",
   "d499607681259951": "Reconnect to load issues.",
   "9d4dd7d1d3c2c1bf": "Issues unavailable",
-  "129754340233135d": "Update the environment's T4 Code server to browse issues.",
+  "129754340233135d": "Update the environment's T3 Code server to browse issues.",
   "a20baba0c6f9c47f": "Connect an environment",
   "6302509a41c43566": "Add an environment in Settings to browse its issues.",
   "ee07a37a7d4fa36f": "The next page failed.",
@@ -2415,7 +2421,7 @@
   "67b629d0f2dcabdb": "When I ask",
   "0c642bfe7530bfda": "When you ask, you see a short report and send it if you approve.",
   "7649181bd2173f19": "Automatic",
-  "1c3550ca6f3e631a": "Agents also report T4 Code problems they hit on their own.",
+  "1c3550ca6f3e631a": "Agents also report T3 Code problems they hit on their own.",
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
   "eaa192350a5a77de": "Fast worktree checkout",
   "852caba091be79ab": "On a Mac, clone new worktrees from a checkout cached in the T3 home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
@@ -3613,7 +3619,6 @@
   "08ace06c89b1257e": "Finish sign-in",
   "702686f194689cec": "Don't ask again",
   "688280f8a1e75025": "Turn off",
-  "6a8ce5846e51d3bd": ["Turn off ", ["server"], " for agents in T4 Code"],
   "2f534072153fe558": "Turned off",
   "a10f79215faceff5": [["preview"], ", turned off"],
   "9fe86c1eda93d28b": ["Image unavailable. ", ["detail"]],
@@ -3634,7 +3639,7 @@
   "6d49600afc9dede2": "No messages waiting in this queue.",
   "509a461bc24d0107": "Attachments",
   "7ac271fd763812bc": "Queued message",
-  "202218c66cf95127": "Sent by T4 Code",
+  "202218c66cf95127": "Sent by T3 Code",
   "79dc8f0e03d92a29": "Editing",
   "a4a5a4c55a65e00d": ["Actions for queued message ", ["number"]],
   "30acc752519ca54c": "Send now",
@@ -4457,8 +4462,8 @@
   "ece7c59acc26a52f": "Resolving deltas",
   "72ff7998c0bc5796": "Checking out files",
   "f999afca00c8768e": "Stalled",
-  "1c0b60942485e277": [["organization"], " manages T4 Code updates."],
-  "3790963245580be2": [
+  "ac99ed5e12660573": [["organization"], " manages T4 Code updates."],
+  "488f045354c31828": [
     ["organization"],
     " manages T4 Code updates. Only stable releases can be installed."
   ],
@@ -4482,7 +4487,7 @@
     ["organization"],
     "'s policy does not allow project worktree layout commands."
   ],
-  "b13dfb8a465528df": [
+  "459d5fd2424c8f6e": [
     "Prepare context while the agent works with ",
     ["providers"],
     ". For ",
@@ -4496,7 +4501,7 @@
   "173fdc5b4643db9d": "Not installed on this machine.",
   "844111bf06abda7b": "Needs Keychain access to read its cookies.",
   "5200d1e06ba2b6af": "No encryption key in your Keychain. Sign in to that browser once, then retry.",
-  "5ca851d41763ed6e": "Give T4 Code Full Disk Access in System Settings → Privacy & Security, then retry.",
+  "aaaa7273e34e004b": "Give T4 Code Full Disk Access in System Settings → Privacy & Security, then retry.",
   "0014fd338f658c7e": "Quit the browser first so its cookie database can be read.",
   "a9c9b92f663fa340": "Importing from this browser isn't possible on this platform.",
   "d8429a8868b599d8": "The system keyring could not be accessed. Make sure your desktop keyring is running and unlocked, then retry.",
@@ -4642,12 +4647,6 @@
   "883d489d2c10e9c0": ["Accepted for ", ["machine"]],
   "9438f05ee269d191": "Declined",
   "d507ee6caf81d7fd": "Closed",
-  "127f416f5b8ac336": "macOS can include local agents and their tools in T4 Code’s memory total.",
-  "0720c6a62e83b5b4": [
-    "Local agents and their tools use about ",
-    ["usage"],
-    ". macOS can include this in T4 Code’s memory total."
-  ],
   "cd1f04ec5213bc69": ["closed this as ", ["reason"]],
   "37e7b53aa3d58048": "closed this",
   "1dde5015333c008e": "reopened this",
@@ -7136,7 +7135,7 @@
     ["host"],
     "."
   ],
-  "c74f5d4944999841": [
+  "ffa3ca40ef0f8a62": [
     "This client requires a newer server. Update T4 Code on ",
     ["host"],
     " to connect."
@@ -7144,15 +7143,15 @@
   "061db4286660c980": "This device is offline",
   "7ada273df5553bca": "This device is still loading its T3 Connect sign-in",
   "bc1e9f13486ec3a5": [["host"], " is waiting for someone to approve this device"],
-  "48914c27b7c236c1": [["host"], " runs an older T4 Code"],
+  "e5a44e2c30672737": [["host"], " runs an older T4 Code"],
   "1264a8595d7f54c0": "This device's clock is off",
   "7f1fbbeca06af652": [["host"], " is not linked to your T3 Connect account"],
   "a74cb03733de05dd": "T3 Connect returned an error",
   "9cb566bb725d2984": [["host"], "'s tunnel is still being set up"],
   "57dea97fc7fb406f": ["T3 Connect is not turned on for ", ["host"]],
   "ec84381209552a7a": [["host"], "'s tunnel is offline"],
-  "ff7dd3aab2eb7853": ["Tunnel works, but T4 Code on ", ["host"], " did not answer"],
-  "d5e292bd317ce0f5": ["T4 Code on ", ["host"], " sent an unexpected answer"],
+  "8b7116a46ae290d6": ["Tunnel works, but T4 Code on ", ["host"], " did not answer"],
+  "aa9600894e79f62f": ["T4 Code on ", ["host"], " sent an unexpected answer"],
   "1eaee247ae41504e": [["host"], "'s tunnel address did not resolve"],
   "e10f24b8aaffb6cc": ["Secure connection to ", ["host"], "'s tunnel failed"],
   "89afd6fd3f7e1da0": [["host"], "'s tunnel refused the connection"],
@@ -7162,16 +7161,14 @@
   "c987a6d0235cc6c4": "This device can't reach T3 Connect",
   "8f820ec6dbabefd2": ["This device can't reach ", ["host"], "'s tunnel"],
   "5ec39810fe974f5c": ["T3 Connect could not reach ", ["host"], "'s tunnel"],
-  "51ae508ed80acee6": ["T4 Code on ", ["host"], " did not accept this device"],
-  "0bdc021cb93821d7": ["T4 Code on ", ["host"], " did not answer"],
   "bb54c41bcdcd711b": [
     "On ",
     ["host"],
     ", check Settings > Sharing & access or run `t3 connect status`."
   ],
-  "b3fb340aca1c3cf1": "Connect this device to the internet. T4 Code reconnects on its own.",
-  "6c121f1343c70355": "Wait a moment. T4 Code retries on its own.",
-  "50aa3d832d08ed63": "If it keeps waiting, reload or restart T4 Code on this device.",
+  "e6ac78ed6a2c8a5c": "Connect this device to the internet. T4 Code reconnects on its own.",
+  "77d068eccbff916d": "Wait a moment. T4 Code retries on its own.",
+  "5ba34be8cbe7cbbe": "If it keeps waiting, reload or restart T4 Code on this device.",
   "d8acbd125d2486c5": [
     "On a device already connected to ",
     ["host"],
@@ -7185,7 +7182,7 @@
     ", open Settings > Sharing & access and approve this device."
   ],
   "f3e316ff9ac84c8f": ["Or run `t3 auth connect-device approve ", ["code"], "` on ", ["host"], "."],
-  "2cdb53a074eaf3e2": ["Update T4 Code on ", ["host"], "."],
+  "751312fb07baed07": ["Update T4 Code on ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Turn on automatic date and time on this device and on ",
     ["host"],
@@ -7197,18 +7194,18 @@
     ["host"],
     ", open Settings > Sharing & access and turn T3 Connect on."
   ],
-  "5aa542d96a0586e4": "Wait a minute. T4 Code retries on its own.",
-  "da20a85d67fc4a71": "Wait a few minutes. T4 Code retries on its own.",
+  "957efa3891724527": "Wait a minute. T4 Code retries on its own.",
+  "089f23875c7ea6da": "Wait a few minutes. T4 Code retries on its own.",
   "e3f82d69d5f4af68": "If it keeps failing, copy the diagnostics and report it.",
-  "22c061bbf746d551": ["Make sure ", ["host"], " is awake and T4 Code is running on it."],
+  "e726b3c2335ade17": ["Make sure ", ["host"], " is awake and T4 Code is running on it."],
   "39eb7a38b5f05efa": [
     "A VPN or Tailscale exit node on ",
     ["host"],
     " can block the tunnel (port 7844). Turn it off or allow the tunnel."
   ],
-  "3819e28f9f4791d8": ["Open or restart T4 Code on ", ["host"], "."],
+  "b8aa57b471b42f01": ["Open or restart T4 Code on ", ["host"], "."],
   "9bf7e48e6694d2cf": ["Make sure ", ["host"], " is awake and online."],
-  "66be29976146fa46": "Restart T4 Code on this device.",
+  "4bdfe923c456c816": "Restart T4 Code on this device.",
   "a06bdd94d9a766d7": [
     "If it keeps failing, remove ",
     ["host"],
@@ -7226,10 +7223,10 @@
     ["host"],
     "."
   ],
-  "af6e26f55b8534f4": ["Make sure T4 Code is running on ", ["host"], "."],
+  "c5a9d517f24bc92d": ["Make sure T4 Code is running on ", ["host"], "."],
   "908211dc25baaa25": "Retry. If it keeps failing, copy the diagnostics.",
   "febd60fc49e52e52": [["host"], " tunnel"],
-  "77cf0dd437e97fc8": ["T4 Code on ", ["host"]],
+  "6ff8fea2a918ebed": ["T4 Code on ", ["host"]],
   "19525502f7f9d83d": "Cause",
   "142615b813f083e3": "HTTP status",
   "5097e97ca9105f0b": "Attempts",
@@ -7243,7 +7240,7 @@
   "1a0b465bc6ae14a6": [["host"], " did not answer on any saved route."],
   "f5ab5f07f6647836": ["Connection profile ", ["connectionId"], " is unavailable."],
   "1b71a62f4551088c": ["Connection credential ", ["connectionId"], " is unavailable."],
-  "14c3786a3f156c23": [
+  "413c35dfde39e2a4": [
     "This address now runs a different T4 Code install (",
     ["actual"],
     ", not ",
@@ -7271,7 +7268,7 @@
     ],
     ")."
   ],
-  "c8b5aa11f271a13f": ["T4 Code on ", ["host"], " was too busy to answer."],
+  "d63e7ff64548cf3c": ["T4 Code on ", ["host"], " was too busy to answer."],
   "8abbb805af80b2a5": "The pairing details are invalid.",
   "f0d1a3ad1f6a872f": [
     "That address reaches ",
@@ -7281,8 +7278,8 @@
   "9e0bfb0117e752dd": "The environment URL is invalid.",
   "78b74c9039fcde9a": "Only saved bearer environments can be edited.",
   "3aebd53b885b54da": "The saved bearer credential is unavailable.",
-  "b621c5f18bf15dbe": ["Update T4 Code on ", ["host"], " manually; it cannot update itself."],
-  "eb5348123c451d7e": [["host"], " did not come back on a compatible T4 Code version."],
+  "abb81af015781236": ["Update T4 Code on ", ["host"], " manually; it cannot update itself."],
+  "fe55d40abcd1cd4b": [["host"], " did not come back on a compatible T4 Code version."],
   "967e098b5f1cd486": "Available",
   "e5178e2feb17b236": "Connecting...",
   "fc6c336587b4276a": "Waiting for approval on the host",
@@ -7404,7 +7401,7 @@
   "95690dfe04bff138": ["Relay encountered an internal error (", ["reason"], ")."],
   "451052f59781a678": "Relay timed out before it finished the request (HTTP 504). Try again in a few minutes. If it keeps failing, copy the trace ID when you report it.",
   "cd1b7f7fe4209f60": ["Relay returned an unexpected HTTP ", ["status"], "."],
-  "9aaa21da01497d8d": "Offline for a while, so its T3 Connect tunnel was removed. Start T4 Code on that computer and update it to the latest version to reconnect.",
+  "778380b57481361e": "Offline for a while, so its T3 Connect tunnel was removed. Start T4 Code on that computer and update it to the latest version to reconnect.",
   "2047a3b7ca77f365": "Could not load relay DPoP proof key.",
   "9516251633488486": "Relay DPoP access token exchange timed out.",
   "1860144bdea16f13": "Relay environment listing timed out.",
@@ -7579,9 +7576,8 @@
   ],
   "874f580f14f98712": "No local commits to push.",
   "b13035c4c3e6ccae": ["Push & create ", ["shortLabel"]],
-  "1c62465168172651": "Sync branch",
-  "a4cec41b7334e4c0": "Branch has diverged from upstream. Rebase/merge first.",
   "ffc50cdf55ade72c": "Pull",
+  "29322aa1e27d09e7": "This repository's host does not support change requests.",
   "773c05ddfc6e1fd3": "Branch is up to date. No action needed.",
   "4ff099da295322ea": "Worktree is clean. Make changes before committing.",
   "3185100fcff5e9b5": "Commit is currently unavailable.",
@@ -7776,12 +7772,11 @@
   "94e485621988ab44": ["Path: ", ["path"]],
   "ff56417bdb195448": ["Environment: ", ["environment"]],
   "d4c2ae84e841347e": ["This removes ", ["count"], " grouped project entries."],
-  "883dcb0264d65bf1": "Those threads and any archived threads are deleted from T4 Code. Provider sessions are kept.",
-  "f8991a490732b907": "Any archived threads are deleted from T4 Code. Provider sessions are kept.",
+  "119c2dfb575fde79": "Those threads and any archived threads are deleted from T4 Code. Provider sessions are kept.",
+  "11013d22dbeea886": "Any archived threads are deleted from T4 Code. Provider sessions are kept.",
   "bebcd316dae945d9": "This removes only the project entries, not the files on disk.",
   "35dbd4fa0d95b57e": "Other entries in this grouped project are unaffected.",
   "0e54bead1984a4c7": "This action cannot be undone.",
-  "fc2ffe5f298d89fa": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen T4 Code.",
   "f35ed412353e4761": "The environment did not respond to the PR request.",
   "fbd8f6c6e68baa18": "The environment was removed.",
   "d08ccb18ce9f350f": "The environment HTTP connection is not ready.",
@@ -7843,7 +7838,7 @@
     "."
   ],
   "bea831d808c58a30": "Server update failed:",
-  "806f44c2bf6a1aa6": "T4 Code tools",
+  "dfc735faa11d5438": "T4 Code tools",
   "4794fd5ae2302a97": [["count"], " always allowed"],
   "7d58eea9b7b3617b": "Could not synchronize environment data.",
   "1f18ce565b54190e": [
@@ -8025,7 +8020,7 @@
   "86fd5e56fce46f08": "Configured hook",
   "983f531acc51c3c2": "Why am I being asked this?",
   "2f74dfe54d8347e3": "Full access skips approvals, but an ask rule in the agent's own settings matches this action, so it still asks. Remove or narrow that rule to stop these prompts.",
-  "ec72bcb7a2beb08b": "Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. T4 Code can't turn these off, so check the request and approve it if it's what you expect.",
+  "1d0de62afd4cec6a": "Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. T4 Code can't turn these off, so check the request and approve it if it's what you expect.",
   "1c7d050a23500052": [
     [
       "count",
@@ -8798,7 +8793,7 @@
       }
     ]
   ],
-  "f07ed192005ff2e7": [
+  "22bb5628e23837fb": [
     [
       "status",
       "select",
@@ -8812,7 +8807,7 @@
       }
     ]
   ],
-  "8cba2374c6af2325": [
+  "ea8226eb8547e8cb": [
     [
       "status",
       "select",
@@ -8826,7 +8821,7 @@
       }
     ]
   ],
-  "7143e444132a8d5a": [
+  "3e33035b7eb8c3b7": [
     [
       "status",
       "select",
@@ -8840,7 +8835,7 @@
       }
     ]
   ],
-  "9361a5a94ab1a281": [
+  "a8d489734c6d7a12": [
     [
       "status",
       "select",
@@ -8854,7 +8849,7 @@
       }
     ]
   ],
-  "6a0a61799496d235": [
+  "ac52146909e49f0d": [
     [
       "status",
       "select",
@@ -8868,7 +8863,7 @@
       }
     ]
   ],
-  "3632732db1ce1416": [
+  "df401c7dd0dee276": [
     [
       "status",
       "select",
@@ -8910,7 +8905,7 @@
       }
     ]
   ],
-  "0f51af35ebc9e0b0": [
+  "1a9b73fc5a6ac8ed": [
     [
       "status",
       "select",
@@ -9568,7 +9563,7 @@
       }
     ]
   ],
-  "8b317df13b514c87": [
+  "f379c68de393b4cf": [
     [
       "status",
       "select",
@@ -10094,15 +10089,15 @@
   "b6696b946a92478c": [["name"], " (setup, on settle)"],
   "28876a1af0f91aaf": [["name"], " (setup)"],
   "88cabe9d3d76aa3c": [["name"], " (on settle)"],
-  "1d532ae8b2574e59": [
+  "89241699c21b949b": [
     "This prompt is longer than ",
     ["maxLength"],
     " characters, so T4 Code did not open it."
   ],
-  "6c259b0d84925fb1": "This prompt had only hidden characters, so it may be malicious. T4 Code did not open it.",
-  "5ce2e1997e265e92": "This link names a pull request T4 Code cannot read.",
+  "c9d8af06dc75bbd0": "This prompt had only hidden characters, so it may be malicious. T4 Code did not open it.",
+  "d557f970886a9d18": "This link names a pull request T4 Code cannot read.",
   "7e2a2a42f64ae9aa": "This link has no prompt.",
-  "a1c2c8fb58478ef7": "This link names a repository T4 Code cannot read.",
+  "4d227638c98edaf2": "This link names a repository T4 Code cannot read.",
   "f6dd82054d2c8b75": [
     "After you stop, ",
     ["environment"],
@@ -10151,15 +10146,15 @@
   "40c8e225eed10ca7": "Update a scheduled task",
   "0e50139ae52e8574": "Delete a scheduled task",
   "426e688beafeafb5": "Ask for a secret",
-  "65c6ae1b8c479bd9": "Create T4 threads",
-  "0bf893cf81f4d690": "Start a T4 thread",
-  "991645bf3b64de7e": "List T4 threads",
-  "fd3ad10da61be23e": "Read a T4 thread",
-  "a4ec28193a956093": "Send to a T4 thread",
-  "aff5dac41c1f2c66": "Wait for a T4 thread",
+  "46bfa06e13329bfb": "Create T4 threads",
+  "74ccb29a16b525aa": "Start a T4 thread",
+  "5850f373bbd7571e": "List T4 threads",
+  "11149614cb8874a6": "Read a T4 thread",
+  "cbd941b4d543914b": "Send to a T4 thread",
+  "68dd7aed5909ca03": "Wait for a T4 thread",
   "6c0f36e93d8e8707": "Stop a workflow",
   "ad9eee7524568002": "Update background waits",
-  "19b48fcc52328f1a": "Interrupt a T4 thread",
+  "7e990f5a8bc14ffa": "Interrupt a T4 thread",
   "c2df5bdda884d8bc": "Hand off thread to a git worktree",
   "d27ed5407327d529": "Get thread worktree status",
   "fc504215ae399b8d": "Get preview browser status",
@@ -10206,7 +10201,7 @@
   "b8f026420851a65e": "Search thread content",
   "5f92fd5ae0997594": "Read thread transfers",
   "51dba0dc3fafe4af": "Organize a thread",
-  "aabc7679b1936396": "Update T4 thread metadata",
+  "30486c5c044c5f2f": "Update T4 thread metadata",
   "bfe15d7f26aa7012": "List workspace branches",
   "509b376752a0aaac": "List preview tabs",
   "289a225a6b746ff3": "Close a preview tab",
@@ -10377,7 +10372,7 @@
   "359a378d204fef31": "Dev",
   "5d4dcc8a1fbee6bf": "Preview",
   "72204cfcf2944f48": "Mobile control surface for your live coding environments",
-  "4dff75c6cde64b6e": "T4 Code, Threads",
+  "a356455c58e79241": "T4 Code, Threads",
   "fef8fba3d31d6e90": ["Retry uploading ", ["name"]],
   "c487d01b5d9e8bf4": ["Uploading ", ["name"], ", ", ["percent"], "%"],
   "b7fc3c8b11777d62": ["Open ", ["name"]],
@@ -11027,6 +11022,11 @@
   "f85063dff043ecce": ["Address ", ["url"], ". Show the browser controls"],
   "c2e9b932ea44799a": "Exit picture in picture",
   "ae2afe28c1d8d481": "Picture in picture",
+  "7c37c5238067f640": ["Update T4 Code on ", ["environment"]],
+  "68a3a4eb0c3ae28a": [
+    ["environment"],
+    " runs a version of T4 Code that can't open its localhost pages on this device. Update it there, then try again."
+  ],
   "ca6caf15eddf0fb3": "The upload was refused.",
   "1e1462aa94650d01": "Could not save the download",
   "e0dba26c06830eb7": "Choose files",
@@ -11055,7 +11055,6 @@
       "t": "s"
     }
   },
-  "bb42e5259b4a0da4": "Helps the T4 Code team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About T4 Code > Diagnostics.",
   "303f9e0e53a6ce33": ["Actions for ", ["environment"]],
   "380ac33a4ff9f22e": "Loading environments",
   "5db99c0d6e154509": "Connections on this device are managed in Settings.",
@@ -11072,6 +11071,7 @@
       }
     ]
   ],
+  "57958a71bd319f80": "Helps the T4 Code team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About T4 Code > Diagnostics.",
   "8895876176426e1e": "DPoP key coordinate is not 32 canonical bytes.",
   "f45d8b49e274c62e": "Generated DPoP public key is not an uncompressed P-256 point.",
   "ca1fe70966326619": "Could not generate the DPoP key pair.",
@@ -11091,6 +11091,44 @@
   "607d719bf7cd6933": ["Enable ", ["environment"]],
   "a35685d9ad9de747": "Loading linked cloud environments.",
   "91ca3ba7b2f9d6b6": "No additional linked cloud environments.",
+  "59078e6c920627e0": [
+    ["device"],
+    " connected through ",
+    ["product"],
+    ". If this was not you, remove it in Settings → Access in T4 Code on that computer."
+  ],
+  "e4ad12b19f9be4cb": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " device"],
+        "other": [["count"], " devices"]
+      }
+    ],
+    " connected through ",
+    ["product"],
+    ". If this was not you, remove them in Settings → Access in T4 Code on that computer."
+  ],
+  "bb394bb69fb15d29": [
+    ["device"],
+    " connected through ",
+    ["product"],
+    ". If this was not you, remove it in Settings → Access in T4 Code on each computer."
+  ],
+  "0303ce5018c436b1": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " device"],
+        "other": [["count"], " devices"]
+      }
+    ],
+    " connected through ",
+    ["product"],
+    ". If this was not you, remove them in Settings → Access in T4 Code on each computer."
+  ],
   "30da3cd3e5597bc9": "What to try",
   "561f8e3097bf9636": ["Collapse details for ", ["environment"]],
   "e3bd74271920fc48": ["Expand details for ", ["environment"]],
@@ -11214,14 +11252,14 @@
   "7464b878a45eda77": "Startup crash records are only kept in store and TestFlight builds.",
   "b769ecfb64585798": "Crash reports",
   "dc7bb245682702c3": "Send crash reports",
-  "e98d7b1583b5057c": [
+  "27b16280b70a6adf": [
     "When the app connects to a computer through ",
     ["product"],
     ", it sends the T4 Code team how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
   ],
   "93eb8ae0bf209025": "Reading crash log…",
   "4429ccae147b2b2f": "Paste the report into a GitHub issue. It contains the app version, the JavaScript error message, and the component stack. Error messages can quote values from the app, so read it over before sharing.",
-  "58df920ec2681250": "When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the T4 Code team. Each launch also sends startup timings. Reports carry a random ID for this install.",
+  "97128e9d70422db0": "When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the T4 Code team. Each launch also sends startup timings. Reports carry a random ID for this install.",
   "1dd993097b000338": "Could not display diff",
   "9f5803fbf9c4c9f2": "Try loading the diff view again.",
   "6303d25312581389": "Retry diff",
@@ -11372,6 +11410,7 @@
   "6fe4f3dc8564a2e4": "Loading more issues",
   "916ef61df1b2381a": "Retry loading more issues",
   "ceb3277ddbff1866": "Load more issues",
+  "ab83c570c3cf0a14": "Update the environment's T4 Code server to browse issues.",
   "c0a2d58ea50122a3": "The tracker refused it.",
   "f101ed3586e8039c": "Close command palette",
   "fc080539514cc277": "Search commands, projects, and threads",
@@ -12171,9 +12210,10 @@
   "1c86fec6cd534e04": ["Move ", ["item"], " later"],
   "7a9aecbb0df4bf6b": ["Move ", ["item"], " to ", ["line"]],
   "2c1b72057929c0eb": ["Remove ", ["item"]],
+  "f71260adceb36f3d": "Agents also report T4 Code problems they hit on their own.",
   "c8c52fccfab3ed12": "Inactive days",
   "bd1801b4c1402c9f": "Auto-settle defaults differ",
-  "a39859173ceced06": "Fold working and monitoring threads into a Working section. They return to the top of the list when they need you. While this is on, active threads are ordered by time and cannot be moved.",
+  "5b217f82c651c80a": "Fold working, waiting, and monitoring threads into a Working section. While this is on, active threads are ordered by time and cannot be moved.",
   "3a260203f2c67208": "Reports go to the T3 team. A report you ask for is shown to you first in a card, with an outline of recent turns. Turn on Include the conversation there to add the messages of the turns the report is about.",
   "dd96626316161779": ["Download ", ["model"], "?"],
   "99efdf5c165f63db": [
@@ -12485,6 +12525,7 @@
     " app"
   ],
   "22061afc7cad5f74": "Address of the page your browser opened",
+  "4072e1b938dbe6c6": ["Turn off ", ["server"], " for agents in T4 Code"],
   "8aecbd38f1facf71": "Approve access in your browser. It then opens a page that may not load: copy that page's address and paste it here.",
   "4740c38b2edd194d": "Read only. These subagents cannot take messages.",
   "5a0125dd9241cdec": "Loading…",
@@ -12676,6 +12717,7 @@
   "c8b554791f39f200": [["title"], " ", ["before"], " → ", ["after"], " tokens"],
   "a2195e7a986c1341": "Pending",
   "c2cd1abeed1da46d": "Context compaction",
+  "c88d9980da77dd4c": "Sent by T4 Code",
   "c37f986818531665": "Edit pending message",
   "de5331276861cb54": "Copy message",
   "afe99176d9110617": "Fork from this response",
@@ -13064,7 +13106,7 @@
   ],
   "1f8486f9b5a75976": "Could not save usage access",
   "411d9136c9e0dae3": "Show agent usage?",
-  "b8621dc367f22530": "T4 Code reads these from each agent, system-wide. Pick which agents to allow.",
+  "dd5bef839d2173c6": "T4 Code reads these from each agent, system-wide. Pick which agents to allow.",
   "16d1331d666983ae": "You can change this for each agent in web or desktop Settings → Providers.",
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "Allow",
@@ -13216,7 +13258,7 @@
   "7b24d6356be51736": "Start dictation",
   "6cd19936ba9f9f89": "Retry dictation",
   "136e886dfbe5951a": "The voice recorder isn’t ready. Try again.",
-  "8aa3e3ac3bbc5255": "Update T4 Code to transcribe on an environment.",
+  "86ee055e7bf47dc5": "Update T4 Code to transcribe on an environment.",
   "60fbd9ca94b40a70": ["Reason for ", ["title"]],
   "5609160185fd6322": [
     "asked",
@@ -13566,10 +13608,12 @@
   "d026e4c5624bd14c": ["Pin ", ["title"]],
   "4b3c32488aeb6888": ["This device's session on ", ["host"], " expired"],
   "4f999b756625e3c9": ["This device's access to ", ["host"], " was revoked"],
-  "2c0262f6931c8c4d": ["T4 Code on ", ["host"], " did not receive this device's sign-in"],
+  "af7ad4328a5e20ed": ["T4 Code on ", ["host"], " did not receive this device's sign-in"],
   "96b19540d3b0d48b": "T3 Connect rejected this device's sign-in proof",
-  "133b5b6c6db541b9": ["T4 Code on ", ["host"], " rejected this device's sign-in proof"],
+  "e5f8d57128f04647": ["T4 Code on ", ["host"], " rejected this device's sign-in proof"],
   "99764ff16fb386f2": ["This device does not have permission to access ", ["host"]],
+  "896340aa49144554": ["T4 Code on ", ["host"], " did not accept this device"],
+  "3eb4029d8d7eda4c": ["T4 Code on ", ["host"], " did not answer"],
   "f121312ffb55e385": [
     "This device's session on ",
     ["host"],
@@ -13621,7 +13665,7 @@
     ["host"],
     " that grants the needed permissions."
   ],
-  "a424fe10a4cfed9d": [
+  "c9c852c5d76ada9c": [
     "T4 Code on ",
     ["host"],
     " did not accept this device's sign-in. Retry, or sign out of T3 Connect and sign in again."
@@ -13631,6 +13675,7 @@
   "3db2fe8775c0c11c": "The environment session was revoked.",
   "dfed99393c514126": "This environment session has expired. Refresh the page or pair this device again.",
   "e86e515f1ecc08b7": "This environment session was revoked. Pair this device again to restore access.",
+  "0493ba6cd4bdc4fb": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen T4 Code.",
   "efe351f7ec99eea8": "Could not read this response.",
   "15dd6ee655517763": "Could not resume speech.",
   "a64fc1719e73c34e": "Read from here",
@@ -13700,7 +13745,7 @@
   "06159fe223ae0433": "Skip code blocks",
   "95be9183d2878d55": "Stop preview",
   "92d17671e6a4dff8": "Play preview",
-  "184c28e16922152d": "This is T4 Code. Your agent’s response is ready to read aloud.",
+  "6aea4a20ee86fdc2": "This is T4 Code. Your agent’s response is ready to read aloud.",
   "8ed56457c94b3078": "Runs on the selected environment, so replies are read without leaving it.",
   "635dac88b4f0e978": ["Cancel ", ["name"], " download"],
   "f3df412f1662e110": [["percent"], "% downloaded"],
@@ -13938,12 +13983,11 @@
   "3191668c53a48a74": "Stop recording video",
   "b3e9819921187846": "Could not open the camera.",
   "ee904ce2d9eb12e8": "This image could not be loaded.",
-  "3b4425712658dc07": "Allow T4 Code to add photos in Settings.",
+  "3b4425712658dc07": "Allow T3 Code to add photos in Settings.",
   "9cbfb8fc9be6b579": ["Watching pull requests ", ["references"]],
   "8aa9ad39cfb09049": "Relay is limiting agent activity updates from this environment.",
   "a00650204a67f954": "Only an address T3 Connect found can be paired directly.",
   "3706b4712aa54731": "Connect to this environment before pairing directly.",
-  "19ec7f443ee94399": "Update T4 Code on this environment to pair directly.",
   "2f27f3ecb9bf8c15": ["The environment could not issue a pairing code: ", ["cause"]],
   "fdf05ae83a79abfe": "This environment is no longer saved.",
   "515cd49a93147b17": "This device could not sign the pairing request.",
@@ -13951,6 +13995,7 @@
   "ef47854ab3206640": "Pairing…",
   "38d7dab5d4d934bd": "Pair directly",
   "4d46008614db6682": "Connect to this environment through T3 Connect before pairing directly.",
+  "309d8a807861bfaf": "Update T4 Code on this environment to pair directly.",
   "392aee0f679754d8": "You signed out of T3 Connect while pairing.",
   "7277ba8fdbec9bf4": "paired directly",
   "e5b172ccc7d67441": "Paired directly",
@@ -14076,8 +14121,8 @@
   "36f90da0385c22bf": ["Connecting to ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " has not approved this device yet."],
   "9a0dec0467a9d35e": ["Could not connect to ", ["target"], "."],
-  "308d0f4d21435be5": [["target"], " is not online in T4 Code."],
-  "8b02d3cdb4d6ac64": "Start T4 Code there, then reconnect to link without a pairing code.",
+  "75cee78a91db792b": [["target"], " is not online in T4 Code."],
+  "282879d480d1a689": "Start T4 Code there, then reconnect to link without a pairing code.",
   "652e3e4292197762": "Only when a thread needs you",
   "c484a6192b725afd": "Approvals, questions and failures. Finished turns stay quiet.",
   "733b1f24386eec96": "Couldn't update notifications",
@@ -14200,11 +14245,11 @@
       }
     ]
   ],
-  "5743338afcf5b9ca": "Ask an agent in T4 Code to make a widget",
+  "5743338afcf5b9ca": "Ask an agent in T3 Code to make a widget",
   "16c8e9fab922a117": "This widget was deleted",
   "78ec8705c8d14b46": "Updated {time}",
   "90edb9eecfedfd91": "Home Screen widgets",
-  "ae51556a21bc11d2": "Ask an agent for a widget, such as “a widget with my open PRs”. Then add the T4 Code widget to your Home Screen and pick it.",
+  "ae51556a21bc11d2": "Ask an agent for a widget, such as “a widget with my open PRs”. Then add the T3 Code widget to your Home Screen and pick it.",
   "c543325e531ea56f": "The connection dropped before the widgets loaded.",
   "4d7489f5c0d58939": "This environment's server does not support Home Screen widgets yet.",
   "1a6d5148c6afc7b2": "Loading widgets…",
@@ -14283,9 +14328,9 @@
   ],
   "6310de4b0aa9e385": ["Started a chat in ", ["project"], "."],
   "af14d98ea14638ce": ["Started ", ["title"], "."],
-  "96443cf98fb8d972": "T4 Code couldn't do that.",
-  "d1ff4e050cceab22": "That took too long, so T4 Code didn't do it. Try again.",
-  "62fbb03140bb2a52": "T4 Code couldn't read the project's branches. Try again.",
+  "96443cf98fb8d972": "T3 Code couldn't do that.",
+  "d1ff4e050cceab22": "That took too long, so T3 Code didn't do it. Try again.",
+  "62fbb03140bb2a52": "T3 Code couldn't read the project's branches. Try again.",
   "f4b11cba3f95acdb": "Home Screen widget",
   "3de27c47288a73e8": "Loading widget…",
   "79660b93d914e497": "This widget was deleted.",
@@ -14293,13 +14338,13 @@
   "2c8c9a369371dbc7": "Home Screen widgets aren't supported in this app.",
   "6759f4c70136add9": "Add to Home Screen",
   "24efeff49e81ac53": [
-    "Touch and hold an empty spot on your Home Screen, tap Edit, then Add Widget. Search for T4 Code and add Custom Widget. Then touch and hold it, tap Edit Widget, and choose “",
+    "Touch and hold an empty spot on your Home Screen, tap Edit, then Add Widget. Search for T3 Code and add Custom Widget. Then touch and hold it, tap Edit Widget, and choose “",
     ["title"],
     "”."
   ],
   "4db0f99622091c2c": "This widget couldn't load. Check that its environment is connected.",
   "443675ffe9650859": [
-    "Touch and hold an empty spot on your Home Screen, tap Widgets, and add Custom Widget from T4 Code. Then choose “",
+    "Touch and hold an empty spot on your Home Screen, tap Widgets, and add Custom Widget from T3 Code. Then choose “",
     ["title"],
     "”."
   ],
