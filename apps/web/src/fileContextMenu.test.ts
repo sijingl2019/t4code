@@ -5,19 +5,21 @@ import { useFileContextMenu } from "./fileContextMenu";
 import type { RemoteOpenResolution } from "./remoteOpen";
 
 const state = vi.hoisted(() => ({
-  defaultEditor: null as "cursor" | null,
+  defaultEditor: null as "cursor" | null, // t4code
+  config: {
+    availableEditors: ["cursor", "vscode", "file-manager"],
+    shellRevealInFileManager: true,
+    shellRevealInFileManagerKind: "files",
+    environment: { platform: { os: "linux" } },
+  },
   remoteOpen: { state: { mode: "local-exec" }, isResolved: true } as RemoteOpenResolution,
   openInEditor: vi.fn(async () => ({ _tag: "Success" })),
   openRemoteEditorUrl: vi.fn(async (_url: string) => true),
 }));
 
 vi.mock("@effect/atom-react", () => ({
-  useAtomValue: () => ({
-    availableEditors: ["cursor", "vscode", "file-manager"],
-    shellRevealInFileManager: true,
-    shellRevealInFileManagerKind: "xdg-open",
-    environment: { platform: { os: "linux" } },
-  }),
+  useAtomValue: (_atom: unknown, select: (config: typeof state.config) => unknown) =>
+    select(state.config),
 }));
 vi.mock("gt-react", async (importOriginal) => {
   const gt = await importOriginal<typeof import("gt-react")>();
@@ -134,7 +136,7 @@ describe("useFileContextMenu", () => {
       await menu.activate("open", target);
       expect(state.openInEditor).toHaveBeenCalledWith({
         environmentId: BASE_TARGET.environmentId,
-        input: { cwd: "/workspace/project/src/index.ts", editor: "cursor" },
+        input: { cwd: "/workspace/project/src/index.ts", editor: "cursor", position: {} },
       });
       await menu.activate("editor:app", target);
       expect(openInApp).toHaveBeenCalledOnce();

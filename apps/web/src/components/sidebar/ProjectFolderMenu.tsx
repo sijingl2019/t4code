@@ -40,7 +40,11 @@ import { releaseProjectDraftUploads } from "../../lib/composerDraftUploads";
 import { getLocalFileManagerName } from "../../lib/utils";
 import { readLocalApi } from "../../localApi";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
-import { useServerConfigs, useThreadShells, waitForProjectRemoval } from "../../state/entities";
+import {
+  useServerConfigs,
+  useQuietThreadShells,
+  waitForProjectRemoval,
+} from "../../state/entities";
 import { usePrimaryEnvironmentId } from "../../state/environments";
 import { projectEnvironment } from "../../state/projects";
 import { shellEnvironment } from "../../state/shell";
@@ -248,7 +252,7 @@ function ProjectFolderMenuItems({
 async function cleanupRemovedProjectDrafts(
   environmentId: EnvironmentId,
   projectId: ProjectId,
-  threads: ReturnType<typeof useThreadShells>,
+  threads: ReturnType<typeof useQuietThreadShells>,
 ) {
   const projectRef = scopeProjectRef(environmentId, projectId);
   await waitForProjectRemoval(projectRef);
@@ -267,7 +271,7 @@ async function cleanupRemovedProjectDrafts(
 /** t4code: deletes the bot whose home this folder is, with its chats; SOUL.md and MEMORY.md stay. */
 function useRemoveBot(group: SidebarProjectSnapshot) {
   const bot = botForProject(useServerConfigs().get(group.environmentId)?.settings?.bots, group.id);
-  const threads = useThreadShells();
+  const threads = useQuietThreadShells();
   const deleteBot = useAtomCommand(serverEnvironment.deleteBot, { reportFailure: true });
   const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
@@ -293,7 +297,7 @@ function useRemoveBot(group: SidebarProjectSnapshot) {
 /** Same removal as Settings → Project → Danger, for the whole group. */
 function useRemoveProjectGroup(group: SidebarProjectSnapshot) {
   const m = useMessages();
-  const threads = useThreadShells();
+  const threads = useQuietThreadShells();
   const deleteProject = useOrchestrationCommand(projectEnvironment.delete, {
     reportFailure: false,
   });

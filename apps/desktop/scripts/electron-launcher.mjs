@@ -18,7 +18,7 @@ const APP_BUNDLE_ID = isDevelopment
   ? `com.t4code.app.dev.${devBundleIdSuffix || "local"}`
   : "com.t4code.app";
 const APP_PROTOCOL_SCHEMES = isDevelopment ? ["t4code-dev"] : ["t4code"];
-const LAUNCHER_VERSION = 20;
+const LAUNCHER_VERSION = 23;
 const developmentMacIconPngPath = NodePath.join(
   repoRoot,
   "assets",

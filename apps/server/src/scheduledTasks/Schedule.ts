@@ -17,6 +17,7 @@ function effectiveIntervalMs(everyMs: number): number {
 export function nextScheduledRunAt(
   schedule: ScheduledTaskSchedule,
   from: DateTime.DateTime,
+  intervalDueAt?: DateTime.DateTime,
 ): DateTime.DateTime | null {
   if (schedule.type === "webhook") return null;
   if (schedule.type === "once") {
@@ -28,7 +29,19 @@ export function nextScheduledRunAt(
   }
   if (schedule.type === "interval") {
     // Intervals advance elapsed time, including across daylight-saving changes.
-    const next = DateTime.addDuration(from, effectiveIntervalMs(schedule.everyMs));
+    const interval = effectiveIntervalMs(schedule.everyMs);
+    // Count from the slot that was due, so a late poll or a slow dispatch does not push
+    // every later occurrence back; slots that already passed are skipped.
+    const elapsed =
+      intervalDueAt === undefined
+        ? null
+        : DateTime.toEpochMillis(from) - DateTime.toEpochMillis(intervalDueAt);
+    const next =
+      intervalDueAt === undefined || elapsed === null
+        ? DateTime.addDuration(from, interval)
+        : elapsed < 0
+          ? intervalDueAt
+          : DateTime.addDuration(from, interval - (elapsed % interval));
     const days =
       schedule.weekdays && schedule.weekdays.length > 0 ? new Set(schedule.weekdays) : null;
     if (days === null || days.has(DateTime.toParts(next).weekDay)) return next;

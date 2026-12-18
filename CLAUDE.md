@@ -142,8 +142,8 @@ Features:
   not persisted; `settledFilterKey` in `Sidebar.tsx`, `filter` prop in `sidebar/SidebarListMarkers.tsx`, marked
   `t4code`). It narrows the loaded rows, the count and the older-settled page scopes. The shelf is otherwise upstream's
   flat list.
-- Project order ignores older settled threads (`apps/web/src/state/projectActivityThreads.ts`, used in
-  `hooks/useSidebarProjectGroups.ts` and `CommandPaletteLookups.ts`, marked `t4code`): opening the Settled shelf loads
+- Project order ignores older settled threads (`apps/web/src/state/projectActivityThreads.ts`, used by the
+  `projectSortRanksAtomFamily` in `hooks/useSidebarProjectGroups.ts`, marked `t4code`): opening the Settled shelf loads
   them, which upstream lets reorder the projects.
 - A closed sidebar section (Bots, Projects, Archived) still shows the open thread under its project, even when
   that folder is collapsed (`openThreadFolders` in `Sidebar.tsx`); clicking that folder opens the section.

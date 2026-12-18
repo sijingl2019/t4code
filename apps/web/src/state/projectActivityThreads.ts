@@ -1,7 +1,7 @@
-import { useAtomValue } from "@effect/atom-react";
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { isOlderSettledThreadShell } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts";
 
-import { useQuietThreadShells } from "./entities";
 import { olderSettledThreads } from "./threads";
 
 /**
@@ -9,19 +9,17 @@ import { olderSettledThreads } from "./threads";
  * Settled shelf, a search or an open thread reads them, so counting them would reorder projects
  * whenever the shelf opens.
  */
-export function useProjectActivityThreads() {
-  const threads = useQuietThreadShells();
-  const environmentIds = [...new Set(threads.map((thread) => thread.environmentId))].sort();
-  const shelf = useAtomValue(
-    olderSettledThreads.shelfAtom(
-      environmentIds.map((environmentId) => ({
-        scope: { environmentId, projectIds: null },
-        pages: 0,
-      })),
-    ),
-  );
+export function withoutOlderSettledThreads(
+  threads: ReadonlyArray<EnvironmentThreadShell>,
+  readCut: (environmentId: EnvironmentId) => { readonly beforeMs: number } | null = () => null,
+): ReadonlyArray<EnvironmentThreadShell> {
+  const cuts = new Map<EnvironmentId, { readonly beforeMs: number } | null>();
   return threads.filter((thread) => {
-    const older = shelf.get(thread.environmentId)?.older;
+    if (!cuts.has(thread.environmentId))
+      cuts.set(thread.environmentId, readCut(thread.environmentId));
+    const older = cuts.get(thread.environmentId);
     return !older || !isOlderSettledThreadShell(thread.source, older.beforeMs);
   });
 }
+
+export const olderSettledCutAtom = olderSettledThreads.olderSettledAtom;
