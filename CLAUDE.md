@@ -377,3 +377,8 @@ mirrors (`ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electro
 `ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/`), and `TEMP`/`TMP`/`TMPDIR` pointed at a
 directory with no `node_modules` above it (e.g. `E:\tmp\t4build`), because `C:\Users\linsj\node_modules`
 makes the sidecar self-containment check refuse. Local builds have no update feed.
+
+Publish the installer with `bash scripts/t4-publish-release.sh -m "note" ...` (add `--dry-run` to preview): it
+creates, or on an existing tag replaces the assets and notes of, the GitHub release `t4code-v<version>-<date>`
+with the exe, blockmap and `latest.yml`, records the commit and SHA-256, and uses the token git already stores
+for `git push` when `gh` is not logged in. Push the commit first.
