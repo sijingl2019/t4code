@@ -1730,6 +1730,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     toggleRunningProjectFolder,
     setRunningProjectFoldersCollapsed,
   });
+  // t4code: the Bots and Projects headers' own pickers; null lists everything.
+  const [botsFilterKey, setBotsFilterKey] = useState<string | null>(null);
+  const [projectsFilterKey, setProjectsFilterKey] = useState<string | null>(null);
 
   const setThreadGroups = useSetThreadGroups();
   const { outlines, groupOutlines, groupOutlinesByGroup, toggleGroup, orderedThreadKeys } =
@@ -4600,17 +4603,35 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           };
                         },
                       );
+                      const botFolderKey = (folder: { group: SidebarProjectSnapshot }) =>
+                        `${folder.group.environmentId}:${folder.group.id}`;
+                      const botsFilter = botFolders.some((f) => botFolderKey(f) === botsFilterKey)
+                        ? botsFilterKey
+                        : null;
+                      const shownBotFolders = botsFilter
+                        ? botFolders.filter((f) => botFolderKey(f) === botsFilter)
+                        : botFolders;
                       if (folderSection === "active" && projectFolders !== null) {
                         items.push(
                           <SidebarBotsShelfHeader
                             key="bots-shelf-header"
                             expanded={botsExpanded}
                             onToggle={() => setBotsExpanded((value) => !value)}
+                            selectedProjectKey={botsFilter}
+                            onSelectProject={setBotsFilterKey}
                           />,
                         );
                       }
                       const projectFoldersOnly =
                         activeFolders?.filter((folder) => !isBotFolder(folder)) ?? [];
+                      const projectsFilter = projectFoldersOnly.some(
+                        (f) => f.group.projectKey === projectsFilterKey,
+                      )
+                        ? projectsFilterKey
+                        : null;
+                      const shownProjectFolders = projectsFilter
+                        ? projectFoldersOnly.filter((f) => f.group.projectKey === projectsFilter)
+                        : projectFoldersOnly;
                       const openThreadKey =
                         routeRowThreadKey === departingThreadKey ? null : routeRowThreadKey;
                       let projectsLabelPushed = false;
@@ -4618,11 +4639,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         folderSection === "active"
                           ? activeFolders && [
                               ...(botsExpanded
-                                ? botFolders
-                                : openThreadFolders(botFolders, openThreadKey)),
+                                ? shownBotFolders
+                                : openThreadFolders(shownBotFolders, openThreadKey)),
                               ...(projectsExpanded
-                                ? projectFoldersOnly
-                                : openThreadFolders(projectFoldersOnly, openThreadKey)),
+                                ? shownProjectFolders
+                                : openThreadFolders(shownProjectFolders, openThreadKey)),
                             ]
                           : folderSection === "archived"
                             ? archivedShelfExpanded
@@ -4643,7 +4664,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 expanded={projectsExpanded}
                                 onToggle={() => setProjectsExpanded((value) => !value)}
                                 onAddProject={openAddProjectCommandPalette}
-                                projects={projectFoldersOnly.map((f) => f.group)}
+                                projects={shownProjectFolders.map((f) => f.group)}
+                                filterProjects={projectFoldersOnly.map((f) => f.group)}
+                                selectedProjectKey={projectsFilter}
+                                onSelectProject={setProjectsFilterKey}
                               />,
                             ); // t4code
                           }
@@ -4740,7 +4764,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               expanded={projectsExpanded}
                               onToggle={() => setProjectsExpanded((value) => !value)}
                               onAddProject={openAddProjectCommandPalette}
-                              projects={projectFoldersOnly.map((f) => f.group)}
+                              projects={shownProjectFolders.map((f) => f.group)}
+                              filterProjects={projectFoldersOnly.map((f) => f.group)}
+                              selectedProjectKey={projectsFilter}
+                              onSelectProject={setProjectsFilterKey}
                             />,
                           ); // t4code
                         }

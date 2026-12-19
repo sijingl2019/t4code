@@ -17,6 +17,7 @@ import { useRef, useState } from "react";
 import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { ProjectFavicon } from "../ProjectFavicon";
+import { ShelfFilterMenu } from "./ShelfFilterMenu";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 
 import { BotDialog } from "../../bots/BotDialog";
@@ -102,6 +103,8 @@ function ShelfToggleButton(props: { label: string; expanded: boolean; onToggle: 
 
 interface BotAvatarEntry {
   readonly key: string;
+  /** `environmentId:projectId` of the bot's home project, which its folder is matched by. */
+  readonly projectKey: string;
   readonly bot: Bot;
 }
 
@@ -136,6 +139,9 @@ export function SidebarBotsShelfHeader(props: {
   className?: string | undefined;
   expanded: boolean;
   onToggle: () => void;
+  /** Home project key of the one bot to list; null lists every bot. */
+  selectedProjectKey?: string | null;
+  onSelectProject?: (projectKey: string | null) => void;
 }) {
   const environmentId = usePrimaryEnvironmentId();
   const [creating, setCreating] = useState<"blank" | "template" | "app" | null>(null);
@@ -155,9 +161,11 @@ export function SidebarBotsShelfHeader(props: {
   const botEntries: BotAvatarEntry[] = [];
   for (const [envId, config] of configs) {
     for (const bot of config.settings?.bots ?? []) {
-      botEntries.push({ key: `${envId}:${bot.id}`, bot });
+      botEntries.push({ key: `${envId}:${bot.id}`, projectKey: `${envId}:${bot.projectId}`, bot });
     }
   }
+  const selectedBot = botEntries.find((entry) => entry.projectKey === props.selectedProjectKey);
+  const stack = <BotAvatarStack bots={selectedBot ? [selectedBot] : botEntries} />;
   const needsYou = environmentId
     ? (configs.get(environmentId)?.settings?.bots ?? []).reduce(
         (sum, bot) => sum + (bot.needsYou ?? 0),
@@ -168,7 +176,30 @@ export function SidebarBotsShelfHeader(props: {
     <li className={cn(SHELF_ROW_CLASS_NAME, props.className)}>
       <span className="flex min-w-0 items-center gap-1.5">
         <ShelfToggleButton label="Bots" expanded={props.expanded} onToggle={props.onToggle} />
-        <BotAvatarStack bots={botEntries} />
+        {props.onSelectProject && botEntries.length > 0 ? (
+          <ShelfFilterMenu
+            ariaLabel="Filter bots"
+            testId="sidebar-bots-filter"
+            allLabel="All bots"
+            options={botEntries.map((entry) => ({
+              value: entry.projectKey,
+              label: (
+                <span className="flex max-w-56 items-center gap-2">
+                  <span aria-hidden className="shrink-0 text-xs leading-none">
+                    {entry.bot.avatar.trim() || DEFAULT_BOT_AVATAR}
+                  </span>
+                  <span className="truncate">{entry.bot.name}</span>
+                </span>
+              ),
+            }))}
+            value={selectedBot?.projectKey ?? null}
+            onChange={props.onSelectProject}
+          >
+            {stack}
+          </ShelfFilterMenu>
+        ) : (
+          stack
+        )}
       </span>
       {environmentId ? (
         <span className="flex shrink-0 items-center gap-1">
@@ -273,12 +304,42 @@ export function SidebarProjectsLabel(props: {
   onToggle: () => void;
   onAddProject: () => void;
   projects: readonly SidebarProjectSnapshot[];
+  /** Every project the menu can pick; `projects` is the ones currently listed. */
+  filterProjects?: readonly SidebarProjectSnapshot[];
+  selectedProjectKey?: string | null;
+  onSelectProject?: (projectKey: string | null) => void;
 }) {
+  const stack = <ProjectAvatarStack projects={props.projects} count={props.projects.length} />;
   return (
     <li className={cn(SHELF_ROW_CLASS_NAME, "mt-3")}>
       <span className="flex min-w-0 items-center gap-1.5">
         <ShelfToggleButton label="Projects" expanded={props.expanded} onToggle={props.onToggle} />
-        <ProjectAvatarStack projects={props.projects} count={props.projects.length} />
+        {props.onSelectProject && props.filterProjects && props.filterProjects.length > 0 ? (
+          <ShelfFilterMenu
+            ariaLabel="Filter projects"
+            testId="sidebar-projects-filter"
+            allLabel="All projects"
+            options={props.filterProjects.map((project) => ({
+              value: project.projectKey,
+              label: (
+                <span className="flex max-w-56 items-center gap-2">
+                  <ProjectFavicon
+                    project={project}
+                    fallbackProjects={groupIconFallbacks(project.memberProjects, project)}
+                    className="size-4 shrink-0"
+                  />
+                  <span className="truncate">{project.displayName}</span>
+                </span>
+              ),
+            }))}
+            value={props.selectedProjectKey ?? null}
+            onChange={props.onSelectProject}
+          >
+            {stack}
+          </ShelfFilterMenu>
+        ) : (
+          stack
+        )}
       </span>
       <Button
         size="icon-xs"
