@@ -4833,6 +4833,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 <SettledProjectFilter
                                   projects={settledFilterProjects}
                                   value={settledFilterKey}
+                                  count={settledCount}
                                   onChange={filterSettled}
                                 />
                               } // t4code

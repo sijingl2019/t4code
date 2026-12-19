@@ -138,7 +138,7 @@ Features:
   the collapse chevron, with an Edit project dialog (name, icon, ONES projects, link to full settings):
   `components/sidebar/ProjectFolderMenu.tsx`, mounted in `SidebarProjectFolderHeader.tsx`
   (`onOpenSettings` passed from `Sidebar.tsx`).
-- Settled shelf project filter: a dropdown before the Settled count (`sidebar/SettledProjectFilter.tsx`, default all,
+- Settled shelf project filter: clicking the Settled count opens a project picker; the icons before the count are the picked project's, or the first two projects stacked with a "+" when more (`sidebar/SettledProjectFilter.tsx`, default all,
   not persisted; `settledFilterKey` in `Sidebar.tsx`, `filter` prop in `sidebar/SidebarListMarkers.tsx`, marked
   `t4code`). It narrows the loaded rows, the count and the older-settled page scopes. The shelf is otherwise upstream's
   flat list.

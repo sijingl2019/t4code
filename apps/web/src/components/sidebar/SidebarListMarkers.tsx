@@ -115,7 +115,7 @@ export function SidebarSectionHeader(props: {
   label: string;
   /** A muted trailing count. */
   count: number;
-  /** t4code: a control before the count, outside the toggle button. */
+  /** t4code: replaces the count; it shows the count itself and opens a project picker. */
   filter?: ReactNode;
   className?: string;
   dragging?: boolean;
@@ -150,14 +150,7 @@ export function SidebarSectionHeader(props: {
         >
           <span className="text-2xs font-semibold uppercase tracking-wider">{props.label}</span>
         </CollapsibleSectionHeader>
-        {props.filter ? (
-          <>
-            {props.filter}
-            <span className="pe-2 ps-1 text-xs font-medium tabular-nums text-sidebar-muted-foreground">
-              {props.count}
-            </span>
-          </>
-        ) : null}
+        {props.filter}
       </div>
     </SortableSidebarMarker>
   );
