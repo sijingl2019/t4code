@@ -57,7 +57,7 @@ product name "T4 Code"):
 `packages/shared/src/{codexAuthHandoff,providerAuthReturnUrl}.ts`, `scripts/build-desktop-artifact.ts`
 (also: staged package name `t4code` so the default install dir is `%LOCALAPPDATA%\Programs\t4code`, not T3's;
 mac/linux protocol schemes `t4code`; NSIS assisted installer with a choosable install directory;
-`WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT` raised from 80 to 160, the current payload is 144 files (72 are server-compile-cache entries); `apps/desktop/resources/installer.nsh` `customHeader` undefines
+`WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT` raised from 80 to 400, the current payload is 318 files (246 are server-compile-cache entries, which grow with the server code); `apps/desktop/resources/installer.nsh` `customHeader` undefines
 `allowToChangeInstallationDirectory` after the directory page so reinstalling into the same folder
 keeps shortcuts and the taskbar pin).
 
