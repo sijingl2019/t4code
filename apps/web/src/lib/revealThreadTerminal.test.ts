@@ -16,6 +16,14 @@ beforeEach(() => {
   useRightPanelStore.setState({ byThreadKey: {} });
 });
 
+const panelState = () =>
+  selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, threadRef);
+const drawerState = () =>
+  selectThreadTerminalUiState(
+    useTerminalUiStateStore.getState().terminalUiStateByThreadKey,
+    threadRef,
+  );
+
 it("reopens the existing panel and selects a running terminal in its split", () => {
   const panels = useRightPanelStore.getState();
   panels.openTerminal(threadRef, "terminal-1");
@@ -46,4 +54,15 @@ it("reopens the existing panel and selects a running terminal in its split", () 
       threadRef,
     ).terminalIds,
   ).toEqual([]);
+});
+
+it("keeps the panel maximized when the terminal it reveals is in the panel", () => {
+  const panels = useRightPanelStore.getState();
+  panels.openTerminal(threadRef, "panel-terminal");
+  panels.setMaximized(threadRef, true);
+
+  revealThreadTerminal(threadRef, "panel-terminal");
+
+  expect(panelState()).toMatchObject({ isOpen: true, maximized: true });
+  expect(drawerState().terminalIds).toEqual([]);
 });

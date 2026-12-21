@@ -439,6 +439,7 @@
   "434e56cd74e98446": "Pausar",
   "da538f16f19de0d3": "Carregando…",
   "c8f628c10dd40f1c": "Reproduzir",
+  "55d6547d5a55c878": "Não foi possível reproduzir este áudio. Tente novamente ou salve-o para abrir em outro app.",
   "8d035762fcba998e": "Tabela limitada às primeiras 100 linhas e 30 colunas. Código-fonte mostra o restante.",
   "a7723be8b02333ac": "Sem pré-visualização para este arquivo",
   "f21cba54359bc29e": "Não foi possível renderizar o arquivo.",
@@ -449,6 +450,7 @@
   "e415d3fa370ee1ca": "Abrir no navegador",
   "67e986f069cdaa44": "Abrir no Safari",
   "6a46665bf291e113": "Compartilhar",
+  "e7f5f1c91048079e": "Abra no navegador ou compartilhe com outro app.",
   "aaa8d2ef5b9ce1ab": "Salvar vídeo",
   "e5d6452f7cc33d19": "Salvar imagem",
   "803b8be95bc84f86": ["Salvo em ", ["folder"]],
@@ -638,19 +640,8 @@
   "20de429f218cecde": [["name"], " está sobrecarregado"],
   "cc68f10e6c5a1150": "Os agentes ficam esperando enquanto o sistema libera memória, então podem parar de responder. Parar o maior agente ajuda os demais.",
   "86bfd4007360f1b2": "Os agentes falham quando o disco enche. Remova os worktrees de que você não precisa mais.",
-  "6085dba916e0e88e": [
-    "Restam ",
-    ["free"],
-    " onde o T4 Code guarda seus dados e worktrees. Os agentes falham quando ele enche. Remova os worktrees de que você não precisa mais."
-  ],
   "a2ef71d438eccb33": "Algumas tarefas aguardam uma CPU livre.",
   "17fa2f20e4ca5c3f": "Algumas tarefas aguardam a conclusão de leituras ou gravações em disco.",
-  "4c3024def1f9daaa": "O macOS pode incluir os agentes locais e suas ferramentas no uso de memória do T4 Code.",
-  "2d7f3f27711b57e6": [
-    "Os agentes locais e suas ferramentas usam cerca de ",
-    ["usage"],
-    ". O macOS pode incluir essa memória no total do T4 Code."
-  ],
   "8331636ba4228be0": [["agent"], " (compartilhado)"],
   "c1063e828b48acfd": "Não foi possível forçar a parada do agente",
   "64fc680292b5ee66": "Forçar a parada do agente?",
@@ -695,6 +686,7 @@
   ],
   "1f2a2df3d9d79339": [["section"], " (", ["count"], ")"],
   "d5b0e09ba936e07b": "Trabalhando",
+  "7a5fe3b80532692e": "Adiar grupo",
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -706,6 +698,10 @@
     ]
   ],
   "9b51a3499fc09585": "Personalizado…",
+  "41a56c46e2dd681d": "Desafixar grupo",
+  "4da8560a17b4d404": "Fixar grupo",
+  "11808094777900f8": "Reabrir grupo",
+  "6e8a03b314b28718": "Concluir grupo",
   "9f6b439458af058c": "Conectando",
   "6709f3d2bb833134": "Reconectando",
   "7ca97056e5a14fad": "Offline",
@@ -820,11 +816,6 @@
   "97be0bc26acbaf9b": "Não foi possível mover a thread",
   "81e765a9d8205e0d": "O servidor deste ambiente não suporta reordenar estas threads. Atualize o servidor para organizá-las.",
   "a43197fc01c3931b": "Não foi possível mover a thread.",
-  "2c48d0c6ee3cc9ec": "agora",
-  "be0b1613de92e6ea": [["count"], "min"],
-  "2623428ac6566efa": [["count"], "h"],
-  "0494da6b334ce1dc": [["count"], "d"],
-  "740d0e527a516259": [["count"], "sem"],
   "b4ccae094c938f64": "Thread concluída",
   "a8fc51f0b2663813": "Thread adiada",
   "01d4c303ea0528cd": "Thread desafixada",
@@ -852,8 +843,6 @@
   "49e9fd60a80f16b4": ["Estado da issue, ", ["state"]],
   "10970e64555d9978": "Estado da issue",
   "dba9c00ab2c89e1a": "Autor desconhecido",
-  "1f2a1a01291a134d": ["Fechada há ", ["time"]],
-  "e6b4b5bdcd6e1fdd": ["Aberta há ", ["time"]],
   "da726a0e478a93bd": "Editar",
   "c250e7baa84197cf": "Adicionar rótulos",
   "f44329dc97a47c84": "nenhuma",
@@ -928,6 +917,7 @@
   "0e3278a840d97202": "Linhas das conversas",
   "03bc8a7318d5c286": "Gerenciar ambientes",
   "c1d65ff684515b18": "Tarefas agendadas",
+  "66029954dc3532cb": "Servidores MCP",
   "6c6f3fe0e66aed59": "Uso",
   "3ef2f40a87c9dfca": "Threads arquivadas",
   "2ea232f9a98b7594": "Alternar inspetor",
@@ -1317,7 +1307,6 @@
     " que reverte essas alterações?"
   ],
   "f1a92226021b1db2": "Privado",
-  "635cf59a04929016": ["Atualizado há ", ["time"]],
   "d87f14c8d9a1e099": "Visão geral",
   "bbb056dfb2f5537f": "Artefatos",
   "1fbb9b3b758e0d32": "Guia",
@@ -2456,14 +2445,16 @@
   "0c642bfe7530bfda": "Quando você pede, vê um breve relatório e o envia se aprovar.",
   "7649181bd2173f19": "Automático",
   "1c3550ca6f3e631a": "Os agentes também relatam por conta própria os problemas que encontram no T4 Code.",
+  "81db114dcfa23e26": "Feedback dos agentes",
+  "84629ebbe25ce4a5": ["Feedback dos agentes · ", ["label"]],
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
   "eaa192350a5a77de": "Checkout rápido de worktree",
   "852caba091be79ab": "No Mac, clona novos worktrees a partir de um checkout em cache na pasta T3 home em vez de gravar cada arquivo. Usa o checkout normal do Git quando não consegue. Desativar exclui o cache.",
   "bfe8496c33b2169d": "Compactação em segundo plano",
+  "889c35cc22f62748": "Gateway MCP",
+  "4674823505f89562": "Os agentes acessam servidores MCP HTTP pelo T4 Code, que faz o login neles e mantém o login fora da configuração do agente. Servidores conectados em outro lugar fazem login de novo aqui. Threads abertas mudam quando o agente reinicia.",
   "6bcab932555ed08c": "Os relatórios vão para a equipe do T3. Um relatório que você pede é mostrado primeiro para você em um cartão, com um resumo dos turnos recentes. Ative \"Incluir a conversa\" nele para adicionar as mensagens dos turnos de que o relatório trata.",
   "e16a9dad2a2b646f": "Conecte um ambiente para experimentar os betas dele.",
-  "115808deb6cce3ae": "Beta: Feedback dos agentes",
-  "0679c5c182b11ff5": ["Beta: Feedback dos agentes · ", ["label"]],
   "2e9a0d339c3466d9": "The bottom bar shows the first three enabled sections alongside Settings. Remaining sections appear at the top of Settings. Hidden sections appear only here. Settings always stays last. Saved on this device.",
   "55e1dbf06069a49a": "Ordem das abas",
   "2d1af586539c9b77": "Oculta",
@@ -2680,6 +2671,7 @@
   "ee3624f690dee81b": "Executar agora",
   "fd18f42dccbb6610": "Excluir tarefa?",
   "323911d52a848a99": "Nova tarefa agendada",
+  "6c58d7f5133ae3a8": "Começar com um exemplo",
   "151c342d587d346a": "Esta tarefa não existe mais.",
   "acd51e3666266cfb": "Escolher modelo",
   "a24d19fb446705f6": "Nenhum modelo disponível",
@@ -2851,6 +2843,8 @@
   "8a0d63098b57730b": "Workspace padrão",
   "87116d3aa4641da2": "Permissões padrão",
   "6e01051c277edcf0": "Streaming de respostas",
+  "ab8c13ed56c1c28b": "Sugerir próximo prompt",
+  "8c876bf61f962449": "Mostra uma próxima mensagem prevista no editor vazio após um turno, nos provedores que oferecem suporte. Tab a usa na web e no desktop, Espaço no celular. Cada uma é uma requisição extra em cache no seu plano. Threads abertas podem precisar ser reiniciadas para aplicar uma mudança.",
   "080216bcb7953282": "Navegador de pré-visualização",
   "cc274ca68179cb42": "Acesso dos agentes ao navegador",
   "f10b70ce3d236ea6": "Permite que os agentes usem o navegador de pré-visualização do app.",
@@ -2978,11 +2972,18 @@
   "732ee0e54c1a3a7a": "permissões padrão",
   "be92b27f88d00bca": "streaming de respostas",
   "1bc077d73c9484de": "acesso ao navegador",
+  "df8a013dbb54d56e": "sugerir próximo prompt",
+  "a68b70b8c6e78dfc": "completar com tab",
+  "04e194d3cc7ae81e": "preenchimento automático",
   "9ee8326c8132871d": "concluir automaticamente",
   "e3e59889b55da4b1": "automações",
   "d1b6ae22b856c2b1": "agendamento",
   "2a2660f4ff5ab85f": "recorrente",
   "ce60d0ef054940d7": "webhook",
+  "6d094f19f872ffda": "Ferramentas",
+  "ee8e6f38359d106a": "Servidores MCP",
+  "5eaae12d8b0208db": "gateway",
+  "57f61620a52a9a16": "conector",
   "6eefc4a4a2fea182": "Código",
   "ecba5df38e97ffdd": "Projetos",
   "820956969bef9b61": "projeto",
@@ -3201,6 +3202,12 @@
     ["environment"]
   ],
   "a30f97d7f85ecb99": "Selected",
+  "eeb001ea5e6cefc8": "Não foi possível liberar o modelo",
+  "dc6f407ba5e69d41": "Modelo na memória",
+  "64b7380f4187297c": "O mecanismo de reconhecimento de fala está ocupado.",
+  "0f9626425493a0bf": "Nenhum modelo de fala está carregado.",
+  "7a04546cd84a02fd": "O modelo será recarregado na próxima transcrição.",
+  "4e571ddcd370f1fc": "Liberar agora",
   "de8c535b20542f32": "Esquecer",
   "c067130b3f0daf9d": ["Esquecer ", ["title"]],
   "7fd64dbb5d3ef423": "Provedor na nuvem",
@@ -3539,6 +3546,7 @@
   "dd49d96a064a7fc3": "Citar na resposta",
   "9291d0f6e8eeb956": "Biblioteca de Fotos",
   "bff221736dc3a885": "Escolher arquivos",
+  "bb79a7ca8beeecaf": "Adicionar segredo",
   "cfa7bb72203c70a8": "Adicionar anexo",
   "d6515e16e908a762": "Tirar foto ou gravar vídeo",
   "a1aa5adb2216d8b8": ["Aprovação de ", ["title"]],
@@ -3557,6 +3565,7 @@
   "d373676784a91203": "fechado",
   "24b2406e0c651daa": "mesclado",
   "4dd0ee6dfdf759be": "Trocar modelo",
+  "d081e3732b61a373": "Adicionar uma chave ou senha, mantida fora do chat",
   "7622fc5f36567f48": "Fazer uma pergunta paralela em um novo chat paralelo",
   "fc03ea4f0b8998b7": "Igual a /side",
   "18617c48ad63b6fb": "Criar fork a partir da última resposta",
@@ -3945,6 +3954,15 @@
   "4cf9f622f256004d": "Pasta de trabalho ausente",
   "16b4c53c12aac779": "Escolher pasta",
   "82bae19370780d87": "Verificar novamente",
+  "0019e97b2f3494a0": "Ativar",
+  "10ebf59714ace649": "Servidores das configurações próprias dos seus agentes. Adicione um ao T4 Code pela web ou pelo desktop.",
+  "9f91196ac3d30cab": "Lendo as configurações dos seus agentes…",
+  "8deba54eb5e045d1": "Não foi possível ler as configurações dos seus agentes",
+  "c0de756bfd28035a": "Nenhum servidor MCP encontrado",
+  "db6d9be9e4adf903": "Nem Claude, Codex, Grok Build, Kiro, Antigravity nem fx citam algum na configuração.",
+  "5b58929ccaaf1135": "Transporte SSE",
+  "e24849f4b9104688": "Adicionado",
+  "cef1b6a90a93731d": "Sem suporte",
   "fcd156036dc2d6e9": "Não foi possível alterar o espaço de trabalho.",
   "771498d98b72af60": "Esta conversa continuará em uma pasta vazia. O histórico permanece aqui.",
   "c2998382ff71411f": "O histórico da conversa é mantido. Os arquivos ficam na pasta atual.",
@@ -3978,6 +3996,7 @@
   "9993eae2878cea04": "Compactando o contexto",
   "c00fece8b9e39d92": "Carregando atividade anterior…",
   "98445e1881643eb7": "Carregar atividade anterior",
+  "f583165987358d39": "Aguardando nova tentativa.",
   "d78f456d2f703d4b": ["Retoma ", ["date"], "."],
   "d9bd02973d2041d5": ["Redefinido em ", ["date"], "."],
   "08dda9f2f412fd4b": ["Redefine ", ["date"], "."],
@@ -3988,6 +4007,7 @@
   "7d916906b652735a": "Solicitação copiada. Envie-a ao administrador do seu workspace.",
   "f67e08a6379e5113": "Você atingiu o limite do seu workspace para usar o plano do ChatGPT em outros apps. Copie um pedido para solicitar ao administrador do workspace limites de uso maiores.",
   "b152a7ea4ea18e5b": "Revise suas configurações de uso no ChatGPT.",
+  "248c22f54b1a8665": "Limite de uso atingido. Aguardando nova tentativa.",
   "b67b773912cc66c3": ["Limite de uso atingido. Retoma ", ["date"], "."],
   "848872c6a6fcce86": ["Limite de uso atingido. Redefinido em ", ["date"], "."],
   "e071a7d8652e5d25": ["Limite de uso atingido. Redefine ", ["date"], "."],
@@ -4037,6 +4057,17 @@
   "e83195b8efce45d6": "O chat paralelo não está mais disponível.",
   "9f2c6d51d49ab51c": "Não foi possível definir o modo de permissão do chat paralelo.",
   "ca4a81232e0343af": "Não foi possível enviar a mensagem do chat paralelo.",
+  "cc40fa7b1a0a2f5b": "Salvar esta chave de forma privada?",
+  "2cb9e12025a5b275": "Salvar estas chaves de forma privada?",
+  "be73d131bed13c80": [
+    ["names"],
+    " parece uma chave de API. Salve-a em um arquivo privado e o chat mostra apenas o nome. Os comandos do agente podem lê-la por 24 horas."
+  ],
+  "fc14e544fd463669": [
+    ["names"],
+    " parecem chaves de API. Salve-as em arquivos privados e o chat mostra apenas os nomes. Os comandos do agente podem lê-las por 24 horas."
+  ],
+  "701a74d85479226f": "Adicionar um segredo",
   "f79e35cb72c72980": "Enfileirar",
   "106be1e8dc6f2be8": "Direcionar",
   "c09ec4b564598a2f": "Reiniciar",
@@ -4179,7 +4210,6 @@
   "71c5c59d780cc21a": "A transcrição de voz falhou.",
   "d5c3087874b4aaba": "Não foi possível enviar a resposta",
   "a39bd5adbd093b60": "Precisam de você",
-  "d468c34ed4d4c170": ["perguntou ", ["time"]],
   "b309ef79a47395cb": "O motivo, em uma frase. Ele acompanha a resposta que você escolher.",
   "2aba4111ef8b63ea": [["choice"], " precisa de um motivo."],
   "c1b3a8d67bf48697": "Perguntar ao agente primeiro",
@@ -4195,7 +4225,6 @@
   "c5b5baa12282ba8b": "Ela não pode continuar até que a versão do workflow seja registrada novamente.",
   "3c1a42111c032ddc": "Ela aguarda você retomá-la.",
   "a5c7dbc7c3a4452d": "Ela tenta de novo sozinha, ou retome agora.",
-  "9c37dfce9fdbb448": [["workflow"], " · iniciado ", ["time"]],
   "cc1e7cb932c643db": "Carregando as etapas da execução…",
   "2f5a7fc2b59e90be": "Carregando a execução…",
   "1560ba9b106abab6": "Não foi possível carregar a execução",
@@ -4208,9 +4237,6 @@
   "6f9212ed860d178f": "Concluída",
   "8594db67359d5fac": ["Respondeu ", ["choice"]],
   "65ce18ed9e68a629": ["Respondeu ", ["choice"], ": ", ["reason"]],
-  "366e81c3514df129": ["por você, ", ["time"]],
-  "71c95a5976a3f601": ["respondido ", ["time"]],
-  "2f09590a7f4f03e3": ["por ", ["who"], ", ", ["time"]],
   "cd29db2808e23bcb": ["Retirada por ", ["by"], "."],
   "f6f26af74f5e9ec3": ["Retirada por ", ["by"], ": ", ["reason"]],
   "5cf1711f75abaf49": "Assistir ao vivo",
@@ -4526,11 +4552,6 @@
   "ece7c59acc26a52f": "Resolvendo deltas",
   "72ff7998c0bc5796": "Fazendo checkout dos arquivos",
   "f999afca00c8768e": "Travado",
-  "ac99ed5e12660573": [["organization"], " gerencia as atualizações do T4 Code."],
-  "488f045354c31828": [
-    ["organization"],
-    " gerencia as atualizações do T4 Code. Só é possível instalar versões estáveis."
-  ],
   "78f24f0bffc911e5": [["organization"], " limita as threads a Supervisionado."],
   "3d01047596ba4f86": [["organization"], " limita as threads a Aceitar edições automaticamente."],
   "82c17aed007413e9": [["organization"], " limita as threads a Auto."],
@@ -4561,13 +4582,6 @@
     ["organization"],
     " não permite comandos de layout de worktree de projetos."
   ],
-  "459d5fd2424c8f6e": [
-    "Prepara o contexto enquanto o agente trabalha com ",
-    ["providers"],
-    ". No ",
-    ["openCode"],
-    ", as alterações entram em vigor na próxima vez que o T4 Code iniciar o servidor. Nos testes com o Codex, as pausas caíram de 7–8 segundos para cerca de 20 ms. O Codex requer compactação remota v2 e aplica as alterações no próximo turno."
-  ],
   "5d32a2f2dc3fa825": "Usar padrão",
   "9166fb07e13f1ba7": "Quando você voltar",
   "6df173423afc9e8e": "Antes de o cache expirar (beta)",
@@ -4575,7 +4589,6 @@
   "173fdc5b4643db9d": "Não instalado nesta máquina.",
   "844111bf06abda7b": "Precisa de acesso ao Keychain para ler os cookies.",
   "5200d1e06ba2b6af": "Não há chave de criptografia no seu Keychain. Entre nesse navegador uma vez e tente novamente.",
-  "aaaa7273e34e004b": "Dê ao T4 Code Acesso Total ao Disco em Ajustes do Sistema → Privacidade e Segurança e tente novamente.",
   "0014fd338f658c7e": "Feche o navegador primeiro para que o banco de dados de cookies possa ser lido.",
   "a9c9b92f663fa340": "Não é possível importar deste navegador nesta plataforma.",
   "d8429a8868b599d8": "Não foi possível acessar o keyring do sistema. Verifique se o keyring da área de trabalho está em execução e desbloqueado e tente novamente.",
@@ -4975,6 +4988,14 @@
   "8e204ff0a93b163a": "Fora do chat, em um arquivo privado que os comandos deste agente podem ler por 24 horas",
   "a378af4be3c2c500": "Fora do chat, em arquivos privados que os comandos deste agente podem ler por 24 horas",
   "a5d0450a81e31cfa": "Cole o segredo",
+  "2006d0a0a9f8ebcb": "Nome",
+  "8952c7b5414527c2": "Adicionar à mensagem",
+  "6ea1dcffff0db492": "Esta mensagem já tem uma chave com esse nome.",
+  "f5a4f5ff72463432": "Use letras, dígitos e sublinhados, começando com uma letra ou sublinhado.",
+  "045c9363e47784ef": "Não foi possível salvar o segredo. Tente novamente.",
+  "3e18133e696d7e8c": "Colar como texto",
+  "f68ff0d3f701cb10": "Salvar de forma privada",
+  "be8d454af1a073e6": "A chave foi removida do seu rascunho. Cole-a de novo para tentar outra vez.",
   "5b9acf8a434c232e": "Salvo com segurança e mantido privado",
   "383ec0d25615ca90": ["Use uma referência do 1Password como ", ["example"], "."],
   "6e0ac92f285866e9": ["Indisponível neste servidor: ", ["hint"]],
@@ -7169,6 +7190,32 @@
   "b069ded57ef01684": "Revisar os textos de boas-vindas",
   "01f591cca48d38b4": "Atualizar o editor para a nova API",
   "10205cfa484b5416": "Descobrir por que a barra lateral pula ao redimensionar a janela na tela dividida",
+  "cbf47c59b0ae22c4": "Conectado",
+  "a41f942a5d5544d7": "Precisa de login",
+  "c7b3ae5f93e6f973": "Outros servidores",
+  "e68dd637d9cfef4e": "O Gateway MCP está desativado, então você não pode fazer login aqui.",
+  "ebdbdde697bb064d": "O Gateway MCP está desativado, então os agentes não usam estes logins.",
+  "8fe865d8891b046f": "O Gateway MCP está desativado. Ative-o em Labs para usar logins aqui.",
+  "62f675cebd956a18": "Desativado",
+  "252a69beb81ec9d8": "Desativado nas configurações. O T4 Code ainda mantém o login.",
+  "0462bb0803bc46c8": "Local",
+  "2c5cc3b97be06959": "Roda nesta máquina. O T4 Code ainda mantém o login.",
+  "4fb23f60717d69d3": "HTTP simples",
+  "d5445e4e188b2715": "HTTP sem criptografia para outra máquina; o T4 Code não envia login para ele. O T4 Code ainda mantém o login.",
+  "eb18941d08cbd941": "Inacessível",
+  "56f2dbd498ad43c7": "Não foi possível acessá-lo para verificar se pede login.",
+  "6e26e63dc5feafca": "Usa cabeçalhos",
+  "2c61b7165fa9c4bb": "Usa os cabeçalhos definidos aqui. Todo agente deste projeto o recebe.",
+  "f32721eb9465ffc3": "Usa os cabeçalhos definidos aqui. Todo agente o recebe.",
+  "599789f783e8fee1": "Sem login",
+  "c81395b5770debd2": "Não precisa de login. Todo agente deste projeto o recebe.",
+  "9eac33b5dfe37339": "Não precisa de login. Todo agente o recebe.",
+  "df44fd2648fe2216": "Roda nesta máquina; os agentes o iniciam por conta própria.",
+  "73e984479ea1b38e": "HTTP sem criptografia para outra máquina; o T4 Code não envia login para ele.",
+  "87f474254f5564fe": "Desativado nas configurações.",
+  "d6064ab3de2ceb9b": "Esquecer esta tentativa de envio?",
+  "95f6e6eb39eb739a": "A entrega não foi confirmada. A mensagem original ainda pode chegar.",
+  "5862b59a59f2ffb3": "Seu rascunho ficará aqui. Se você esquecer esta tentativa, o próximo envio iniciará outro chat lateral.",
   "df4fdf30955a7955": "Compactando antes de o cache expirar…",
   "01072a167f10eb08": "Compactando…",
   "cd7b04b6cf312a8e": "Compactado automaticamente antes de o cache expirar",
@@ -7229,23 +7276,15 @@
     ["host"],
     "."
   ],
-  "ffa3ca40ef0f8a62": [
-    "Este cliente exige um servidor mais recente. Atualize o T4 Code em ",
-    ["host"],
-    " para se conectar."
-  ],
   "061db4286660c980": "Este dispositivo está offline",
   "7ada273df5553bca": "Este dispositivo ainda está carregando o login do T3 Connect",
   "bc1e9f13486ec3a5": [["host"], " está aguardando alguém aprovar este dispositivo"],
-  "e5a44e2c30672737": [["host"], " usa uma versão antiga do T4 Code"],
   "1264a8595d7f54c0": "O relógio deste dispositivo está errado",
   "7f1fbbeca06af652": [["host"], " não está vinculado à sua conta do T3 Connect"],
   "a74cb03733de05dd": "O T3 Connect retornou um erro",
   "9cb566bb725d2984": ["O túnel de ", ["host"], " ainda está sendo configurado"],
   "57dea97fc7fb406f": ["O T3 Connect não está ativado em ", ["host"]],
   "ec84381209552a7a": ["O túnel de ", ["host"], " está offline"],
-  "8b7116a46ae290d6": ["O túnel funciona, mas o T4 Code em ", ["host"], " não respondeu"],
-  "aa9600894e79f62f": ["O T4 Code em ", ["host"], " enviou uma resposta inesperada"],
   "1eaee247ae41504e": ["O endereço do túnel de ", ["host"], " não foi resolvido"],
   "e10f24b8aaffb6cc": ["A conexão segura com o túnel de ", ["host"], " falhou"],
   "89afd6fd3f7e1da0": ["O túnel de ", ["host"], " recusou a conexão"],
@@ -7260,9 +7299,6 @@
     ["host"],
     ", verifique Configurações > Compartilhamento e acesso ou execute `t3 connect status`."
   ],
-  "e6ac78ed6a2c8a5c": "Conecte este dispositivo à internet. O T4 Code se reconecta sozinho.",
-  "77d068eccbff916d": "Aguarde um momento. O T4 Code tenta novamente sozinho.",
-  "5ba34be8cbe7cbbe": "Se continuar aguardando, recarregue ou reinicie o T4 Code neste dispositivo.",
   "d8acbd125d2486c5": [
     "Em um dispositivo já conectado a ",
     ["host"],
@@ -7282,7 +7318,6 @@
     ["host"],
     "."
   ],
-  "751312fb07baed07": ["Atualize o T4 Code em ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Ative data e hora automáticas neste dispositivo e em ",
     ["host"],
@@ -7294,18 +7329,13 @@
     ["host"],
     ", abra Configurações > Compartilhamento e acesso e ative o T3 Connect."
   ],
-  "957efa3891724527": "Aguarde um minuto. O T4 Code tenta novamente sozinho.",
-  "089f23875c7ea6da": "Aguarde alguns minutos. O T4 Code tenta novamente sozinho.",
   "e3f82d69d5f4af68": "Se continuar falhando, copie o diagnóstico e relate o problema.",
-  "e726b3c2335ade17": ["Verifique se ", ["host"], " está ativo e com o T4 Code em execução."],
   "39eb7a38b5f05efa": [
     "Uma VPN ou um exit node do Tailscale em ",
     ["host"],
     " pode bloquear o túnel (porta 7844). Desative-o ou libere o túnel."
   ],
-  "b8aa57b471b42f01": ["Abra ou reinicie o T4 Code em ", ["host"], "."],
   "9bf7e48e6694d2cf": ["Verifique se ", ["host"], " está ativo e online."],
-  "4bdfe923c456c816": "Reinicie o T4 Code neste dispositivo.",
   "a06bdd94d9a766d7": [
     "Se continuar falhando, remova ",
     ["host"],
@@ -7323,10 +7353,8 @@
     ["host"],
     "."
   ],
-  "c5a9d517f24bc92d": ["Verifique se o T4 Code está em execução em ", ["host"], "."],
   "908211dc25baaa25": "Tente novamente. Se continuar falhando, copie o diagnóstico.",
   "febd60fc49e52e52": ["Túnel de ", ["host"]],
-  "6ff8fea2a918ebed": ["T4 Code em ", ["host"]],
   "19525502f7f9d83d": "Causa",
   "142615b813f083e3": "Status HTTP",
   "5097e97ca9105f0b": "Tentativas",
@@ -7340,13 +7368,6 @@
   "1a0b465bc6ae14a6": [["host"], " não respondeu em nenhuma rota salva."],
   "f5ab5f07f6647836": ["O perfil de conexão ", ["connectionId"], " não está disponível."],
   "1b71a62f4551088c": ["A credencial de conexão ", ["connectionId"], " não está disponível."],
-  "413c35dfde39e2a4": [
-    "Este endereço agora executa outra instalação do T4 Code (",
-    ["actual"],
-    ", não ",
-    ["expected"],
-    "). Remova esta conexão e adicione-a novamente."
-  ],
   "6a7eefcdebd51956": "A credencial do ambiente é inválida.",
   "0a923bdf389555ac": "A credencial do ambiente não concede o acesso necessário.",
   "b554ce38015db36b": "O ambiente rejeitou a solicitação de autenticação.",
@@ -7368,7 +7389,6 @@
     ],
     ")."
   ],
-  "d63e7ff64548cf3c": ["O T4 Code em ", ["host"], " estava ocupado demais para responder."],
   "8abbb805af80b2a5": "Os detalhes de pareamento são inválidos.",
   "f0d1a3ad1f6a872f": [
     "Esse endereço leva a ",
@@ -7378,12 +7398,6 @@
   "9e0bfb0117e752dd": "A URL do ambiente é inválida.",
   "78b74c9039fcde9a": "Só é possível editar ambientes bearer salvos.",
   "3aebd53b885b54da": "A credencial bearer salva não está disponível.",
-  "abb81af015781236": [
-    "Atualize o T4 Code em ",
-    ["host"],
-    " manualmente; ele não consegue se atualizar sozinho."
-  ],
-  "fe55d40abcd1cd4b": [["host"], " não voltou em uma versão compatível do T4 Code."],
   "967e098b5f1cd486": "Disponível",
   "e5178e2feb17b236": "Conectando...",
   "fc6c336587b4276a": "Aguardando aprovação no host",
@@ -7525,7 +7539,6 @@
   "95690dfe04bff138": ["O relay encontrou um erro interno (", ["reason"], ")."],
   "451052f59781a678": "O relay atingiu o tempo limite antes de concluir a solicitação (HTTP 504). Tente novamente em alguns minutos. Se continuar falhando, copie o ID de rastreamento ao relatar o problema.",
   "cd1b7f7fe4209f60": ["O relay retornou um HTTP ", ["status"], " inesperado."],
-  "778380b57481361e": "Ficou offline por um tempo, então o túnel do T3 Connect foi removido. Inicie o T4 Code naquele computador e atualize-o para a versão mais recente para reconectar.",
   "2047a3b7ca77f365": "Não foi possível carregar a chave de prova DPoP do relay.",
   "9516251633488486": "A troca do token de acesso DPoP do relay atingiu o tempo limite.",
   "1860144bdea16f13": "A listagem de ambientes do relay atingiu o tempo limite.",
@@ -7708,7 +7721,6 @@
   "874f580f14f98712": "Nenhum commit local para enviar.",
   "b13035c4c3e6ccae": ["Push e criar ", ["shortLabel"]],
   "ffc50cdf55ade72c": "Fazer pull",
-  "29322aa1e27d09e7": "This repository's host does not support change requests.",
   "773c05ddfc6e1fd3": "O branch está atualizado. Nenhuma ação necessária.",
   "4ff099da295322ea": "O worktree está limpo. Faça alterações antes de fazer commit.",
   "3185100fcff5e9b5": "O commit não está disponível no momento.",
@@ -7923,8 +7935,6 @@
   "94e485621988ab44": ["Caminho: ", ["path"]],
   "ff56417bdb195448": ["Ambiente: ", ["environment"]],
   "d4c2ae84e841347e": ["Isto remove ", ["count"], " entradas de projeto agrupadas."],
-  "119c2dfb575fde79": "Essas threads e as threads arquivadas são excluídas do T4 Code. As sessões do provedor são mantidas.",
-  "11013d22dbeea886": "As threads arquivadas são excluídas do T4 Code. As sessões do provedor são mantidas.",
   "bebcd316dae945d9": "Isto remove apenas as entradas do projeto, não os arquivos no disco.",
   "35dbd4fa0d95b57e": "As outras entradas deste projeto agrupado não são afetadas.",
   "0e54bead1984a4c7": "Esta ação não pode ser desfeita.",
@@ -7989,7 +7999,6 @@
     "."
   ],
   "bea831d808c58a30": "Falha ao atualizar o servidor:",
-  "dfc735faa11d5438": "Ferramentas do T4 Code",
   "4794fd5ae2302a97": ["Sempre permitidas: ", ["count"]],
   "7d58eea9b7b3617b": "Não foi possível sincronizar os dados do ambiente.",
   "1f18ce565b54190e": [
@@ -8146,8 +8155,8 @@
   "dd07bcf545851ad4": "Não foi possível enviar o feedback para a OpenAI",
   "b194c0c461e28712": ["Feedback enviado para a OpenAI.\n\nID da thread: `", ["feedbackId"], "`"],
   "a1dbcb6bfbe48af8": ["Não foi possível enviar o feedback para a OpenAI.\n\n", ["errorMessage"]],
-  "7c3356f5c9b20257": "<1min",
   "99176868269d7231": "Mais",
+  "945d51eefb352167": "Um convidado enviou uma mensagem para esta thread. Revise-a antes de adiar a thread.",
   "9d8419ae066f8832": "Reordenar",
   "912fa18b4e5bb780": "Reabrir",
   "1fd83569bffef27c": "Cancelar adiamento",
@@ -8171,7 +8180,6 @@
   "86fd5e56fce46f08": "Hook configurado",
   "983f531acc51c3c2": "Por que estou recebendo esta pergunta?",
   "2f74dfe54d8347e3": "O acesso total ignora as aprovações, mas uma regra de pergunta nas configurações do próprio agente corresponde a esta ação, então ele ainda pergunta. Remova ou restrinja essa regra para parar esses pedidos.",
-  "1d0de62afd4cec6a": "O acesso total ignora as aprovações, mas o agente ainda para em algumas verificações de segurança próprias que nenhuma configuração ignora, como uma exclusão cujo caminho ele não consegue verificar. O T4 Code não consegue desativá-las, então confira a solicitação e aprove se for o que você espera.",
   "1c7d050a23500052": [
     [
       "count",
@@ -8962,90 +8970,6 @@
       }
     ]
   ],
-  "22bb5628e23837fb": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Criou threads do T3",
-        "declined": "Recusou-se a criar threads do T3",
-        "failed": "Falha ao criar threads do T3",
-        "inProgress": "Criando threads do T3",
-        "other": "Criando threads do T3",
-        "stopped": "Parou de criar threads do T3"
-      }
-    ]
-  ],
-  "ea8226eb8547e8cb": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Iniciou uma thread do T3",
-        "declined": "Recusou-se a iniciar uma thread do T3",
-        "failed": "Falha ao iniciar uma thread do T3",
-        "inProgress": "Iniciando uma thread do T3",
-        "other": "Iniciando uma thread do T3",
-        "stopped": "Parou de iniciar uma thread do T3"
-      }
-    ]
-  ],
-  "3e33035b7eb8c3b7": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Listou threads do T3",
-        "declined": "Recusou-se a listar threads do T3",
-        "failed": "Falha ao listar threads do T3",
-        "inProgress": "Listando threads do T3",
-        "other": "Listando threads do T3",
-        "stopped": "Parou de listar threads do T3"
-      }
-    ]
-  ],
-  "a8d489734c6d7a12": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Leu uma thread do T3",
-        "declined": "Recusou-se a ler uma thread do T3",
-        "failed": "Falha ao ler uma thread do T3",
-        "inProgress": "Lendo uma thread do T3",
-        "other": "Lendo uma thread do T3",
-        "stopped": "Parou de ler uma thread do T3"
-      }
-    ]
-  ],
-  "ac52146909e49f0d": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Enviou para uma thread do T3",
-        "declined": "Recusou-se a enviar para uma thread do T3",
-        "failed": "Falha ao enviar para uma thread do T3",
-        "inProgress": "Enviando para uma thread do T3",
-        "other": "Enviando para uma thread do T3",
-        "stopped": "Parou de enviar para uma thread do T3"
-      }
-    ]
-  ],
-  "df401c7dd0dee276": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Aguardou uma thread do T3",
-        "declined": "Recusou-se a aguardar uma thread do T3",
-        "failed": "Falha ao aguardar uma thread do T3",
-        "inProgress": "Aguardando uma thread do T3",
-        "other": "Aguardando uma thread do T3",
-        "stopped": "Parou de aguardar uma thread do T3"
-      }
-    ]
-  ],
   "f4dc2a76137673b2": [
     [
       "status",
@@ -9071,20 +8995,6 @@
         "inProgress": "Atualizando esperas em segundo plano",
         "other": "Atualizando esperas em segundo plano",
         "stopped": "Parou de atualizar esperas em segundo plano"
-      }
-    ]
-  ],
-  "1a9b73fc5a6ac8ed": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Pediu a interrupção de uma thread do T3",
-        "declined": "Recusou-se a interromper uma thread do T3",
-        "failed": "Falha ao interromper uma thread do T3",
-        "inProgress": "Interrompendo uma thread do T3",
-        "other": "Interrompendo uma thread do T3",
-        "stopped": "Parou de interromper uma thread do T3"
       }
     ]
   ],
@@ -9732,20 +9642,6 @@
       }
     ]
   ],
-  "f379c68de393b4cf": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Atualizou os metadados da thread do T3",
-        "declined": "Recusou-se a atualizar os metadados da thread do T3",
-        "failed": "Falha ao atualizar os metadados da thread do T3",
-        "inProgress": "Atualizando os metadados da thread do T3",
-        "other": "Atualizando os metadados da thread do T3",
-        "stopped": "Parou de atualizar os metadados da thread do T3"
-      }
-    ]
-  ],
   "4324218013bcca9f": [
     [
       "status",
@@ -10124,6 +10020,40 @@
   "bd4f319919f61b8c": "Execução interrompida",
   "499d4cb718be8538": "Limite de uso atingido",
   "257edec5a125ff6e": "Erro do provedor",
+  "8d7d4c2cb1e435e6": ["Tentando o provedor novamente (", ["progress"], ")"],
+  "263afa19a3ef31de": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Provedor recuperado (", ["progress"], " tentativa)"],
+        "other": ["Provedor recuperado (", ["progress"], " tentativas)"]
+      }
+    ]
+  ],
+  "52d574b7f1eaf3ce": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Limite de uso atingido após ", ["progress"], " tentativa"],
+        "other": ["Limite de uso atingido após ", ["progress"], " tentativas"]
+      }
+    ]
+  ],
+  "a0b431fe56ba143a": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Erro do provedor após ", ["progress"], " tentativa"],
+        "other": ["Erro do provedor após ", ["progress"], " tentativas"]
+      }
+    ]
+  ],
+  "aa136a6a72e0aa8b": ["Novas tentativas no provedor interrompidas (", ["progress"], ")"],
+  "e30ed48a0b98a0ca": ["Tentando novamente em ", ["delay"], "ms."],
+  "6a566abbb26c0730": ["Tentando novamente em ", ["delay"], "s."],
   "dd4c9171aa1932db": "Contexto transferido",
   "93518930036bf744": "Thread ramificada",
   "680804065f42e3a9": "Thread criada",
@@ -10258,15 +10188,7 @@
   "b6696b946a92478c": [["name"], " (setup, ao concluir)"],
   "28876a1af0f91aaf": [["name"], " (setup)"],
   "88cabe9d3d76aa3c": [["name"], " (ao concluir)"],
-  "89241699c21b949b": [
-    "Este prompt tem mais de ",
-    ["maxLength"],
-    " caracteres, então o T4 Code não o abriu."
-  ],
-  "c9d8af06dc75bbd0": "Este prompt tinha apenas caracteres ocultos e pode ser malicioso. O T4 Code não o abriu.",
-  "d557f970886a9d18": "Este link aponta para um pull request que o T4 Code não consegue ler.",
   "7e2a2a42f64ae9aa": "Este link não tem prompt.",
-  "4d227638c98edaf2": "Este link aponta para um repositório que o T4 Code não consegue ler.",
   "f6dd82054d2c8b75": [
     "Depois que você parar, ",
     ["environment"],
@@ -10315,15 +10237,8 @@
   "40c8e225eed10ca7": "Atualizar uma tarefa agendada",
   "0e50139ae52e8574": "Excluir uma tarefa agendada",
   "426e688beafeafb5": "Pedir um segredo",
-  "46bfa06e13329bfb": "Criar threads do T3",
-  "74ccb29a16b525aa": "Iniciar uma thread do T3",
-  "5850f373bbd7571e": "Listar threads do T3",
-  "11149614cb8874a6": "Ler uma thread do T3",
-  "cbd941b4d543914b": "Enviar para uma thread do T3",
-  "68dd7aed5909ca03": "Aguardar uma thread do T3",
   "6c0f36e93d8e8707": "Parar um workflow",
   "ad9eee7524568002": "Atualizar esperas em segundo plano",
-  "7e990f5a8bc14ffa": "Interromper uma thread do T3",
   "c2df5bdda884d8bc": "Transferir a thread para um worktree do git",
   "d27ed5407327d529": "Obter o status do worktree da thread",
   "fc504215ae399b8d": "Obter o status do navegador de pré-visualização",
@@ -10370,7 +10285,6 @@
   "b8f026420851a65e": "Pesquisar o conteúdo das threads",
   "5f92fd5ae0997594": "Ler transferências de threads",
   "51dba0dc3fafe4af": "Organizar uma thread",
-  "30486c5c044c5f2f": "Atualizar os metadados da thread do T3",
   "bfe15d7f26aa7012": "Listar os branches do workspace",
   "509b376752a0aaac": "Listar as abas de pré-visualização",
   "289a225a6b746ff3": "Fechar uma aba de pré-visualização",
@@ -10453,6 +10367,8 @@
   "68a6002c522ab033": ["Leu um arquivo e mais ", ["count"]],
   "27b24e3e8eaada60": ["Leu ", ["path"], " e mais ", ["count"]],
   "1eda8f0046341481": ["Leu ", ["path"]],
+  "15166c1be00d83be": "Indisponível",
+  "9934be8a15d616f3": [["amount"], " (parcial)"],
   "730cbd27813906fc": [
     [
       "count",
@@ -10552,7 +10468,6 @@
   "359a378d204fef31": "Dev",
   "5d4dcc8a1fbee6bf": "Pré-visualização",
   "72204cfcf2944f48": "Controle móvel dos seus ambientes de programação ativos",
-  "a356455c58e79241": "T4 Code, Threads",
   "fef8fba3d31d6e90": ["Tentar enviar ", ["name"], " novamente"],
   "c487d01b5d9e8bf4": ["Enviando ", ["name"], ", ", ["percent"], "%"],
   "b7fc3c8b11777d62": ["Abrir ", ["name"]],
@@ -10664,6 +10579,8 @@
   "fd9d2ae3840573a0": "Salvar e compartilhar arquivos não está disponível neste dispositivo.",
   "5190febb53736f24": "Não foi possível abrir o menu de compartilhamento. Tente novamente.",
   "b90994319a7ac242": "Nenhum app neste dispositivo consegue exibir este formato. Salve ou compartilhe para abri-lo em outro lugar.",
+  "624eea0e74492d5d": "Este arquivo abre no visualizador de arquivos.",
+  "6d55f7af5d5b5d2c": "Abrir",
   "cca98c0d56cffc58": "Não foi possível abrir o arquivo. Verifique a conexão e tente novamente.",
   "4d258e6c91caf3af": "Não foi possível baixar o anexo. Verifique a conexão e tente novamente.",
   "9767cd85f2cdc1fd": "Não foi possível preparar o anexo para compartilhamento.",
@@ -10778,6 +10695,7 @@
   "3326a14ee3ac5341": "Adicionar ao chat",
   "3751256d2cd6d469": "Copiar caminho completo",
   "a8d56811af708de0": "Copiar caminho relativo",
+  "0a669d9783403000": "Abrir diff",
   "e3c66e03f487e479": "Copiar URL",
   "dc739255cb39d311": "Abrir no visualizador de arquivos",
   "bfea4e1c08096661": "Salvando vídeo…",
@@ -11212,11 +11130,6 @@
   "f85063dff043ecce": ["Endereço ", ["url"], ". Mostrar os controles do navegador"],
   "c2e9b932ea44799a": "Sair do picture-in-picture",
   "ae2afe28c1d8d481": "Picture-in-picture",
-  "7c37c5238067f640": ["Atualize o T4 Code em ", ["environment"]],
-  "68a3a4eb0c3ae28a": [
-    ["environment"],
-    " executa uma versão do T4 Code que não consegue abrir as páginas de localhost dele neste dispositivo. Atualize-o lá e tente novamente."
-  ],
   "ca6caf15eddf0fb3": "O envio foi recusado.",
   "1e1462aa94650d01": "Não foi possível salvar o download",
   "e0dba26c06830eb7": "Escolher arquivos",
@@ -11266,7 +11179,6 @@
       }
     ]
   ],
-  "57958a71bd319f80": "Ajuda a equipe do T4 Code a corrigir problemas de conexão. Os traces incluem tempos, tipos de erro, um ID desta sessão do app e a versão do app, nunca suas conversas, prompts ou código. Você pode mudar isso em Configurações > Sobre o T4 Code > Diagnóstico.",
   "8895876176426e1e": "A coordenada da chave DPoP não tem 32 bytes canônicos.",
   "f45d8b49e274c62e": "A chave pública DPoP gerada não é um ponto P-256 não comprimido.",
   "ca1fe70966326619": "Não foi possível gerar o par de chaves DPoP.",
@@ -11286,44 +11198,6 @@
   "607d719bf7cd6933": ["Ativar ", ["environment"]],
   "a35685d9ad9de747": "Carregando ambientes na nuvem vinculados.",
   "91ca3ba7b2f9d6b6": "Nenhum outro ambiente na nuvem vinculado.",
-  "59078e6c920627e0": [
-    ["device"],
-    " se conectou pelo ",
-    ["product"],
-    ". Se não foi você, remova-o em Configurações → Acesso no T4 Code desse computador."
-  ],
-  "e4ad12b19f9be4cb": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " dispositivo se conectou"],
-        "other": [["count"], " dispositivos se conectaram"]
-      }
-    ],
-    " pelo ",
-    ["product"],
-    ". Se não foi você, remova-os em Configurações → Acesso no T4 Code desse computador."
-  ],
-  "bb394bb69fb15d29": [
-    ["device"],
-    " se conectou pelo ",
-    ["product"],
-    ". Se não foi você, remova-o em Configurações → Acesso no T4 Code de cada computador."
-  ],
-  "0303ce5018c436b1": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " dispositivo se conectou"],
-        "other": [["count"], " dispositivos se conectaram"]
-      }
-    ],
-    " pelo ",
-    ["product"],
-    ". Se não foi você, remova-os em Configurações → Acesso no T4 Code de cada computador."
-  ],
   "30da3cd3e5597bc9": "O que tentar",
   "561f8e3097bf9636": ["Recolher detalhes de ", ["environment"]],
   "e3bd74271920fc48": ["Expandir detalhes de ", ["environment"]],
@@ -11446,14 +11320,8 @@
   "7464b878a45eda77": "Os registros de falhas na inicialização só são mantidos nas builds da loja e do TestFlight.",
   "b769ecfb64585798": "Relatórios de falhas",
   "dc7bb245682702c3": "Enviar relatórios de falhas",
-  "27b16280b70a6adf": [
-    "Quando o app se conecta a um computador pelo ",
-    ["product"],
-    ", ele envia à equipe do T4 Code quanto tempo cada etapa levou, o tipo de erro, um ID desta sessão do app e a versão do app. Os traces nunca incluem suas conversas, prompts ou código."
-  ],
   "93eb8ae0bf209025": "Lendo log de falhas…",
   "4429ccae147b2b2f": "Cole o relatório em uma issue do GitHub. Ele contém a versão do app, a mensagem de erro do JavaScript e a pilha de componentes. As mensagens de erro podem citar valores do app, então revise antes de compartilhar.",
-  "97128e9d70422db0": "Quando o app falha ou encontra um erro, ele envia a mensagem de erro, o stack trace, a versão do app e o modelo e a versão do sistema do dispositivo à equipe do T4 Code. Cada inicialização também envia os tempos de inicialização. Os relatórios levam um ID aleatório desta instalação.",
   "1dd993097b000338": "Não foi possível exibir o diff",
   "9f5803fbf9c4c9f2": "Tente carregar a visualização do diff novamente.",
   "6303d25312581389": "Tentar o diff novamente",
@@ -11568,22 +11436,6 @@
   "c8d9ad531533cb32": ["Pull request ", ["number"], " ", ["status"], ", ", ["title"]],
   "ef739f0494c3851b": ["Abrir a thread ", ["title"]],
   "ccb1bd8c7385aa66": "Carregando issue",
-  "dd9fcfe87ea82d44": [
-    "Fechada há",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "a2660cb34c30e67d": [
-    "Aberta há",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "115e0df4e8da2704": "Responsáveis",
   "7dd58ad67a6de5ba": "ninguém",
   "325276a3fe4e9d12": "Pull requests vinculados",
@@ -11600,7 +11452,6 @@
   "6fe4f3dc8564a2e4": "Carregando mais issues",
   "916ef61df1b2381a": "Tentar carregar mais issues novamente",
   "ceb3277ddbff1866": "Carregar mais issues",
-  "ab83c570c3cf0a14": "Atualize o servidor do T4 Code do ambiente para navegar pelas issues.",
   "c0a2d58ea50122a3": "O rastreador recusou.",
   "f101ed3586e8039c": "Fechar paleta de comandos",
   "fc080539514cc277": "Pesquisar comandos, projetos e threads",
@@ -11900,14 +11751,6 @@
   ],
   "14ef7f4326f2df8f": "Tentar carregar os arquivos restantes novamente",
   "129a5cce3c991555": "Nenhuma atividade corresponde a estes filtros.",
-  "eee7d2e73ea2c1eb": [
-    "Atualizado há",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "624da266e73f125b": "Selecione uma linha atual e escolha “Mover rascunho para esta linha” no menu dela.",
   "8731a3896978fa9f": "O branch mudou. Recarregue antes de adicionar comentários de linha.",
   "099f09dc56979b98": "Carregando mais arquivos…",
@@ -12346,8 +12189,20 @@
       "v": "v"
     }
   ],
+  "a36c546f930bd744": "Começar com um exemplo",
   "9a37cdfacc43fef7": [["subtitle"], " ", ["reason"]],
   "3df28e6504fad0c4": "Use o filtro acima para selecionar um ambiente conectado.",
+  "44b60fcd0e8fdf12": "Esta conexão não tem permissão para alterar configurações no ambiente selecionado.",
+  "a9a28873cfcc18bd": "Estes servidores se aplicam a todo o ambiente. Selecione Todos os projetos para alterá-los.",
+  "b8b32c36a22b96b2": [["title"], " · ", ["label"]],
+  "ed16b7112186fcee": "Encontrados nos seus agentes",
+  "8459848bb2b3b3ec": "Verificando seus servidores MCP…",
+  "01d3bf21b276a7dc": "Não foi possível verificar seus servidores MCP",
+  "ab2634e4754978dc": "Nenhum servidor MCP",
+  "474caea13d8fc842": "Nenhum servidor MCP configurado neste ambiente.",
+  "68175de4e6df4d1d": ["Remover ", ["server"], "?"],
+  "b29ec552c308203a": "O T4 Code encerra a sessão, a menos que outra configuração a utilize.",
+  "4f168b63675a02e1": "Os agentes deixam de recebê-lo do T4 Code.",
   "5debd2174f396089": "Os checkouts de projeto selecionados usam valores diferentes",
   "2e07ac73a545eb58": "Os ambientes selecionados usam valores diferentes",
   "3c65f5fcf5915911": "Misto",
@@ -12368,6 +12223,14 @@
   "c47dc3908b63dd1e": "Quebrar em duas linhas",
   "e829707b333ba513": ["Mostrar ", ["item"], " como"],
   "7eb7d22f232d5a47": ["Ocultar ", ["item"]],
+  "01a9fa18ab35bb84": "O T4 Code encerra a sessão, a menos que outra configuração a utilize.",
+  "7af1e75718e821a9": "Os agentes deixam de recebê-lo do T4 Code.",
+  "3945df5ce3096fc9": ["Sair de ", ["server"]],
+  "ca1bdac0c5379462": ["Verificar ", ["server"], " de novo"],
+  "bf6e83c6e194ceff": ["Reativar ", ["server"], " para os agentes no T4 Code"],
+  "3f95fd304a4cbe64": ["Remover ", ["server"], " do T4 Code"],
+  "94348c30dcc64a25": "Servidores das configurações próprias dos seus agentes. Adicione um ao T4 Code pela web ou pelo desktop.",
+  "13e56afd87f37d7a": "Adicionado",
   "51193c00b6c7443c": "Este ambiente",
   "8fad9df87dfc16db": "Pesquisar modelos ou idiomas",
   "840f960ceb691cbb": "Fechar modelos de transcrição",
@@ -12398,10 +12261,9 @@
   "1c86fec6cd534e04": ["Mover ", ["item"], " para depois"],
   "7a9aecbb0df4bf6b": ["Mover ", ["item"], " para ", ["line"]],
   "2c1b72057929c0eb": ["Remover ", ["item"]],
-  "f71260adceb36f3d": "Os agentes também relatam por conta própria os problemas que encontram no T4 Code.",
+  "58cfafa8067cb6fe": "Os agentes acessam servidores MCP HTTP pelo T4 Code, que faz o login neles e mantém o login fora da configuração do agente. Servidores conectados em outro lugar fazem login de novo aqui. Threads abertas mudam quando o agente reinicia.",
   "c8c52fccfab3ed12": "Dias inativos",
   "bd1801b4c1402c9f": "Os padrões de conclusão automática diferem",
-  "5b217f82c651c80a": "Fold working, waiting, and monitoring threads into a Working section. While this is on, active threads are ordered by time and cannot be moved.",
   "3a260203f2c67208": "Os relatórios vão para a equipe do T3. Um relatório que você pede é mostrado primeiro para você em um cartão, com um resumo dos turnos recentes. Ative \"Incluir a conversa\" nele para adicionar as mensagens dos turnos de que o relatório trata.",
   "dd96626316161779": ["Baixar ", ["model"], "?"],
   "99efdf5c165f63db": [
@@ -12546,6 +12408,7 @@
   ],
   "43c5fbd02c6f330a": "Mostrar menos",
   "918cd5477d0c0e9b": "Mostrar mensagem completa",
+  "8d152cc8a5489b5d": "Valor",
   "4be158f9c86c2b99": "Nenhuma menção correspondente.",
   "9202658afc17a39b": "Nenhuma skill encontrada.",
   "4381c94345c4140e": "Nenhum comando correspondente.",
@@ -12718,7 +12581,6 @@
     }
   ],
   "22061afc7cad5f74": "Endereço da página que o navegador abriu",
-  "4072e1b938dbe6c6": ["Desativar ", ["server"], " para os agentes no T4 Code"],
   "8aecbd38f1facf71": "Aprove o acesso no navegador. Depois ele abre uma página que pode não carregar: copie o endereço dessa página e cole aqui.",
   "4740c38b2edd194d": "Somente leitura. Estes subagentes não aceitam mensagens.",
   "5a0125dd9241cdec": "Carregando…",
@@ -12924,7 +12786,6 @@
   "c8b554791f39f200": [["title"], " ", ["before"], " → ", ["after"], " tokens"],
   "a2195e7a986c1341": "Pendente",
   "c2cd1abeed1da46d": "Compactação do contexto",
-  "c88d9980da77dd4c": "Enviado pelo T4 Code",
   "c37f986818531665": "Editar mensagem pendente",
   "de5331276861cb54": "Copiar mensagem",
   "afe99176d9110617": "Criar fork a partir desta resposta",
@@ -13315,7 +13176,6 @@
   ],
   "1f8486f9b5a75976": "Não foi possível salvar o acesso ao uso",
   "411d9136c9e0dae3": "Mostrar o uso dos agentes?",
-  "dd5bef839d2173c6": "O T4 Code lê isso de cada agente em todo o sistema. Escolha quais agentes permitir.",
   "16d1331d666983ae": "Você pode mudar isso para cada agente em Configurações → Provedores, na web ou no desktop.",
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "Permitir",
@@ -13475,16 +13335,7 @@
   "7b24d6356be51736": "Iniciar ditado",
   "6cd19936ba9f9f89": "Tentar o ditado novamente",
   "136e886dfbe5951a": "O gravador de voz não está pronto. Tente novamente.",
-  "86ee055e7bf47dc5": "Atualize o T4 Code para transcrever em um ambiente.",
   "60fbd9ca94b40a70": ["Motivo para ", ["title"]],
-  "5609160185fd6322": [
-    "perguntou",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "15cf3d003cde7ed7": [
     {
       "i": 1,
@@ -13493,47 +13344,6 @@
     " precisa de um motivo."
   ],
   "9de4e24c9273b496": "Esta conexão pode ler execuções, mas não respondê-las.",
-  "de0fac3298075778": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " · iniciada",
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
-  "4706e84535c91ec9": [
-    "por você,",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "182751b6ee839a4a": [
-    "respondida",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "9697d26849df3c8d": [
-    "por ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ",",
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
   "f86e230035fbc5eb": "Filtrar issues",
   "34bb3200495d37ad": "Filtrar pull requests",
   "51e4c77f8ed218f0": [
@@ -13736,7 +13546,6 @@
     ["version"]
   ],
   "e126665a344fb619": ["Visto de ", ["observed"]],
-  "ae12614ead202764": ["Solicitado ", ["time"]],
   "7edc09b5a4d33940": "Adicione-a apenas se a máquina mostrar este código.",
   "e302302d2510a1fc": "Aguardando a máquina se conectar",
   "b62ac288a6997417": "A chave desta solicitação não corresponde. Rejeite-a.",
@@ -13766,6 +13575,9 @@
   "2538540e3b2f58ed": "Ativar a barra lateral sem graça",
   "ccc1e5c173b087a2": "Barra lateral sem graça (agrupar por projeto)",
   "016a8894ec3445da": "Desagrupar threads",
+  "dabce79473702a2b": "Reativar grupo",
+  "eb14d290369ac632": "Adiar grupo…",
+  "4c8a1ee83d5e3939": "Não foi possível adiar o grupo",
   "0d3c18666db35887": ["Ações do grupo ", ["name"]],
   "f5deed8066f7edd5": "Mover para o grupo",
   "56b266bf0bdd0a1c": "Adicionar ao grupo",
@@ -13825,12 +13637,8 @@
   "d026e4c5624bd14c": ["Fixar ", ["title"]],
   "4b3c32488aeb6888": ["A sessão deste dispositivo em ", ["host"], " expirou"],
   "4f999b756625e3c9": ["O acesso deste dispositivo a ", ["host"], " foi revogado"],
-  "af7ad4328a5e20ed": ["O T4 Code em ", ["host"], " não recebeu o login deste dispositivo"],
   "96b19540d3b0d48b": "O T3 Connect rejeitou a prova de login deste dispositivo",
-  "e5f8d57128f04647": ["O T4 Code em ", ["host"], " rejeitou a prova de login deste dispositivo"],
   "99764ff16fb386f2": ["Este dispositivo não tem permissão para acessar ", ["host"]],
-  "896340aa49144554": ["O T4 Code em ", ["host"], " não aceitou este dispositivo"],
-  "3eb4029d8d7eda4c": ["O T4 Code em ", ["host"], " não respondeu"],
   "f121312ffb55e385": [
     "A sessão deste dispositivo em ",
     ["host"],
@@ -13882,19 +13690,142 @@
     ["host"],
     " que conceda as permissões necessárias."
   ],
-  "c9c852c5d76ada9c": [
-    "O T4 Code em ",
-    ["host"],
-    " não aceitou o login deste dispositivo. Tente novamente ou saia do T3 Connect e faça login novamente."
-  ],
   "57b997ea239b01eb": "O ambiente não recebeu credenciais para esta solicitação.",
   "4e35f20768655e8d": "A sessão do ambiente expirou.",
   "3db2fe8775c0c11c": "A sessão do ambiente foi revogada.",
   "dfed99393c514126": "Esta sessão do ambiente expirou. Atualize a página ou pareie este dispositivo novamente.",
   "e86e515f1ecc08b7": "Esta sessão do ambiente foi revogada. Pareie este dispositivo novamente para restaurar o acesso.",
-  "0493ba6cd4bdc4fb": "Esta sessão do ambiente não é mais válida (invalid_credential). Atualize a página ou feche e reabra o T4 Code.",
   "efe351f7ec99eea8": "Não foi possível ler esta resposta.",
   "15dd6ee655517763": "Não foi possível retomar a leitura.",
+  "e91952ce5869d80c": "agora",
+  "a97d902d2ae15d65": [["count"], "min"],
+  "0cb3ef0a31d378bd": [["count"], "h"],
+  "1c5bbc27975de5fd": [["count"], "d"],
+  "b14f3ea04823081f": "agora mesmo",
+  "e8218ab1e3f848fe": ["há ", ["count"], "min"],
+  "2ca22ce96f00d9a1": ["há ", ["count"], "h"],
+  "fa500368c74b6c98": ["há ", ["count"], "d"],
+  "72cd46bcad05b934": "atrás",
+  "9f42ea1a264a99bd": [
+    "Aberta ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["há ", ["count"], "h"],
+        "minutes": ["há ", ["count"], "min"],
+        "now": "agora mesmo",
+        "other": ["há ", ["count"], "d"]
+      }
+    ]
+  ],
+  "dd64ea6549b72a54": [
+    "Fechada ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["há ", ["count"], "h"],
+        "minutes": ["há ", ["count"], "min"],
+        "now": "agora mesmo",
+        "other": ["há ", ["count"], "d"]
+      }
+    ]
+  ],
+  "0ae5631a48a3f69f": [
+    "Atualizado ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["há ", ["count"], "h"],
+        "minutes": ["há ", ["count"], "min"],
+        "now": "agora mesmo",
+        "other": ["há ", ["count"], "d"]
+      }
+    ]
+  ],
+  "9da2c420fd6b4f71": [
+    "Solicitado ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["há ", ["count"], "h"],
+        "minutes": ["há ", ["count"], "min"],
+        "now": "agora mesmo",
+        "other": ["há ", ["count"], "d"]
+      }
+    ]
+  ],
+  "6788f89a9d8b676d": [
+    "perguntou ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["há ", ["count"], "h"],
+        "minutes": ["há ", ["count"], "min"],
+        "now": "agora mesmo",
+        "other": ["há ", ["count"], "d"]
+      }
+    ]
+  ],
+  "82db057fe2984d62": [
+    "respondido ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["há ", ["count"], "h"],
+        "minutes": ["há ", ["count"], "min"],
+        "now": "agora mesmo",
+        "other": ["há ", ["count"], "d"]
+      }
+    ]
+  ],
+  "87b26e723e2264c4": [
+    "por você, ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["há ", ["count"], "h"],
+        "minutes": ["há ", ["count"], "min"],
+        "now": "agora mesmo",
+        "other": ["há ", ["count"], "d"]
+      }
+    ]
+  ],
+  "f1acf6250b2122a1": [
+    "por ",
+    ["who"],
+    ", ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["há ", ["count"], "h"],
+        "minutes": ["há ", ["count"], "min"],
+        "now": "agora mesmo",
+        "other": ["há ", ["count"], "d"]
+      }
+    ]
+  ],
+  "0423fedc1a75d222": [
+    ["workflow"],
+    " · iniciado ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["há ", ["count"], "h"],
+        "minutes": ["há ", ["count"], "min"],
+        "now": "agora mesmo",
+        "other": ["há ", ["count"], "d"]
+      }
+    ]
+  ],
   "a64fc1719e73c34e": "Ler a partir daqui",
   "96596a9c1cf43dcc": "Não foi possível ler em voz alta",
   "728880184d08afe6": [["speed"], "×"],
@@ -13962,7 +13893,6 @@
   "06159fe223ae0433": "Pular blocos de código",
   "95be9183d2878d55": "Parar prévia",
   "92d17671e6a4dff8": "Reproduzir prévia",
-  "6aea4a20ee86fdc2": "Este é o T4 Code. A resposta do seu agente está pronta para ser lida em voz alta.",
   "8ed56457c94b3078": "É executado no ambiente selecionado, então as respostas são lidas sem sair dele.",
   "635dac88b4f0e978": ["Cancelar o download de ", ["name"]],
   "f3df412f1662e110": [["percent"], "% baixado"],
@@ -14212,7 +14142,6 @@
   "ef47854ab3206640": "Pareando…",
   "38d7dab5d4d934bd": "Parear diretamente",
   "4d46008614db6682": "Conecte-se a este ambiente pelo T3 Connect antes de parear diretamente.",
-  "309d8a807861bfaf": "Atualize o T4 Code neste ambiente para parear diretamente.",
   "392aee0f679754d8": "Você saiu do T3 Connect durante o pareamento.",
   "7277ba8fdbec9bf4": "pareado diretamente",
   "e5b172ccc7d67441": "Pareado diretamente",
@@ -14330,6 +14259,15 @@
   "a49146194dd37d55": "Espera o turno atual terminar e então inicia um novo turno.",
   "db00c929f2ff47c0": "Direcionar ou iniciar",
   "8f978068b714399f": "Direciona o turno atual quando ele pode receber novas instruções. Caso contrário, funciona como “Enfileirar”, que inicia um novo turno quando a thread está ociosa.",
+  "e28153207f21dbf5": "Diariamente às 02:00",
+  "c7ad0565a997b609": "Verificação noturna de dependências",
+  "a9578aef80c2bf95": "Atualiza as dependências desatualizadas e abre um PR se os testes passarem.",
+  "e8026bc1ecebaeb9": "Dias úteis às 09:30",
+  "6e3e60deba762662": "Triar novas issues",
+  "4d9fd9a664938601": "Adiciona rótulos e resume as issues abertas desde ontem.",
+  "3a213909e52af774": "A cada 6 horas",
+  "6cb54d08789d796f": "Monitorar testes instáveis",
+  "0b56144cfba079e9": "Executa de novo a suíte instável e informa os testes que falharam duas vezes.",
   "ed38905fcb789a13": ["Sua sessão em ", ["targetName"], " não pode criar códigos de pareamento."],
   "1ea17acfdb86b419": "Usar um código de pareamento em vez disso",
   "0f383e3376d7de0b": ["Verificando o acesso em ", ["target"], "…"],
@@ -14338,8 +14276,6 @@
   "36f90da0385c22bf": ["Conectando a ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " ainda não aprovou este dispositivo."],
   "9a0dec0467a9d35e": ["Não foi possível conectar a ", ["target"], "."],
-  "75cee78a91db792b": [["target"], " não está online no T4 Code."],
-  "282879d480d1a689": "Inicie o T4 Code lá e reconecte para vincular sem um código de pareamento.",
   "652e3e4292197762": "Só quando uma thread precisar de você",
   "c484a6192b725afd": "Aprovações, perguntas e falhas. Turnos concluídos ficam em silêncio.",
   "733b1f24386eec96": "Não foi possível atualizar as notificações",
@@ -14575,5 +14511,269 @@
   "1200e62a6d540c14": [["hop"], " · Não verificado"],
   "35191466396e93e0": ["+", ["percent"], "% agora"],
   "eb1790e015a8b351": ["+", ["percent"], "% Renova em instantes"],
-  "8e371011c030c973": ["+", ["percent"], "% em ", ["duration"]]
+  "8e371011c030c973": ["+", ["percent"], "% em ", ["duration"]],
+  "69b9a667f6add019": ["Referência em ", ["source"]],
+  "6085dba916e0e88e": [
+    "Restam ",
+    ["free"],
+    " onde o T4 Code guarda seus dados e worktrees. Os agentes falham quando ele enche. Remova os worktrees de que você não precisa mais."
+  ],
+  "4c3024def1f9daaa": "O macOS pode incluir os agentes locais e suas ferramentas no uso de memória do T4 Code.",
+  "2d7f3f27711b57e6": [
+    "Os agentes locais e suas ferramentas usam cerca de ",
+    ["usage"],
+    ". O macOS pode incluir essa memória no total do T4 Code."
+  ],
+  "ac99ed5e12660573": [["organization"], " gerencia as atualizações do T4 Code."],
+  "488f045354c31828": [
+    ["organization"],
+    " gerencia as atualizações do T4 Code. Só é possível instalar versões estáveis."
+  ],
+  "459d5fd2424c8f6e": [
+    "Prepara o contexto enquanto o agente trabalha com ",
+    ["providers"],
+    ". No ",
+    ["openCode"],
+    ", as alterações entram em vigor na próxima vez que o T4 Code iniciar o servidor. Nos testes com o Codex, as pausas caíram de 7–8 segundos para cerca de 20 ms. O Codex requer compactação remota v2 e aplica as alterações no próximo turno."
+  ],
+  "aaaa7273e34e004b": "Dê ao T4 Code Acesso Total ao Disco em Ajustes do Sistema → Privacidade e Segurança e tente novamente.",
+  "ffa3ca40ef0f8a62": [
+    "Este cliente exige um servidor mais recente. Atualize o T4 Code em ",
+    ["host"],
+    " para se conectar."
+  ],
+  "e5a44e2c30672737": [["host"], " usa uma versão antiga do T4 Code"],
+  "8b7116a46ae290d6": ["O túnel funciona, mas o T4 Code em ", ["host"], " não respondeu"],
+  "aa9600894e79f62f": ["O T4 Code em ", ["host"], " enviou uma resposta inesperada"],
+  "e6ac78ed6a2c8a5c": "Conecte este dispositivo à internet. O T4 Code se reconecta sozinho.",
+  "77d068eccbff916d": "Aguarde um momento. O T4 Code tenta novamente sozinho.",
+  "5ba34be8cbe7cbbe": "Se continuar aguardando, recarregue ou reinicie o T4 Code neste dispositivo.",
+  "751312fb07baed07": ["Atualize o T4 Code em ", ["host"], "."],
+  "957efa3891724527": "Aguarde um minuto. O T4 Code tenta novamente sozinho.",
+  "089f23875c7ea6da": "Aguarde alguns minutos. O T4 Code tenta novamente sozinho.",
+  "e726b3c2335ade17": ["Verifique se ", ["host"], " está ativo e com o T4 Code em execução."],
+  "b8aa57b471b42f01": ["Abra ou reinicie o T4 Code em ", ["host"], "."],
+  "4bdfe923c456c816": "Reinicie o T4 Code neste dispositivo.",
+  "c5a9d517f24bc92d": ["Verifique se o T4 Code está em execução em ", ["host"], "."],
+  "6ff8fea2a918ebed": ["T4 Code em ", ["host"]],
+  "413c35dfde39e2a4": [
+    "Este endereço agora executa outra instalação do T4 Code (",
+    ["actual"],
+    ", não ",
+    ["expected"],
+    "). Remova esta conexão e adicione-a novamente."
+  ],
+  "d63e7ff64548cf3c": ["O T4 Code em ", ["host"], " estava ocupado demais para responder."],
+  "abb81af015781236": [
+    "Atualize o T4 Code em ",
+    ["host"],
+    " manualmente; ele não consegue se atualizar sozinho."
+  ],
+  "fe55d40abcd1cd4b": [["host"], " não voltou em uma versão compatível do T4 Code."],
+  "778380b57481361e": "Ficou offline por um tempo, então o túnel do T3 Connect foi removido. Inicie o T4 Code naquele computador e atualize-o para a versão mais recente para reconectar.",
+  "29322aa1e27d09e7": "This repository's host does not support change requests.",
+  "119c2dfb575fde79": "Essas threads e as threads arquivadas são excluídas do T4 Code. As sessões do provedor são mantidas.",
+  "11013d22dbeea886": "As threads arquivadas são excluídas do T4 Code. As sessões do provedor são mantidas.",
+  "dfc735faa11d5438": "Ferramentas do T4 Code",
+  "1d0de62afd4cec6a": "O acesso total ignora as aprovações, mas o agente ainda para em algumas verificações de segurança próprias que nenhuma configuração ignora, como uma exclusão cujo caminho ele não consegue verificar. O T4 Code não consegue desativá-las, então confira a solicitação e aprove se for o que você espera.",
+  "22bb5628e23837fb": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Criou threads do T3",
+        "declined": "Recusou-se a criar threads do T3",
+        "failed": "Falha ao criar threads do T3",
+        "inProgress": "Criando threads do T3",
+        "other": "Criando threads do T3",
+        "stopped": "Parou de criar threads do T3"
+      }
+    ]
+  ],
+  "ea8226eb8547e8cb": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Iniciou uma thread do T3",
+        "declined": "Recusou-se a iniciar uma thread do T3",
+        "failed": "Falha ao iniciar uma thread do T3",
+        "inProgress": "Iniciando uma thread do T3",
+        "other": "Iniciando uma thread do T3",
+        "stopped": "Parou de iniciar uma thread do T3"
+      }
+    ]
+  ],
+  "3e33035b7eb8c3b7": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Listou threads do T3",
+        "declined": "Recusou-se a listar threads do T3",
+        "failed": "Falha ao listar threads do T3",
+        "inProgress": "Listando threads do T3",
+        "other": "Listando threads do T3",
+        "stopped": "Parou de listar threads do T3"
+      }
+    ]
+  ],
+  "a8d489734c6d7a12": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Leu uma thread do T3",
+        "declined": "Recusou-se a ler uma thread do T3",
+        "failed": "Falha ao ler uma thread do T3",
+        "inProgress": "Lendo uma thread do T3",
+        "other": "Lendo uma thread do T3",
+        "stopped": "Parou de ler uma thread do T3"
+      }
+    ]
+  ],
+  "ac52146909e49f0d": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Enviou para uma thread do T3",
+        "declined": "Recusou-se a enviar para uma thread do T3",
+        "failed": "Falha ao enviar para uma thread do T3",
+        "inProgress": "Enviando para uma thread do T3",
+        "other": "Enviando para uma thread do T3",
+        "stopped": "Parou de enviar para uma thread do T3"
+      }
+    ]
+  ],
+  "df401c7dd0dee276": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Aguardou uma thread do T3",
+        "declined": "Recusou-se a aguardar uma thread do T3",
+        "failed": "Falha ao aguardar uma thread do T3",
+        "inProgress": "Aguardando uma thread do T3",
+        "other": "Aguardando uma thread do T3",
+        "stopped": "Parou de aguardar uma thread do T3"
+      }
+    ]
+  ],
+  "1a9b73fc5a6ac8ed": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Pediu a interrupção de uma thread do T3",
+        "declined": "Recusou-se a interromper uma thread do T3",
+        "failed": "Falha ao interromper uma thread do T3",
+        "inProgress": "Interrompendo uma thread do T3",
+        "other": "Interrompendo uma thread do T3",
+        "stopped": "Parou de interromper uma thread do T3"
+      }
+    ]
+  ],
+  "f379c68de393b4cf": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Atualizou os metadados da thread do T3",
+        "declined": "Recusou-se a atualizar os metadados da thread do T3",
+        "failed": "Falha ao atualizar os metadados da thread do T3",
+        "inProgress": "Atualizando os metadados da thread do T3",
+        "other": "Atualizando os metadados da thread do T3",
+        "stopped": "Parou de atualizar os metadados da thread do T3"
+      }
+    ]
+  ],
+  "89241699c21b949b": [
+    "Este prompt tem mais de ",
+    ["maxLength"],
+    " caracteres, então o T4 Code não o abriu."
+  ],
+  "c9d8af06dc75bbd0": "Este prompt tinha apenas caracteres ocultos e pode ser malicioso. O T4 Code não o abriu.",
+  "d557f970886a9d18": "Este link aponta para um pull request que o T4 Code não consegue ler.",
+  "4d227638c98edaf2": "Este link aponta para um repositório que o T4 Code não consegue ler.",
+  "46bfa06e13329bfb": "Criar threads do T3",
+  "74ccb29a16b525aa": "Iniciar uma thread do T3",
+  "5850f373bbd7571e": "Listar threads do T3",
+  "11149614cb8874a6": "Ler uma thread do T3",
+  "cbd941b4d543914b": "Enviar para uma thread do T3",
+  "68dd7aed5909ca03": "Aguardar uma thread do T3",
+  "7e990f5a8bc14ffa": "Interromper uma thread do T3",
+  "30486c5c044c5f2f": "Atualizar os metadados da thread do T3",
+  "a356455c58e79241": "T4 Code, Threads",
+  "7c37c5238067f640": ["Atualize o T4 Code em ", ["environment"]],
+  "68a3a4eb0c3ae28a": [
+    ["environment"],
+    " executa uma versão do T4 Code que não consegue abrir as páginas de localhost dele neste dispositivo. Atualize-o lá e tente novamente."
+  ],
+  "57958a71bd319f80": "Ajuda a equipe do T4 Code a corrigir problemas de conexão. Os traces incluem tempos, tipos de erro, um ID desta sessão do app e a versão do app, nunca suas conversas, prompts ou código. Você pode mudar isso em Configurações > Sobre o T4 Code > Diagnóstico.",
+  "59078e6c920627e0": [
+    ["device"],
+    " se conectou pelo ",
+    ["product"],
+    ". Se não foi você, remova-o em Configurações → Acesso no T4 Code desse computador."
+  ],
+  "e4ad12b19f9be4cb": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " dispositivo se conectou"],
+        "other": [["count"], " dispositivos se conectaram"]
+      }
+    ],
+    " pelo ",
+    ["product"],
+    ". Se não foi você, remova-os em Configurações → Acesso no T4 Code desse computador."
+  ],
+  "bb394bb69fb15d29": [
+    ["device"],
+    " se conectou pelo ",
+    ["product"],
+    ". Se não foi você, remova-o em Configurações → Acesso no T4 Code de cada computador."
+  ],
+  "0303ce5018c436b1": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " dispositivo se conectou"],
+        "other": [["count"], " dispositivos se conectaram"]
+      }
+    ],
+    " pelo ",
+    ["product"],
+    ". Se não foi você, remova-os em Configurações → Acesso no T4 Code de cada computador."
+  ],
+  "27b16280b70a6adf": [
+    "Quando o app se conecta a um computador pelo ",
+    ["product"],
+    ", ele envia à equipe do T4 Code quanto tempo cada etapa levou, o tipo de erro, um ID desta sessão do app e a versão do app. Os traces nunca incluem suas conversas, prompts ou código."
+  ],
+  "97128e9d70422db0": "Quando o app falha ou encontra um erro, ele envia a mensagem de erro, o stack trace, a versão do app e o modelo e a versão do sistema do dispositivo à equipe do T4 Code. Cada inicialização também envia os tempos de inicialização. Os relatórios levam um ID aleatório desta instalação.",
+  "ab83c570c3cf0a14": "Atualize o servidor do T4 Code do ambiente para navegar pelas issues.",
+  "f71260adceb36f3d": "Os agentes também relatam por conta própria os problemas que encontram no T4 Code.",
+  "5b217f82c651c80a": "Fold working, waiting, and monitoring threads into a Working section. While this is on, active threads are ordered by time and cannot be moved.",
+  "4072e1b938dbe6c6": ["Desativar ", ["server"], " para os agentes no T4 Code"],
+  "c88d9980da77dd4c": "Enviado pelo T4 Code",
+  "dd5bef839d2173c6": "O T4 Code lê isso de cada agente em todo o sistema. Escolha quais agentes permitir.",
+  "86ee055e7bf47dc5": "Atualize o T4 Code para transcrever em um ambiente.",
+  "af7ad4328a5e20ed": ["O T4 Code em ", ["host"], " não recebeu o login deste dispositivo"],
+  "e5f8d57128f04647": ["O T4 Code em ", ["host"], " rejeitou a prova de login deste dispositivo"],
+  "896340aa49144554": ["O T4 Code em ", ["host"], " não aceitou este dispositivo"],
+  "3eb4029d8d7eda4c": ["O T4 Code em ", ["host"], " não respondeu"],
+  "c9c852c5d76ada9c": [
+    "O T4 Code em ",
+    ["host"],
+    " não aceitou o login deste dispositivo. Tente novamente ou saia do T3 Connect e faça login novamente."
+  ],
+  "0493ba6cd4bdc4fb": "Esta sessão do ambiente não é mais válida (invalid_credential). Atualize a página ou feche e reabra o T4 Code.",
+  "6aea4a20ee86fdc2": "Este é o T4 Code. A resposta do seu agente está pronta para ser lida em voz alta.",
+  "309d8a807861bfaf": "Atualize o T4 Code neste ambiente para parear diretamente.",
+  "75cee78a91db792b": [["target"], " não está online no T4 Code."],
+  "282879d480d1a689": "Inicie o T4 Code lá e reconecte para vincular sem um código de pareamento."
 }

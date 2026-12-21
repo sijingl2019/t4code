@@ -5,7 +5,8 @@ import { focusTerminalOnNavigation } from "./terminalFocus";
 
 export function revealThreadTerminal(threadRef: ScopedThreadRef, terminalId: string) {
   const panels = useRightPanelStore.getState();
-  const surface = selectThreadRightPanelState(panels.byThreadKey, threadRef).surfaces.find(
+  const stored = selectThreadRightPanelState(panels.byThreadKey, threadRef);
+  const surface = stored.surfaces.find(
     (surface) => surface.kind === "terminal" && surface.terminalIds.includes(terminalId),
   );
   if (surface) {

@@ -20,7 +20,7 @@ export function useRestartTerminal(threadRef: ScopedThreadRef | null) {
     if (!launched || !relaunch) return;
     void launched.result.then((result) => {
       if (result._tag === "Success")
-        void terminalActions.writeToTerminal(terminalId, relaunch.input);
+        void terminalActions.writeToTerminal(terminalId, relaunch.input, () => {});
     });
   });
 }

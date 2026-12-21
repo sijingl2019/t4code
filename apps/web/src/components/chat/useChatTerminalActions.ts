@@ -332,16 +332,16 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
       rememberActionTerminal(drawerRef, actionId, targetTerminalId);
     }
     focusTerminal(drawerRef, targetTerminalId);
+    const reportFailure = (error?: unknown) =>
+      setThreadError(
+        activeThreadId,
+        thrownErrorMessage(error, m) ?? m(msg`Failed to run script "${{ name: script.name }}".`),
+      );
     const openResult = await launched.result;
     if (openResult._tag === "Failure") {
       if (reuseActionTerminal) forgetActionTerminal(drawerRef, actionId);
-      if (!isAtomCommandInterrupted(openResult)) {
-        const error = squashAtomCommandFailure(openResult);
-        setThreadError(
-          activeThreadId,
-          thrownErrorMessage(error, m) ?? m(msg`Failed to run script "${{ name: script.name }}".`),
-        );
-      }
+      if (!isAtomCommandInterrupted(openResult))
+        reportFailure(squashAtomCommandFailure(openResult));
       return;
     }
 
@@ -349,7 +349,11 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
       options?.shellHistory === "preserve"
         ? `${script.command}\r`
         : projectScriptTerminalInput(script.command);
-    const writeResult = await drawerActions.writeToTerminal(targetTerminalId, scriptInput);
+    const writeResult = await drawerActions.writeToTerminal(
+      targetTerminalId,
+      scriptInput,
+      reportFailure,
+    );
     if (!writeResult) return;
     // t4code: Restart in the terminal sidebar runs this again.
     rememberTerminalRelaunch(drawerRef, targetTerminalId, {
@@ -359,13 +363,8 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
       stopOnSettle: script.stopOnSettle ?? false,
     });
     if (writeResult._tag === "Failure") {
-      if (!isAtomCommandInterrupted(writeResult)) {
-        const error = squashAtomCommandFailure(writeResult);
-        setThreadError(
-          activeThreadId,
-          thrownErrorMessage(error, m) ?? m(msg`Failed to run script "${{ name: script.name }}".`),
-        );
-      }
+      if (!isAtomCommandInterrupted(writeResult))
+        reportFailure(squashAtomCommandFailure(writeResult));
       return;
     }
     if (
