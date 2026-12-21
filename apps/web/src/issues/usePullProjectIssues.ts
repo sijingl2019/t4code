@@ -18,23 +18,21 @@ export function usePullProjectIssues(environmentId: EnvironmentId, projectId: Pr
     if (pullingRef.current || !canPull) return;
     pullingRef.current = true;
     setPulling(true);
-    try {
-      const result = await pullIssues({
-        environmentId,
-        input: { projectId },
-      });
-      if (result._tag !== "Success") return;
-      toastManager.add({
-        type: "success",
-        title:
-          result.value === 0
-            ? "No new issues to start"
-            : `Started ${result.value} issue thread${result.value === 1 ? "" : "s"}`,
-      });
-    } finally {
+    const result = await pullIssues({
+      environmentId,
+      input: { projectId },
+    }).finally(() => {
       pullingRef.current = false;
       setPulling(false);
-    }
+    });
+    if (result._tag !== "Success") return;
+    toastManager.add({
+      type: "success",
+      title:
+        result.value === 0
+          ? "No new issues to start"
+          : `Started ${result.value} issue thread${result.value === 1 ? "" : "s"}`,
+    });
   };
 
   return { canPull, pulling, pull };

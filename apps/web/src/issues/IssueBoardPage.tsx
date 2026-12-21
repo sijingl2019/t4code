@@ -135,15 +135,13 @@ function IssueBoardTable({ environmentId }: { environmentId: EnvironmentId }) {
     );
   const withBusy = async (id: string, run: () => Promise<void>) => {
     setBusy((current) => new Set(current).add(id));
-    try {
-      await run();
-    } finally {
+    await run().finally(() =>
       setBusy((current) => {
         const next = new Set(current);
         next.delete(id);
         return next;
-      });
-    }
+      }),
+    );
   };
 
   const changeStatus = (row: IssueBoardRow, statusId: string) =>

@@ -741,8 +741,8 @@ function useSidebarThreads(input: {
   const settledRefs = new Set(
     settledThreads.map((thread) => `${thread.environmentId}:${thread.projectId}`),
   );
-  for (const [environmentId, { older }] of olderSettledShelf.environments) {
-    for (const [projectId, count] of older?.counts ?? []) {
+  for (const [environmentId, shelf] of olderSettledShelf.environments) {
+    for (const [projectId, count] of shelf.older?.counts ?? []) {
       const ref = `${environmentId}:${projectId}`;
       if (count > 0 && (scopedProjectKeys?.has(ref) ?? true)) settledRefs.add(ref);
     }

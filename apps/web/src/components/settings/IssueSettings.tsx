@@ -343,7 +343,8 @@ function TrackerCard(props: {
           catalog={catalog}
           disabled={disabled}
           onDoneStatusChange={(trackerProjectId, statusId) => {
-            const { [trackerProjectId]: _old, ...rest } = tracker.projectDoneStatusIds;
+            const rest = { ...tracker.projectDoneStatusIds };
+            delete rest[trackerProjectId];
             void writeTracker({
               ...tracker,
               projectDoneStatusIds:

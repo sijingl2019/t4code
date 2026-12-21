@@ -87,11 +87,7 @@ export function SidebarApprovalMenuButton({
     const key = `${target.thread.environmentId}\n${target.thread.threadId}\n${target.approval.requestId}`;
     if (blocked || respondingKey !== null || target.approval.responseCapability !== "live") return;
     setRespondingKey(key);
-    try {
-      await onRespond(target, decision);
-    } finally {
-      setRespondingKey(null);
-    }
+    await onRespond(target, decision).finally(() => setRespondingKey(null));
   };
 
   return (
