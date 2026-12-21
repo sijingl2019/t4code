@@ -140,7 +140,9 @@ Features:
   (`onOpenSettings` passed from `Sidebar.tsx`).
 - Settled shelf project filter: clicking the Settled count opens a project picker; the icons before the count are the picked project's, or the first two projects stacked with a "+" when more (`sidebar/SettledProjectFilter.tsx`, default all,
   not persisted; `settledFilterKey` in `Sidebar.tsx`, `filter` prop in `sidebar/SidebarListMarkers.tsx`, marked
-  `t4code`). It narrows the loaded rows, the count and the older-settled page scopes. The shelf is otherwise upstream's
+  `t4code`). It narrows the loaded rows, the count and the older-settled page scopes. The Projects header's picker shares that key, so
+  picking in either one narrows both (a bot or archived project, pickable only in Settled, leaves Projects whole);
+  the Bots header keeps its own. The shelf is otherwise upstream's
   flat list.
 - Project order ignores older settled threads (`apps/web/src/state/projectActivityThreads.ts`, used by the
   `projectSortRanksAtomFamily` in `hooks/useSidebarProjectGroups.ts`, marked `t4code`): opening the Settled shelf loads

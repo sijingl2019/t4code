@@ -659,7 +659,7 @@ function useSidebarThreads(input: {
   ); // t4code
   const setProjectExpanded = useUiStateStore((store) => store.setProjectExpanded);
   const [showAllFolderKeys, setShowAllFolderKeys] = useState<ReadonlySet<string>>(() => new Set());
-  // t4code: the Settled shelf's own project filter; null lists every project.
+  // t4code: one project filter shared by the Settled and Projects headers; null lists every project.
   const [settledFilterKey, setSettledFilterKey] = useState<string | null>(null);
   const settledFilterGroup = input.projectGroups.find(
     (group) => group.projectKey === settledFilterKey,
@@ -857,6 +857,7 @@ function useSidebarThreads(input: {
     toggleSettledShelf: () => setSettledShelfExpanded((value) => !value),
     settledFilterKey: settledFilterGroup?.projectKey ?? null, // t4code
     settledFilterProjects, // t4code
+    filterProjects: setSettledFilterKey, // t4code
     filterSettled: (projectKey: string | null) => {
       setSettledFilterKey(projectKey);
       setSettledShelfExpanded(true);
@@ -1680,6 +1681,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     toggleSettledShelf,
     settledFilterKey, // t4code
     settledFilterProjects, // t4code
+    filterProjects, // t4code
     filterSettled, // t4code
     snoozedShelfExpanded,
     toggleSnoozedShelf,
@@ -1730,9 +1732,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     toggleRunningProjectFolder,
     setRunningProjectFoldersCollapsed,
   });
-  // t4code: the Bots and Projects headers' own pickers; null lists everything.
+  // t4code: the Bots header's own picker; null lists every bot.
   const [botsFilterKey, setBotsFilterKey] = useState<string | null>(null);
-  const [projectsFilterKey, setProjectsFilterKey] = useState<string | null>(null);
 
   const setThreadGroups = useSetThreadGroups();
   const { outlines, groupOutlines, groupOutlinesByGroup, toggleGroup, orderedThreadKeys } =
@@ -4624,10 +4625,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       }
                       const projectFoldersOnly =
                         activeFolders?.filter((folder) => !isBotFolder(folder)) ?? [];
+                      // A bot or archived project picked in Settled has no folder here, so it narrows nothing.
                       const projectsFilter = projectFoldersOnly.some(
-                        (f) => f.group.projectKey === projectsFilterKey,
+                        (f) => f.group.projectKey === settledFilterKey,
                       )
-                        ? projectsFilterKey
+                        ? settledFilterKey
                         : null;
                       const shownProjectFolders = projectsFilter
                         ? projectFoldersOnly.filter((f) => f.group.projectKey === projectsFilter)
@@ -4667,7 +4669,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 projects={shownProjectFolders.map((f) => f.group)}
                                 filterProjects={projectFoldersOnly.map((f) => f.group)}
                                 selectedProjectKey={projectsFilter}
-                                onSelectProject={setProjectsFilterKey}
+                                onSelectProject={filterProjects}
                               />,
                             ); // t4code
                           }
@@ -4767,7 +4769,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               projects={shownProjectFolders.map((f) => f.group)}
                               filterProjects={projectFoldersOnly.map((f) => f.group)}
                               selectedProjectKey={projectsFilter}
-                              onSelectProject={setProjectsFilterKey}
+                              onSelectProject={filterProjects}
                             />,
                           ); // t4code
                         }
