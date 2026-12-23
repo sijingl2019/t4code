@@ -8,15 +8,16 @@ import {
   type ThreadId,
   type WorktreeSetupSnapshot,
 } from "@t3tools/contracts";
-import { workspacePreparationRetryRunIds } from "@t3tools/client-runtime/state/turn-item-presentation";
 import { useState } from "react";
 import { useStableCallback } from "../../hooks/useStableCallback";
+import { useThreadStructureValue } from "../../state/entities";
 import { useEnvironmentQuery } from "../../state/query";
 import { threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { vcsEnvironment } from "../../state/vcs";
 import type { Thread } from "../../types";
 import { revealThreadTerminal } from "../../lib/revealThreadTerminal"; // t4code
+import { selectRetryableWorkspacePreparationRunIds } from "./threadSelections";
 import {
   holdWorktreeSetupSnapshot,
   resolveVisibleWorktreeSetup,
@@ -36,7 +37,8 @@ export function useWorktreeSetup(input: {
     | { readonly id: ThreadId; readonly worktreePath: string | null }
     | undefined;
   readonly threadRef: ScopedThreadRef | null;
-  readonly serverProjection: ThreadStructure | null;
+  readonly threadDetailRef: ScopedThreadRef | null;
+  readonly runs: ThreadStructure["runs"];
   readonly activityRun: Thread["latestRun"] | null;
   readonly localPreparing: boolean;
   readonly sendQueuesBehindSetup: boolean;
@@ -47,7 +49,8 @@ export function useWorktreeSetup(input: {
     ownerKey,
     activeThread,
     threadRef,
-    serverProjection,
+    threadDetailRef,
+    runs,
     activityRun,
     localPreparing,
     sendQueuesBehindSetup,
@@ -69,12 +72,10 @@ export function useWorktreeSetup(input: {
   const started = startedSetup !== null && startedSetup.ownerKey === ownerKey;
   const target = started ? startedSetup : routeThreadRef;
   const runPreparing = activityRun?.status === "preparing";
-  const retryableRunIdsKey = [
-    ...workspacePreparationRetryRunIds(
-      serverProjection?.runs ?? [],
-      serverProjection?.turnItems ?? [],
-    ),
-  ].join("\n");
+  const retryableRunIdsKey = useThreadStructureValue(
+    threadDetailRef,
+    selectRetryableWorkspacePreparationRunIds,
+  );
   // Stop settles the run before checkout cleanup publishes the final setup snapshot.
   const snapshotQuery = useEnvironmentQuery(
     started ||
@@ -118,7 +119,7 @@ export function useWorktreeSetup(input: {
     resolveVisibleWorktreeSetup({
       live: liveSnapshot,
       recorded: null,
-      runs: serverProjection?.runs ?? [],
+      runs,
       userMessages,
     });
   // After agent handoff, sends queue behind setup without awaiting its scripts.

@@ -62,6 +62,7 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.botsImportFromApp]: AuthSettingsWriteScope,
   // Spends the stored translation API keys.
   [WS_METHODS.translationTranslate]: AuthOrchestrationOperateScope,
+  [WS_METHODS.serverSetTelemetryTier]: AuthSettingsWriteScope,
   [WS_METHODS.serverCheckSecretSource]: AuthSettingsWriteScope,
   // The agent's commands can read the stored key, as they can read what a sent message names.
   [WS_METHODS.secretsStorePasted]: AuthOrchestrationOperateScope,

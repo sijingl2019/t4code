@@ -33,6 +33,7 @@ vi.mock(import("./defaultFileEditor"), async (original) => ({
   ...(await original()),
   useDefaultFileEditor: () => state.defaultEditor,
 }));
+vi.mock("./components/files/useFileCopy", () => ({ useFileCopy: () => null }));
 vi.mock("./editorMenuIcons", () => ({ useEditorMenuIcons: () => new Map() }));
 vi.mock("./state/use-atom-command", () => ({ useAtomCommand: () => state.openInEditor }));
 vi.mock(import("./remoteOpen"), async (original) => ({
