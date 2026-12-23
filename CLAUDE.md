@@ -57,7 +57,7 @@ product name "T4 Code"):
 `packages/shared/src/{codexAuthHandoff,providerAuthReturnUrl}.ts`, `scripts/build-desktop-artifact.ts`
 (also: staged package name `t4code` so the default install dir is `%LOCALAPPDATA%\Programs\t4code`, not T3's;
 mac/linux protocol schemes `t4code`; NSIS assisted installer with a choosable install directory;
-`WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT` raised from 80 to 400, the current payload is 318 files (246 are server-compile-cache entries, which grow with the server code); `apps/desktop/resources/installer.nsh` `customHeader` undefines
+`WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT` raised from 80 to 400, the current payload is 330 files (most are server-compile-cache entries, which grow with the server code); `apps/desktop/resources/installer.nsh` `customHeader` undefines
 `allowToChangeInstallationDirectory` after the directory page so reinstalling into the same folder
 keeps shortcuts and the taskbar pin).
 
@@ -241,7 +241,7 @@ Features:
   button that returns to the conversation (`threadFileTabsStore.ts`, session-only;
   `components/files/ThreadFileTabs.tsx`). The tab's view covers the conversation area, which stays mounted.
   Lines marked `t4code` in `ChatView.tsx` (Files `onOpenFile`, header `trailing`, overlay), `chat/ChatHeader.tsx`
-  (`trailing` prop) and `files/FilePreviewPanel.tsx` (`hideExplorer`). Chat file links still open in the right panel.
+  (`trailing` prop) and `files/FilePreviewPanel.tsx` (`hideExplorer`); the tab view reads its mutation id through `ThreadFileTabViewHost` (`chat/ThreadWorkspaceReaders.tsx`, like upstream's dialog host). Chat file links still open in the right panel.
 - Open files with (默认打开方式): client setting `fileOpenTarget` (`"app"` or an `EditorId`, default `app`) picks where a
   plain click on a chat file link, a sent @-mention chip or a diff file opens it; Ctrl/⌘-click on a chat link or chip
   does the other one. `apps/web/src/defaultFileEditor.ts` resolves it (null = built-in viewer: editor missing, remote
