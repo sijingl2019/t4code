@@ -567,6 +567,7 @@ import {
 import {
   MessageTranslation,
   MessageTranslationInput,
+  PrepareMessageTranslationInput,
   TranslateInput,
   TranslateResult,
   TranslationError,
@@ -902,6 +903,7 @@ export const WS_METHODS = {
   botsImportFromApp: "bots.importFromApp",
   translationTranslate: "translation.translate",
   translationMessage: "translation.message",
+  translationPrepareMessage: "translation.prepareMessage",
   projectCloneStart: "projectClone.start",
   projectCloneCancel: "projectClone.cancel",
   projectCloneRetry: "projectClone.retry",
@@ -1954,6 +1956,12 @@ const WsTranslationTranslateRpc = Rpc.make(WS_METHODS.translationTranslate, {
 const WsTranslationMessageRpc = Rpc.make(WS_METHODS.translationMessage, {
   payload: MessageTranslationInput,
   success: Schema.NullOr(MessageTranslation),
+  error: Schema.Union([TranslationError, EnvironmentAuthorizationError]),
+});
+
+const WsTranslationPrepareMessageRpc = Rpc.make(WS_METHODS.translationPrepareMessage, {
+  payload: PrepareMessageTranslationInput,
+  success: MessageTranslation,
   error: Schema.Union([TranslationError, EnvironmentAuthorizationError]),
 });
 
@@ -3318,6 +3326,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsBotsImportFromAppRpc,
   WsTranslationTranslateRpc,
   WsTranslationMessageRpc,
+  WsTranslationPrepareMessageRpc,
   WsProjectCloneStartRpc,
   WsProjectCloneCancelRpc,
   WsProjectCloneRetryRpc,

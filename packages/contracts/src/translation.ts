@@ -141,6 +141,8 @@ export type TranslateResult = typeof TranslateResult.Type;
 
 export const MessageTranslationInput = Schema.Struct({ messageId: MessageId });
 
+export const PrepareMessageTranslationInput = Schema.Struct({ text: Schema.String });
+
 /** What the agent got for a message sent with `context.translate`; no text means the original. */
 export const MessageTranslation = Schema.Struct({
   text: Schema.NullOr(Schema.String),

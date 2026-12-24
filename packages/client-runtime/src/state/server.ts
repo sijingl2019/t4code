@@ -2378,6 +2378,10 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:translation:message",
       tag: WS_METHODS.translationMessage,
     }),
+    prepareMessageTranslation: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:translation:prepare-message",
+      tag: WS_METHODS.translationPrepareMessage,
+    }),
     checkSecretSource: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:check-secret-source",
       tag: WS_METHODS.serverCheckSecretSource,

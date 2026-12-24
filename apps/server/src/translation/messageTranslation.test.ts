@@ -10,6 +10,7 @@ import * as ServerSettingsModule from "../serverSettings.ts";
 import {
   inputLanguage,
   makeInputTranslator,
+  prepareMessageTranslation,
   protectVerbatim,
   readMessageTranslation,
   restoreVerbatim,
@@ -83,13 +84,38 @@ describe("input translation", () => {
     }),
   );
 
-  it.effect("sends the original when the translation loses something", () =>
+  it.effect("translates around images when the service drops their placeholders", () =>
     Effect.gen(function* () {
-      stubGoogle(() => "Fix");
-      const { sent, saved } = yield* translate("修复 `foo`");
-      assert.strictEqual(sent, "修复 `foo`");
-      assert.include(saved?.error ?? "", "Google: The translation dropped");
+      const image = (n: number) => `![image.png](t3-context://v1/image/image_${n})`;
+      stubGoogle((text) =>
+        text
+          .replace(/\s*\[\[\d\]\]\s*/g, " ")
+          .replace("缩放，", "Zoom,")
+          .replace("怎么改？", "How?"),
+      );
+      const { sent, saved } = yield* translate(`缩放， ${image(1)}   ${image(2)}  怎么改？`);
+      assert.strictEqual(sent, `Zoom, ${image(1)}   ${image(2)}  How?`);
+      assert.isNull(saved?.error);
     }),
+  );
+
+  it.effect("hands over what was prepared before sending, and reports a failure", () =>
+    Effect.gen(function* () {
+      const fetchMock = stubGoogle(() => "Fix");
+      const sql = yield* SqlClient.SqlClient;
+      const settings = (yield* (yield* ServerSettingsModule.ServerSettingsService).getSettings)
+        .translation;
+      assert.strictEqual((yield* prepareMessageTranslation(sql, settings, "修复")).text, "Fix");
+      const translator = yield* makeInputTranslator;
+      const message = { id: "m2", text: "修复", context: { translate: true } };
+      assert.strictEqual(yield* translator(message), "Fix");
+      assert.strictEqual((yield* readMessageTranslation(sql, "m2"))?.text, "Fix");
+      assert.strictEqual(fetchMock.mock.calls.length, 1);
+
+      vi.stubGlobal("fetch", async () => new Response("down", { status: 500 }));
+      const failed = yield* prepareMessageTranslation(sql, settings, "失败");
+      assert.include(failed.error ?? "", "Google: HTTP 500");
+    }).pipe(Effect.provide(layer)),
   );
 
   it.effect("leaves English, slash commands and unmarked messages alone", () =>

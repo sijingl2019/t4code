@@ -141,7 +141,11 @@ import {
   startAttachmentUpload,
 } from "../../lib/attachmentUploadQueue";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
-import { withAutoTranslate } from "../../lib/autoTranslate"; // t4code
+import {
+  needsTranslation,
+  usePrepareTranslation,
+  withAutoTranslate,
+} from "../../lib/autoTranslate"; // t4code
 import {
   countPreparingComposerImages,
   holdComposerSend,
@@ -430,6 +434,7 @@ export function useComposerSend(input: ComposerSendInput) {
   const uploadThreadFeedback = useOrchestrationCommand(threadEnvironment.uploadFeedback, {
     reportFailure: false,
   });
+  const prepareTranslation = usePrepareTranslation(); // t4code
   const refreshProviders = useAtomCommand(serverEnvironment.refreshProviders, {
     reportFailure: false,
   });
@@ -755,6 +760,34 @@ export function useComposerSend(input: ComposerSendInput) {
       }
       const sendsDraft = hasSendableContent && !sendCtx.answeringPendingUserInput;
       sendInFlightRef.current = true;
+      // t4code: translated first, so a failure leaves the message in the composer.
+      const sideTexts = [snapshot.messageText];
+      if (needsTranslation(environmentId, activeThread.id, sideTexts)) {
+        const draftBeforeTranslation = useComposerDraftStore
+          .getState()
+          .getComposerDraft(composerDraftTarget);
+        const translationError = await prepareTranslation(
+          environmentId,
+          activeThread.id,
+          sideTexts,
+        ).finally(() => {
+          sendInFlightRef.current = false;
+        });
+        const blocked =
+          translationError ??
+          (composerDraftContentChanged(
+            draftBeforeTranslation,
+            useComposerDraftStore.getState().getComposerDraft(composerDraftTarget),
+          )
+            ? m(msg("Draft changed while preparing this message. Review it and send again."))
+            : null);
+        if (blocked !== null) {
+          setThreadError(activeThread.id, blocked);
+          return;
+        }
+        if (!isCurrentRouteThread()) return;
+        sendInFlightRef.current = true;
+      }
       if (capabilities.supportsAttachmentUploads) startDraftAttachmentUploads(snapshot.attachments);
       // Cleared at send, like a regular message, so nothing in it can change or vanish mid-start.
       if (sendsDraft) {
@@ -1268,6 +1301,51 @@ export function useComposerSend(input: ComposerSendInput) {
       )
         return;
       multipleTargets.push(resolved);
+    }
+
+    // t4code: translated before anything is sent or cleared, so a failure leaves the message in the
+    // composer. Approval feedback is never translated.
+    const textsToTranslate =
+      multipleModelSelections === null
+        ? [outgoingMessageText]
+        : multipleTargets.map((target) => target.text);
+    if (
+      approvalFeedbackTarget === undefined &&
+      needsTranslation(environmentId, threadIdForSend, textsToTranslate)
+    ) {
+      const draftBeforeTranslation = useComposerDraftStore
+        .getState()
+        .getComposerDraft(composerDraftTarget);
+      sendInFlightRef.current = true;
+      const showsWait = !sendQueuesBehindSetup && isCurrentRouteThread();
+      if (showsWait) {
+        beginLocalDispatch({
+          submissionIntent:
+            submissionIntent === "background" && !isLocalDraftThread
+              ? "foreground"
+              : submissionIntent,
+        });
+      }
+      const translationError = await prepareTranslation(
+        environmentId,
+        threadIdForSend,
+        textsToTranslate,
+      ).finally(() => {
+        sendInFlightRef.current = false;
+        if (showsWait && isCurrentRouteThread()) resetLocalDispatch();
+      });
+      const blocked =
+        translationError ??
+        (composerDraftContentChanged(
+          draftBeforeTranslation,
+          useComposerDraftStore.getState().getComposerDraft(composerDraftTarget),
+        )
+          ? m(msg("Draft changed while preparing this message. Review it and send again."))
+          : null);
+      if (blocked !== null) {
+        setThreadError(threadIdForSend, blocked);
+        return;
+      }
     }
 
     const draftBeforePreparation = useComposerDraftStore

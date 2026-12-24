@@ -7,6 +7,7 @@ import {
   type MessageTranslation,
   TranslationError,
   type TranslationLanguage,
+  type TranslationService,
   type TranslationSettings,
 } from "@t3tools/contracts";
 import { collectComposerContextReferences } from "@t3tools/shared/composerContextReferences";
@@ -83,6 +84,32 @@ export function inputLanguage(prose: string): TranslationLanguage | null | undef
   return detected === "en" ? null : detected;
 }
 
+/** Translates one text; when the service loses a placeholder, the prose around them piece by piece. */
+async function translateAroundVerbatim(
+  service: TranslationService,
+  verbatim: ReturnType<typeof protectVerbatim>,
+  language: TranslationLanguage | null,
+): Promise<string> {
+  const call = async (text: string) => {
+    const translated = await callService(service, text, language, "en", PLACEHOLDER_RULE);
+    if (!translated.trim()) throw new Error("The service returned an empty translation.");
+    return translated;
+  };
+  const whole = restoreVerbatim(await call(verbatim.text), verbatim.parts);
+  if (whole !== null) return whole;
+  // ponytail: one request per piece; batch them if messages with many chips hit rate limits.
+  const pieces = await Promise.all(
+    verbatim.text.split(/(\[\[\d+\]\])/).map(async (piece, index) => {
+      if (index % 2 === 1 || inputLanguage(piece) === undefined) return piece;
+      const [, before = "", prose = "", after = ""] = /^(\s*)([\s\S]*?)(\s*)$/.exec(piece) ?? [];
+      return `${before}${(await call(prose)).trim()}${after}`;
+    }),
+  );
+  const joined = restoreVerbatim(pieces.join(""), verbatim.parts);
+  if (joined === null) throw new Error("The translation dropped code, a link or a mention.");
+  return joined;
+}
+
 const translateInput = Effect.fn("Translation.translateInput")(function* (
   settings: TranslationSettings,
   source: string,
@@ -96,12 +123,8 @@ const translateInput = Effect.fn("Translation.translateInput")(function* (
   const errors: string[] = [];
   for (const service of services) {
     const result = yield* Effect.promise(() =>
-      callService(service, verbatim.text, language, "en", PLACEHOLDER_RULE).then(
-        (value) => {
-          const text = restoreVerbatim(value, verbatim.parts);
-          if (text === null) return { error: "The translation dropped code, a link or a mention." };
-          return text.trim() ? { text } : { error: "The service returned an empty translation." };
-        },
+      translateAroundVerbatim(service, verbatim, language).then(
+        (text) => ({ text }),
         (error: unknown) => ({ error: error instanceof Error ? error.message : String(error) }),
       ),
     );
@@ -147,6 +170,44 @@ export const readMessageTranslation = Effect.fn("Translation.readMessage")(
   Effect.mapError((cause) => new TranslationError({ detail: String(cause) })),
 );
 
+const saveRow = Effect.fnUntraced(function* (
+  sql: SqlClient.SqlClient,
+  messageId: string,
+  source: string,
+  result: MessageTranslation,
+) {
+  const now = DateTime.formatIso(yield* DateTime.now);
+  yield* sql`
+    INSERT OR REPLACE INTO t4_message_translations
+      (message_id, source, text, service, error, created_at)
+    VALUES (${messageId}, ${source}, ${result.text}, ${result.service}, ${result.error}, ${now})
+  `;
+});
+
+// Kept by text, not message id: several models can get one message, and a side chat picks its own id.
+const preparedId = (text: string) => `prepared:${text}`;
+
+/** Translates a message before it is sent, so a failure can keep it in the composer. */
+export const prepareMessageTranslation = Effect.fn("Translation.prepareMessage")(
+  function* (sql: SqlClient.SqlClient, settings: TranslationSettings, text: string) {
+    if (isSlashCommandMessage({ role: "user", text })) {
+      return { text: null, service: null, error: null } satisfies MessageTranslation;
+    }
+    const result: MessageTranslation = yield* translateInput(settings, text);
+    if (result.text !== null) {
+      yield* readRow(sql, preparedId(text));
+      const dayAgo = DateTime.formatIso(DateTime.subtract(yield* DateTime.now, { days: 1 }));
+      yield* sql`
+        DELETE FROM t4_message_translations
+        WHERE message_id LIKE 'prepared:%' AND created_at < ${dayAgo}
+      `;
+      yield* saveRow(sql, preparedId(text), text, result);
+    }
+    return result;
+  },
+  Effect.mapError((cause) => new TranslationError({ detail: String(cause) })),
+);
+
 export interface TranslatableMessage {
   readonly id?: string | undefined;
   /** Set on a turn item, whose own `id` is not the message's. */
@@ -180,16 +241,13 @@ export const makeInputTranslator = Effect.gen(function* () {
         return saved.text ?? message.text;
       }
       const settings = yield* settingsService.value.getSettings;
-      const result = yield* translateInput(settings.translation, message.text);
+      const result: MessageTranslation =
+        (yield* readRow(sql, preparedId(message.text))) ??
+        (yield* translateInput(settings.translation, message.text));
       if (result.error !== null) {
         yield* Effect.logWarning("Input translation failed; sending the original.", result.error);
       }
-      const now = DateTime.formatIso(yield* DateTime.now);
-      yield* sql`
-        INSERT OR REPLACE INTO t4_message_translations
-          (message_id, source, text, service, error, created_at)
-        VALUES (${messageId}, ${message.text}, ${result.text}, ${result.service}, ${result.error}, ${now})
-      `;
+      yield* saveRow(sql, messageId, message.text, result);
       return result.text ?? message.text;
     }).pipe(
       Effect.catch((cause) =>

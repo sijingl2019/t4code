@@ -302,7 +302,10 @@ import * as BotUpkeep from "./bots/BotUpkeep.ts"; // t4code
 import * as FeishuConnector from "./bots/FeishuConnector.ts"; // t4code
 import * as BotGroups from "./bots/BotGroups.ts"; // t4code
 import * as BotPackages from "./bots/BotPackages.ts"; // t4code
-import { readMessageTranslation } from "./translation/messageTranslation.ts";
+import {
+  prepareMessageTranslation,
+  readMessageTranslation,
+} from "./translation/messageTranslation.ts";
 import { translateText } from "./translation/translate.ts";
 import * as ThreadWorkspaceService from "./project/ThreadWorkspaceService.ts";
 import { mutateProjectWithClone } from "./project/ProjectMutation.ts";
@@ -4716,6 +4719,13 @@ const layerWsRpc = (
               Effect.flatMap((settings) => translateText(settings.translation, input)),
             ),
           [WS_METHODS.translationMessage]: (input) => readMessageTranslation(sql, input.messageId),
+          [WS_METHODS.translationPrepareMessage]: (input) =>
+            serverSettings.getSettings.pipe(
+              Effect.mapError((cause) => new TranslationError({ detail: String(cause) })),
+              Effect.flatMap((settings) =>
+                prepareMessageTranslation(sql, settings.translation, input.text),
+              ),
+            ),
           [WS_METHODS.onesIssuesCatalog]: (input) => issueService.catalog(input.trackerId),
           [WS_METHODS.onesIssuesBoard]: () => issueService.board(),
           [WS_METHODS.onesIssuesExecute]: (input) =>

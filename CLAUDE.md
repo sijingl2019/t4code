@@ -219,7 +219,10 @@ Features:
   `localStorage`, `apps/web/src/lib/autoTranslate.ts`) a sent message carries `context.translate` (`composerContext.ts`).
   The stored message keeps the user's words; `makeMessageProjector` (`bots/botMentions.ts`) hands the agent the English
   from `apps/server/src/translation/messageTranslation.ts` at turn start / steer: code, links, mentions and chips go
-  through as `[[n]]` placeholders, the first enabled service that works wins, and any failure sends the original. Results
+  through as `[[n]]` placeholders (when a service loses one, the prose between them is translated piece by piece), and the
+  first enabled service that works wins. The composer translates before it sends (`usePrepareTranslation` →
+  `translation.prepareMessage`, reused at turn start by its text), so a failure shows an error and keeps the draft; a failure
+  that only happens at turn start still sends the original. Results
   live in the self-created `t4_message_translations` table, read by `translation.message` for the button beside the
   message's copy button. Slash commands, English text and answers to agent questions are sent as written. UI in
   `chat/InputTranslation.tsx`; lines marked `t4code` in `ChatComposer.tsx`, `TimelineUserMessageRow.tsx`,

@@ -53,7 +53,7 @@ import {
   startAttachmentUpload,
 } from "../../lib/attachmentUploadQueue";
 import { collectComposerPromptInlineTokens } from "@t3tools/client-runtime/composer-editor/mentions";
-import { withAutoTranslate } from "../../lib/autoTranslate"; // t4code
+import { usePrepareTranslation, withAutoTranslate } from "../../lib/autoTranslate"; // t4code
 import { buildMessageContext, isResponseContextRecord } from "../../lib/composerContextRecords";
 import {
   collectInlineContextIds,
@@ -131,6 +131,7 @@ async function submitQueuedRunEdit(input: {
   readonly content: QueuedRunEditContent;
   readonly modelSelection?: ModelSelection;
   readonly editQueuedRun: ReturnType<typeof useEditQueuedRunCommand>;
+  readonly prepareTranslation: ReturnType<typeof usePrepareTranslation>; // t4code
   readonly draftChanged: () => boolean;
 }): Promise<string | null> {
   const m = await getMessages();
@@ -171,6 +172,12 @@ async function submitQueuedRunEdit(input: {
       readImage: readFileAsDataUrl,
       uploadFiles,
     });
+    // t4code: translated first, so a failure keeps the edit open.
+    const text = restoreAttachmentOnlyBootstrapPrompt(editText, uploads.length > 0);
+    const translationError = await input.prepareTranslation(environmentId, editing.threadId, [
+      text,
+    ]);
+    if (translationError !== null) return translationError;
     if (input.draftChanged())
       return m(msg("Draft changed while preparing this message. Review it and save again."));
     // The edit draft owns thread and machine mentions, so a chip removed while editing is dropped.
@@ -200,7 +207,7 @@ async function submitQueuedRunEdit(input: {
       input: {
         threadId: editing.threadId,
         runId: editing.runId,
-        text: restoreAttachmentOnlyBootstrapPrompt(editText, uploads.length > 0),
+        text,
         ...(input.modelSelection ? { modelSelection: input.modelSelection } : {}),
         edit: {
           messageId: editing.messageId,
@@ -258,6 +265,7 @@ export function useQueuedRunEdit(input: {
     composerRef,
   } = input;
   const editQueuedRunCommand = useEditQueuedRunCommand();
+  const prepareTranslation = usePrepareTranslation(); // t4code
   const promoteQueuedRun = useAtomCommand(threadEnvironment.promoteQueuedRun);
   const cancelQueuedRun = useAtomCommand(threadEnvironment.cancelQueuedRun);
   const editKey = scopedThreadKey(routeThreadRef);
@@ -662,6 +670,7 @@ export function useQueuedRunEdit(input: {
         ? { modelSelection: content.modelSelection }
         : {}),
       editQueuedRun: editQueuedRunCommand,
+      prepareTranslation,
       draftChanged,
     });
     const changedAfterSave = error === null && draftChanged();

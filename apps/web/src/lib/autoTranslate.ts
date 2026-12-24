@@ -1,3 +1,5 @@
+/* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
+import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type {
   EnvironmentId,
@@ -9,7 +11,8 @@ import { create } from "zustand";
 
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { useServerConfigs } from "../state/entities";
-import { environmentServerConfigsAtom } from "../state/server";
+import { environmentServerConfigsAtom, serverEnvironment } from "../state/server";
+import { useAtomCommand } from "../state/use-atom-command";
 
 /** t4code: chats whose composer switch differs from the "Translate input" setting. */
 const STORAGE_KEY = "t4code:auto-translate:v1";
@@ -59,15 +62,56 @@ export function setAutoTranslate(environmentId: EnvironmentId, threadId: ThreadI
   }
 }
 
+const isOn = (environmentId: EnvironmentId, threadId: ThreadId) =>
+  resolve(
+    appAtomRegistry.get(environmentServerConfigsAtom).get(environmentId)?.settings.translation,
+    useOverrides.getState().byThreadKey[threadKey(environmentId, threadId)],
+  ) === true;
+
+/** Whether sending must wait for a translation; plain ASCII is sent as written. */
+export const needsTranslation = (
+  environmentId: EnvironmentId,
+  threadId: ThreadId,
+  texts: ReadonlyArray<string>,
+) => isOn(environmentId, threadId) && texts.some((text) => /[^\p{ASCII}]/u.test(text));
+
+/** Translates what is about to be sent; resolves to why it must not be sent, or null. */
+export function usePrepareTranslation() {
+  const prepare = useAtomCommand(serverEnvironment.prepareMessageTranslation, {
+    reportFailure: false,
+  });
+  return async (
+    environmentId: EnvironmentId,
+    threadId: ThreadId,
+    texts: ReadonlyArray<string>,
+  ): Promise<string | null> => {
+    if (!needsTranslation(environmentId, threadId, texts)) return null;
+    const results = await Promise.all(
+      [...new Set(texts)].map((text) => prepare({ environmentId, input: { text } })),
+    );
+    for (const result of results) {
+      const failure = result._tag === "Failure" ? squashAtomCommandFailure(result) : null;
+      const error =
+        result._tag === "Success"
+          ? result.value.error
+          : failure instanceof Error
+            ? failure.message
+            : String(failure);
+      if (error !== null) {
+        return `Translation failed, so your message was not sent. ${error}\nTry again, or turn off auto-translate to send it as written.`;
+      }
+    }
+    return null;
+  };
+}
+
 /** Marks an outgoing message for translation when its composer's switch is on. */
 export function withAutoTranslate<C extends OrchestrationMessageContext | undefined>(
   context: C,
   environmentId: EnvironmentId,
   threadId: ThreadId,
 ): C | OrchestrationMessageContext {
-  const on = resolve(
-    appAtomRegistry.get(environmentServerConfigsAtom).get(environmentId)?.settings.translation,
-    useOverrides.getState().byThreadKey[threadKey(environmentId, threadId)],
-  );
-  return on ? { ...(context ?? { version: 1, records: [] }), translate: true } : context;
+  return isOn(environmentId, threadId)
+    ? { ...(context ?? { version: 1, records: [] }), translate: true }
+    : context;
 }
