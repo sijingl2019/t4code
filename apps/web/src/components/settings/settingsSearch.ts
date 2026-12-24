@@ -1379,7 +1379,9 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/translation",
     scope: "environment",
     environmentOnly: true,
-    searchTerms: ["translate translation language google openai 翻译 selection"],
+    searchTerms: [
+      "translate translation language google openai 翻译 selection input message automatic",
+    ],
   },
   {
     id: "provider-auto-update",

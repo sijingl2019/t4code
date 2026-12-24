@@ -67,12 +67,14 @@ export function resolveTargetLanguage(
 
 export function fillPrompt(
   template: string,
-  values: { text: string; source: TranslationLanguage; target: TranslationLanguage },
+  values: { text: string; source: TranslationLanguage | null; target: TranslationLanguage },
 ): string {
+  const source =
+    values.source === null ? "the source language" : TRANSLATION_LANGUAGES[values.source].english;
   const vars: Record<string, string> = {
     text: values.text,
-    source_language: TRANSLATION_LANGUAGES[values.source].english,
-    detected_source_language: TRANSLATION_LANGUAGES[values.source].english,
+    source_language: source,
+    detected_source_language: source,
     target_language: TRANSLATION_LANGUAGES[values.target].english,
   };
   return template.replace(/\{(\w+)\}/g, (match, name: string) => vars[name] ?? match);
@@ -98,11 +100,13 @@ async function postJson(
   return JSON.parse(raw) as unknown;
 }
 
-async function callService(
+export async function callService(
   service: TranslationService,
   text: string,
-  source: TranslationLanguage,
+  source: TranslationLanguage | null,
   target: TranslationLanguage,
+  /** Sent ahead of the service's own prompts; a plain translation API takes none. */
+  rule?: string,
 ): Promise<string> {
   const apiKey = settingsSecretLiteral(service.apiKey);
   if (service.kind === "google") {
@@ -139,10 +143,13 @@ async function callService(
     {
       model: service.model,
       temperature: service.temperature,
-      messages: service.prompts.map((prompt) => ({
-        role: prompt.role,
-        content: fillPrompt(prompt.content, { text, source, target }),
-      })),
+      messages: [
+        ...(rule ? [{ role: "system", content: rule }] : []),
+        ...service.prompts.map((prompt) => ({
+          role: prompt.role,
+          content: fillPrompt(prompt.content, { text, source, target }),
+        })),
+      ],
       ...(service.reasoningEffort ? { reasoning_effort: service.reasoningEffort } : {}),
       ...custom,
       stream: false,

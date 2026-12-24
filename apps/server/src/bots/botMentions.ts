@@ -20,6 +20,10 @@ import * as Option from "effect/Option";
 import * as ServerConfig from "../config.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import * as ServerSettingsModule from "../serverSettings.ts";
+import {
+  makeInputTranslator,
+  type TranslatableMessage,
+} from "../translation/messageTranslation.ts";
 import { soulDescription } from "./BotMail.ts";
 import { botHomePath, readBotHomeFiles } from "./botHome.ts";
 
@@ -73,12 +77,13 @@ export function mentionedBots(text: string, bots: ReadonlyArray<Bot>, baseDir: s
 const isLive = (shell: OrchestrationV2ThreadShell | null) =>
   shell !== null && shell.deletedAt === null && shell.archivedAt === null;
 
-/** A message as the provider reads it, with its bot mentions explained. */
+/** A message as the provider reads it: in English when its sender asked, its bot mentions explained. */
 export const makeMessageProjector = Effect.gen(function* () {
   const projections = yield* ProjectionStore.ProjectionStoreV2;
   // Optional, so the upstream services that use this keep their own requirements.
   const settingsService = yield* Effect.serviceOption(ServerSettingsModule.ServerSettingsService);
   const config = yield* Effect.serviceOption(ServerConfig.ServerConfig);
+  const translateInput = yield* makeInputTranslator;
 
   const shellOf = (threadId: ThreadId) =>
     projections.getThreadShell(threadId).pipe(Effect.orElseSucceed(() => null));
@@ -138,17 +143,23 @@ export const makeMessageProjector = Effect.gen(function* () {
 
   return Effect.fn("bots.projectMessage")(function* (
     callerId: ThreadId,
-    message: {
-      readonly text: string;
+    message: Omit<TranslatableMessage, "context"> & {
       readonly context?:
-        | { readonly records: ReadonlyArray<ComposerContextRecord> }
+        | {
+            readonly records: ReadonlyArray<ComposerContextRecord>;
+            readonly translate?: boolean | undefined;
+          }
         | null
         | undefined;
     },
   ) {
     const records = message.context?.records ?? [];
     const { threadNotes, botNotes } = yield* notesFor(callerId, message.text, records);
-    const text = projectComposerContextForProvider({ text: message.text, records, threadNotes });
+    const text = projectComposerContextForProvider({
+      text: yield* translateInput(message),
+      records,
+      threadNotes,
+    });
     return botNotes.length === 0
       ? text
       : `${text}\n\n<t4_context>\n${botNotes.join("\n")}\n</t4_context>`;

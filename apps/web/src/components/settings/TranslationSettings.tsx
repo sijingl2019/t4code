@@ -134,6 +134,22 @@ function TranslationSettingsForm({ environmentId }: { environmentId: Environment
           />
         }
       />
+      <SettingsRow
+        title="Translate input"
+        description={
+          services.some((service) => service.enabled)
+            ? "Send your messages to the agent in English; the chat keeps what you typed. Each message box has its own switch."
+            : "Add and enable a service below to send your messages to the agent in English."
+        }
+        control={
+          <Switch
+            disabled={!canEdit || !services.some((service) => service.enabled)}
+            checked={settings.autoTranslateInput}
+            onCheckedChange={(checked) => void save({ autoTranslateInput: Boolean(checked) })}
+            aria-label="Translate input"
+          />
+        }
+      />
       {PREPROCESS_OPTIONS.map((option) => (
         <SettingsRow
           key={option.key}
@@ -151,7 +167,7 @@ function TranslationSettingsForm({ environmentId }: { environmentId: Environment
       ))}
       <SettingsRow
         title="Services"
-        description="Every enabled service translates the selection; results show in this order."
+        description="Every enabled service translates a selection, in this order. Your messages use the first one that works."
         control={
           <Menu>
             <MenuTrigger disabled={!canEdit} render={<Button size="sm" variant="outline" />}>

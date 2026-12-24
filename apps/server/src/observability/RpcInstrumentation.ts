@@ -335,6 +335,7 @@ const RPC_AGGREGATES = {
   [WS_METHODS.botsImportSources]: "bots",
   [WS_METHODS.botsImportFromApp]: "bots",
   [WS_METHODS.translationTranslate]: "translation",
+  [WS_METHODS.translationMessage]: "translation",
 } as const satisfies Readonly<Record<WsRpcMethod, string>>;
 
 /** Every RPC method name. A method tag outside this set is not a name from the code. */

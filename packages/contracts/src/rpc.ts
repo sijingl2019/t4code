@@ -564,7 +564,13 @@ import {
   BotSuggestionActInput,
   BotSuggestionsListInput,
 } from "./bots.ts";
-import { TranslateInput, TranslateResult, TranslationError } from "./translation.ts";
+import {
+  MessageTranslation,
+  MessageTranslationInput,
+  TranslateInput,
+  TranslateResult,
+  TranslationError,
+} from "./translation.ts";
 import {
   ProjectCloneActionInput,
   ProjectCloneActionResult,
@@ -895,6 +901,7 @@ export const WS_METHODS = {
   botsImportSources: "bots.importSources",
   botsImportFromApp: "bots.importFromApp",
   translationTranslate: "translation.translate",
+  translationMessage: "translation.message",
   projectCloneStart: "projectClone.start",
   projectCloneCancel: "projectClone.cancel",
   projectCloneRetry: "projectClone.retry",
@@ -1941,6 +1948,12 @@ const WsMemoryGetStatsRpc = Rpc.make(WS_METHODS.memoryGetStats, {
 const WsTranslationTranslateRpc = Rpc.make(WS_METHODS.translationTranslate, {
   payload: TranslateInput,
   success: TranslateResult,
+  error: Schema.Union([TranslationError, EnvironmentAuthorizationError]),
+});
+
+const WsTranslationMessageRpc = Rpc.make(WS_METHODS.translationMessage, {
+  payload: MessageTranslationInput,
+  success: Schema.NullOr(MessageTranslation),
   error: Schema.Union([TranslationError, EnvironmentAuthorizationError]),
 });
 
@@ -3304,6 +3317,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsBotsImportSourcesRpc,
   WsBotsImportFromAppRpc,
   WsTranslationTranslateRpc,
+  WsTranslationMessageRpc,
   WsProjectCloneStartRpc,
   WsProjectCloneCancelRpc,
   WsProjectCloneRetryRpc,

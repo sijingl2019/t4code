@@ -215,6 +215,15 @@ Features:
   `packages/contracts/src/translation.ts`, logic in `apps/server/src/translation/translate.ts`, API keys as
   secrets `translation-<id>-apiKey` (`settingsSecrets.ts`), UI `settings/TranslationSettings.tsx` mounted after
   Global memory in `ProviderSettingsPanel.tsx`. Wiring follows the `memory.*` RPC lines in the same files.
+- Input translation: with `translation.autoTranslateInput` (or the composer's own switch, kept per chat in
+  `localStorage`, `apps/web/src/lib/autoTranslate.ts`) a sent message carries `context.translate` (`composerContext.ts`).
+  The stored message keeps the user's words; `makeMessageProjector` (`bots/botMentions.ts`) hands the agent the English
+  from `apps/server/src/translation/messageTranslation.ts` at turn start / steer: code, links, mentions and chips go
+  through as `[[n]]` placeholders, the first enabled service that works wins, and any failure sends the original. Results
+  live in the self-created `t4_message_translations` table, read by `translation.message` for the button beside the
+  message's copy button. Slash commands, English text and answers to agent questions are sent as written. UI in
+  `chat/InputTranslation.tsx`; lines marked `t4code` in `ChatComposer.tsx`, `TimelineUserMessageRow.tsx`,
+  `useComposerSend.ts`, `useQueuedRunEdit.ts`.
 - Terminal sidebar (`ThreadTerminalDrawer.tsx`): wider (`w-48`, upstream `w-36`) and each group's terminals hang
   off the group header with tree elbow lines (`TerminalSidebarGroup`, marked `t4code`). Split panes are
   flex children with draggable dividers, each kept at least 160px (`TerminalSplitPanes`, marked `t4code`;

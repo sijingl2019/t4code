@@ -72,6 +72,7 @@ import {
 } from "./SnapShotAttachmentDetails";
 import { GuestMessageName, guestBubbleClassName } from "./guestMessageStyle";
 import { MessageCopyButton } from "./MessageCopyButton";
+import { MessageTranslationButton } from "./InputTranslation"; // t4code
 import { promptLinkFor } from "../promptLinks/copyPromptLink";
 import { PierreEntryIcon } from "./PierreEntryIcon";
 import { formatBytes } from "../../lib/formatBytes";
@@ -1126,6 +1127,13 @@ function UserTimelineRow({
             label={gt`Copy prompt link`}
             icon={LinkIcon}
             variant="ghost"
+          />
+        )}
+        {/* t4code */}
+        {row.message.context?.translate === true && (
+          <MessageTranslationButton
+            environmentId={ctx.activeThreadEnvironmentId}
+            messageId={row.message.id}
           />
         )}
       </div>

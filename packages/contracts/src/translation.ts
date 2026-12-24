@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
-import { TrimmedNonEmptyString, TrimmedString } from "./baseSchemas.ts";
+import { MessageId, TrimmedNonEmptyString, TrimmedString } from "./baseSchemas.ts";
 import { SettingsSecretValue } from "./settingsSecretValue.ts";
 
 export const TRANSLATION_LANGUAGES = {
@@ -99,6 +99,8 @@ export const TranslationSettings = Schema.Struct({
   splitCamelCase: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   splitPascalCase: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   splitKebabCase: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  /** The composer's default: send messages to the agent in English. */
+  autoTranslateInput: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   services: Schema.Array(TranslationService).pipe(Schema.withDecodingDefault(Effect.succeed([]))),
 });
 export type TranslationSettings = typeof TranslationSettings.Type;
@@ -111,6 +113,7 @@ export const TranslationSettingsPatch = Schema.Struct({
   splitCamelCase: Schema.optionalKey(Schema.Boolean),
   splitPascalCase: Schema.optionalKey(Schema.Boolean),
   splitKebabCase: Schema.optionalKey(Schema.Boolean),
+  autoTranslateInput: Schema.optionalKey(Schema.Boolean),
   services: Schema.optionalKey(Schema.Array(TranslationService)),
 });
 
@@ -135,6 +138,16 @@ export const TranslateResult = Schema.Struct({
   results: Schema.Array(TranslateServiceResult),
 });
 export type TranslateResult = typeof TranslateResult.Type;
+
+export const MessageTranslationInput = Schema.Struct({ messageId: MessageId });
+
+/** What the agent got for a message sent with `context.translate`; no text means the original. */
+export const MessageTranslation = Schema.Struct({
+  text: Schema.NullOr(Schema.String),
+  service: Schema.NullOr(Schema.String),
+  error: Schema.NullOr(Schema.String),
+});
+export type MessageTranslation = typeof MessageTranslation.Type;
 
 export class TranslationError extends Schema.TaggedError<TranslationError>()("TranslationError", {
   detail: Schema.String,

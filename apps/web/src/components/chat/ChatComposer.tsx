@@ -290,6 +290,7 @@ import {
   type ComposerStopHandle,
 } from "./ComposerPrimaryActions";
 import { ComposerFooterPrimaryActions } from "./ComposerFooterControls";
+import { ComposerTranslateToggle } from "./InputTranslation"; // t4code
 import { FileLinkOpenerContext } from "../files/fileLinkOpener";
 import { openFileLinkFromChat } from "../files/FilePreviewDialog";
 import { ComposerPendingUserInputPanel } from "./ComposerPendingUserInputPanel";
@@ -3430,6 +3431,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       : expandedControlsIconOnlyBlockCount;
   const composerControls = (
     <RuntimeModeLimitsTargetContext value={runtimeModeLimitsFor}>
+      {/* t4code */}
+      <ComposerTranslateToggle
+        environmentId={environmentId}
+        threadId={activeThreadId}
+        size={composerControlsCollapsed ? "xs" : "sm"}
+      />
       <ComposerControlsBar
         environmentId={environmentId}
         workspaceCwd={gitCwd}
