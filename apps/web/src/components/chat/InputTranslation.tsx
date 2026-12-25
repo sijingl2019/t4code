@@ -10,6 +10,7 @@ import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
+import { Switch } from "../ui/switch";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { ComposerControl, ComposerControlIcon, type ComposerControlSize } from "./ComposerControl";
 import { MessageCopyButton } from "./MessageCopyButton";
@@ -27,20 +28,17 @@ export function ComposerTranslateToggle(props: {
     <Tooltip>
       <TooltipTrigger
         render={
-          <ComposerControl
-            size={size}
-            aria-label="Translate to English before sending to the agent"
-            aria-pressed={on}
-            onClick={() => setAutoTranslate(environmentId, threadId, !on)}
-          />
+          <ComposerControl size={size} render={<label />}>
+            <ComposerControlIcon icon={LanguagesIcon} size={size} />
+            <Switch
+              size="sm"
+              aria-label="Translate to English before sending to the agent"
+              checked={on}
+              onCheckedChange={(next) => setAutoTranslate(environmentId, threadId, next)}
+            />
+          </ComposerControl>
         }
-      >
-        <ComposerControlIcon
-          icon={LanguagesIcon}
-          size={size}
-          className={on ? "text-primary" : undefined}
-        />
-      </TooltipTrigger>
+      />
       <TooltipPopup side="top">
         {on
           ? "Auto-translate is on: the agent gets your message in English"

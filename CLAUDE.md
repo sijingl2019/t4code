@@ -363,6 +363,8 @@ Features:
 - Side chat shortcut: command `chat.sideChat`, default `mod+alt+c`, rebindable in Keybindings settings (contracts and
   shared `keybindings.ts`, label in `KeybindingsSettings.logic.ts`, `useChatShortcuts.ts`, `ChatView.tsx`; lines
   marked `t4code`).
+- Composer height follows its width: from 56rem wide (Chat width Wide / Full on a large window) an empty composer is four
+  lines tall instead of two (editor `className` in `ChatComposer.tsx`, marked `t4code`).
 - Terminal font picker: already upstream (`TypographySettings.tsx`, `FontFamilyPicker.tsx`).
 
 ## Desktop dev
