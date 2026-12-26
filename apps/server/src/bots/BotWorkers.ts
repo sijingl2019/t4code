@@ -3,7 +3,8 @@
  * chats started or messaged, kept on the bot's settings record so the sidebar shows them under that
  * chat without a query of its own.
  */
-import { botForProject, type Bot, type OrchestrationV2DomainEvent } from "@t3tools/contracts";
+import { botForProject, type Bot } from "@t3tools/contracts/bots";
+import { type OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

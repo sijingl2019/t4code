@@ -1,6 +1,7 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   botLookAround,
   botTidyUp,
@@ -9,8 +10,7 @@ import {
   type BotItem,
   type BotSuggestion,
   type BotUpdateInput,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/bots";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 

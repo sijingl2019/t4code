@@ -1,4 +1,4 @@
-import type { OrchestrationV2RunStatus } from "@t3tools/contracts";
+import type { OrchestrationV2RunStatus } from "@t3tools/contracts/orchestrationV2";
 
 /** Run end states that count as a turn worth remembering. */
 export const COUNTED_RUN_STATUSES: ReadonlySet<OrchestrationV2RunStatus> = new Set([

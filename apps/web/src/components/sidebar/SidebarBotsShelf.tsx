@@ -10,7 +10,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { DEFAULT_BOT_AVATAR, type Bot } from "@t3tools/contracts";
+import { DEFAULT_BOT_AVATAR, type Bot } from "@t3tools/contracts/bots";
 import * as Schema from "effect/Schema";
 import { useRef, useState } from "react";
 

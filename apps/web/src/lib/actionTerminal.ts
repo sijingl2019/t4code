@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
 // t4code: persisted like the drawer's tabs, so a rerun after a reload still finds its terminal.
 const STORAGE_KEY = "t4code:action-terminals:v1";

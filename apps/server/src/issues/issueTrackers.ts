@@ -3,11 +3,11 @@
  * tracker means a new `IssueTrackerClient` subclass plus one entry here.
  */
 import {
-  settingsSecretLiteral,
   type IssueStatusFilter,
   type OnesIssueTrackerConnection,
   type OnesIssueTrackerKind,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
+import { settingsSecretLiteral } from "@t3tools/contracts/settingsSecretValue";
 
 import type { IssueTrackerClient } from "./IssueTrackerClient.ts";
 import { OnesClient } from "./OnesClient.ts";

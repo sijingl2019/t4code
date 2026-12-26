@@ -1,4 +1,5 @@
-import { DEFAULT_UNIFIED_SETTINGS, EDITORS } from "@t3tools/contracts";
+import { EDITORS } from "@t3tools/contracts/editor";
+import { DEFAULT_UNIFIED_SETTINGS } from "@t3tools/contracts/settings";
 import { useGT } from "gt-react";
 
 import { editorLabelForPlatform } from "../../editorLabels";

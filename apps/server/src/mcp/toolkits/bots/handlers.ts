@@ -1,10 +1,6 @@
-import {
-  botForProject,
-  OrchestratorMcpFailure,
-  type BotError,
-  type IssueTrackerError,
-  type BotItemLink,
-} from "@t3tools/contracts";
+import { botForProject, type BotError, type BotItemLink } from "@t3tools/contracts/bots";
+import { type IssueTrackerError } from "@t3tools/contracts/issues";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import * as Effect from "effect/Effect";
 
 import * as BotItemService from "../../../bots/BotItemService.ts";

@@ -1,4 +1,5 @@
-import type { MemoryObservation, ProjectId } from "@t3tools/contracts";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { MemoryObservation } from "@t3tools/contracts/memory";
 import * as Effect from "effect/Effect";
 
 import * as MemoryService from "../../../memory/MemoryService.ts";

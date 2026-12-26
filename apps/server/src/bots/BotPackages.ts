@@ -16,8 +16,8 @@ import {
   type BotFromTemplateInput,
   type BotImportSource,
   type BotTemplate,
-  type ModelSelection,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/bots";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

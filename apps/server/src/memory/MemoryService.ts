@@ -1,15 +1,15 @@
+import { type ProjectId, type RunId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   type GlobalMemorySettings,
   type MemoryObservation,
   type MemoryStats,
   type MemoryStoreError,
-  type ModelSelection,
+} from "@t3tools/contracts/memory";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import {
   type OrchestrationV2DomainEvent,
   type OrchestrationV2RunStatus,
-  type ProjectId,
-  type RunId,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

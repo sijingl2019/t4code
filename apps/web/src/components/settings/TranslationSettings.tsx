@@ -1,17 +1,17 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { useAtomValue } from "@effect/atom-react";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   DEFAULT_TRANSLATION_PROMPTS,
   TRANSLATION_LANGUAGES,
   TranslationLanguage,
   TranslationReasoningEffort,
-  type EnvironmentId,
   type TranslationPrompt,
   type TranslationService,
   type TranslationServiceKind,
   type TranslationSettings as TranslationSettingsValue,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/translation";
 import { ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 

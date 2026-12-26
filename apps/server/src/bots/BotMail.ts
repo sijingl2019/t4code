@@ -2,7 +2,8 @@
  * Mail between bots (Orca's `orchestration send --to bot:<name>`): a handoff, a question, its answer,
  * or a status, queued into the target bot's Home Chat, a new chat, or the chat that owns an item.
  */
-import { BotError, CommandId, MessageId, ThreadId, type Bot } from "@t3tools/contracts";
+import { CommandId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { BotError, type Bot } from "@t3tools/contracts/bots";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

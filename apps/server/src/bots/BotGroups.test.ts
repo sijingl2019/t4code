@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import { mentionedBotIds, type BotGroup } from "@t3tools/contracts";
+import { mentionedBotIds, type BotGroup } from "@t3tools/contracts/bots";
 
 import { groupMessageId, ownerPostRecipients, parseGroupMessageId } from "./BotGroups.ts";
 import { botMailText, soulDescription } from "./BotMail.ts";

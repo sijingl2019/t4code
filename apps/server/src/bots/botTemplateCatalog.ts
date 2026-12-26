@@ -1,6 +1,6 @@
 // Generated from Orca's bot template catalog (MIT, Lovecast Inc.): src/shared/bots/bot-template-catalog/
 // and src/main/bots/bot-template-skills/. Regenerate rather than hand-edit.
-import type { BotTemplate } from "@t3tools/contracts";
+import type { BotTemplate } from "@t3tools/contracts/bots";
 
 export const BOT_TEMPLATES: ReadonlyArray<BotTemplate> = [
   {

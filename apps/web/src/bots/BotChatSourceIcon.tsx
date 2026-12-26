@@ -1,4 +1,5 @@
-import type { Bot, EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { Bot } from "@t3tools/contracts/bots";
 import { HouseIcon, MessageCircleIcon, RadarIcon, UsersIcon } from "lucide-react";
 
 import { useServerConfigs } from "~/state/entities";

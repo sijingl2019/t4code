@@ -1,5 +1,6 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
-import type { EnvironmentId, OnesIssueTrackerConnection } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { OnesIssueTrackerConnection } from "@t3tools/contracts/settings";
 import { ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 

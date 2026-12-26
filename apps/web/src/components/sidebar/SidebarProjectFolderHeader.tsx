@@ -2,7 +2,8 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
-import type { ContextMenuSource, EnvironmentId, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ContextMenuSource } from "@t3tools/contracts/ipc";
 import { LinkIcon, PinIcon, PlusIcon, TicketIcon } from "lucide-react";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { memo, useState } from "react";
@@ -24,7 +25,7 @@ import { RefreshIcon } from "../ui/refresh-icon";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { OnesIssuePickerDialog, useHasIssueBinding } from "./OnesIssuePickerDialog";
 import { ProjectFolderMenu } from "./ProjectFolderMenu";
-import { botForProject } from "@t3tools/contracts"; // t4code
+import { botForProject } from "@t3tools/contracts/bots"; // t4code
 import { BotNeedsYouBadge, BotPageButton } from "./SidebarBotsShelf"; // t4code
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 

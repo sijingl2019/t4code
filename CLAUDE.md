@@ -33,9 +33,11 @@ Rules that keep merges cheap (follow them for every t4code change):
    `packages/contracts/src/issues.ts`). Upstream never touches them, so they never conflict.
 2. **Edits to upstream files stay small and additive**: add a field, a list entry, or a handler line
    next to the existing ones. Do not reformat, rename, or move upstream code.
-3. **Do not rename `@t3tools/*` packages** or other upstream identifiers; only app identity strings
+3. **`@t3tools/contracts` has no root export**: import `@t3tools/contracts/<module>`, and list each new t4code
+   contracts module (`bots`, `issues`, `memory`, `translation`) in `packages/contracts/package.json` `exports`.
+4. **Do not rename `@t3tools/*` packages** or other upstream identifiers; only app identity strings
    were changed (see below).
-4. When resolving a conflict, take upstream's version and re-apply the t4code addition on top.
+5. When resolving a conflict, take upstream's version and re-apply the t4code addition on top.
    After the merge, check the "Upstream files t4code touches" list below still holds.
 
 Install note: npmmirror lags npm for some pre-release versions t3code pins, which fails pnpm's
@@ -149,15 +151,15 @@ Features:
   them, which upstream lets reorder the projects.
 - A closed sidebar section (Bots, Projects, Archived) still shows the open thread under its project, even when
   that folder is collapsed (`openThreadFolders` in `Sidebar.tsx`); clicking that folder opens the section.
-- Tray icon (Windows/Linux) with Show App / Settings / Quit; closing the main window hides it to the
-  tray instead of quitting: `apps/desktop/src/window/DesktopTray.ts`, created in
-  `DesktopApplicationMenu.ts` `configure`, hide-on-close in `DesktopWindow.ts`'s `close` handler.
+- Tray icon (Windows/Linux): upstream's (`apps/desktop/src/window/DesktopTray.ts`, client setting
+  `keepRunningInTray`, toggled in Labs settings). t4code adds a "Settings" menu entry there and turns the setting
+  on by default, also with no stored client settings (`settings.ts`, lines marked `t4code`).
 - Global memory (off by default): server setting `globalMemory`; `apps/server/src/memory/` listens to
   `run.updated`, summarizes a thread every N turns or M minutes (first wins) through
   `generateTranscriptionPostProcessing`, and stores memories in self-created `t4_memory_*` tables in
   `statev2.sqlite` (deliberately outside `persistence/Migrations`, so upstream migration numbers never
   collide). MCP tools `t4_memory_search` / `t4_memory_recent` in `apps/server/src/mcp/toolkits/memory/`.
-  Upstream files touched: `packages/contracts/src/{settings,rpc,clientRpcPermissions,index}.ts`,
+  Upstream files touched: `packages/contracts/src/{settings,rpc,clientRpcPermissions}.ts`, `packages/contracts/package.json`,
   `apps/server/src/{ws,ws.test}.ts`, `auth/RpcAuthorization.ts`, `observability/RpcInstrumentation.ts`,
   `orchestration-v2/runtimeLayer.ts`, `mcp/McpHttpServer.ts`, `mcp/toolkits/toolSearch/tools.ts`
   (one phrase), `provider/AgentContextBudget.test.ts`, `provider/agentContextBudget.json` (on conflict

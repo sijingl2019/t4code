@@ -4,12 +4,8 @@
  * (one login in flight, re-login once on 401), timed JSON requests, and attachment downloads.
  * Subclasses supply authentication and the tracker's own project/issue endpoints.
  */
-import type {
-  Issue,
-  IssueStatusFilter,
-  IssueTrackerProject,
-  IssueTrackerStatus,
-} from "@t3tools/contracts";
+import type { Issue, IssueTrackerProject, IssueTrackerStatus } from "@t3tools/contracts/issues";
+import type { IssueStatusFilter } from "@t3tools/contracts/settings";
 
 export class IssueTrackerClientError extends Error {
   readonly status: number | undefined;

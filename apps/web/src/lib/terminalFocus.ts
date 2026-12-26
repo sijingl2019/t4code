@@ -1,5 +1,5 @@
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
 import { selectThreadRightPanelState, useRightPanelStore } from "../rightPanelStore";
 import { readDrawerTerminalRef } from "./projectTerminal"; // t4code
@@ -129,7 +129,7 @@ export function focusPanelTerminalAfterClose(
 /**
  * Focuses a terminal from a handler that may also navigate to its thread (a
  * sidebar terminal reveal). When it does, that thread's entry keeps this request
- * instead of focusing the drawer.
+ * instead of restoring focus.
  */
 export function focusTerminalOnNavigation(threadRef: ScopedThreadRef, terminalId: string): void {
   const threadKey = scopedThreadKey(threadRef);
@@ -244,13 +244,6 @@ export function restoreFocusOnThreadEnter(
           activeSurface.terminalIds.includes(previous.terminalId)))
     ) {
       focusTerminal(previous.threadRef, previous.terminalId);
-    } else if (
-      drawer.terminalOpen &&
-      drawer.activeTerminalId &&
-      // t4code: switching chats under the project's open drawer starts in the composer.
-      (sameThread || drawerKey === threadKey)
-    ) {
-      focusTerminal(drawerRef, drawer.activeTerminalId);
     } else content.focusComposer();
   };
   if (requestedByHandler) remember();

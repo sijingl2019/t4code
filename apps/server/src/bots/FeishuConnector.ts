@@ -8,14 +8,9 @@ import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 
 import * as Lark from "@larksuiteoapi/node-sdk";
-import {
-  BotError,
-  CommandId,
-  MessageId,
-  ThreadId,
-  type Bot,
-  type OrchestrationV2DomainEvent,
-} from "@t3tools/contracts";
+import { CommandId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { BotError, type Bot } from "@t3tools/contracts/bots";
+import { type OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

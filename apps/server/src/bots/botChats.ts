@@ -1,13 +1,11 @@
+import { CommandId, MessageId } from "@t3tools/contracts/baseSchemas";
+import { BotError, type Bot } from "@t3tools/contracts/bots";
+import { type OrchestrationV2Actor } from "@t3tools/contracts/orchestrationV2";
 import {
-  BotError,
-  CommandId,
   DEFAULT_PROVIDER_INTERACTION_MODE,
-  MessageId,
-  type Bot,
-  type OrchestrationV2Actor,
   type ProviderInteractionMode,
   type RuntimeMode,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerPolicy";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

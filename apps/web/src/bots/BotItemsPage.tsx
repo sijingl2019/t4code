@@ -1,14 +1,13 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { ThreadId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   BOT_ITEM_STATUSES,
-  ThreadId,
   type BotItem,
   type BotItemDetails,
   type BotItemStatus,
   type BotSuggestion,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/bots";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { ArrowLeftIcon, LightbulbIcon, MessageSquareIcon, RefreshCwIcon } from "lucide-react";
 import { useEffect, useState } from "react";

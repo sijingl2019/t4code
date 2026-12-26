@@ -9,7 +9,7 @@ import {
   type TranslationLanguage,
   type TranslationService,
   type TranslationSettings,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/translation";
 import { collectComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { collectComposerInlineTokens } from "@t3tools/shared/composerInlineTokens";
 import * as DateTime from "effect/DateTime";

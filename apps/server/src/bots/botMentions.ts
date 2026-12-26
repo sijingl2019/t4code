@@ -5,13 +5,10 @@
  */
 import * as NodePath from "node:path";
 
-import {
-  botForProject,
-  type Bot,
-  type ComposerContextRecord,
-  type OrchestrationV2ThreadShell,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { botForProject, type Bot } from "@t3tools/contracts/bots";
+import { type ComposerContextRecord } from "@t3tools/contracts/composerContext";
+import { type OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
 import { projectComposerContextForProvider } from "@t3tools/shared/composerContextReferences";
 import { collectComposerInlineTokens } from "@t3tools/shared/composerInlineTokens";
 import * as Effect from "effect/Effect";

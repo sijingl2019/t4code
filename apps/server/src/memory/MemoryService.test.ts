@@ -1,15 +1,13 @@
 import { describe, expect, it } from "@effect/vitest";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
+import { ProjectId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type GlobalMemorySettings } from "@t3tools/contracts/memory";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
 import {
-  type GlobalMemorySettings,
-  type ModelSelection,
   type OrchestrationV2DomainEvent,
   type OrchestrationV2RunStatus,
-  ProjectId,
-  ProviderInstanceId,
-  RunId,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

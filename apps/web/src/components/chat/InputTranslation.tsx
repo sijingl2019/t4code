@@ -1,6 +1,7 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, MessageId, MessageTranslation, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { MessageTranslation } from "@t3tools/contracts/translation";
 import { LanguagesIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 

@@ -1,10 +1,6 @@
-import {
-  DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
-  IsoDateTime,
-  ProjectId,
-  type Bot,
-} from "@t3tools/contracts";
+import { EnvironmentId, IsoDateTime, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { type Bot } from "@t3tools/contracts/bots";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 

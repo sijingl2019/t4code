@@ -1,5 +1,6 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
-import type { BotFeishu, BotFeishuConnectResult, EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { BotFeishu, BotFeishuConnectResult } from "@t3tools/contracts/bots";
 import { useState } from "react";
 
 import { Button } from "~/components/ui/button";

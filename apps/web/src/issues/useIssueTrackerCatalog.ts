@@ -3,14 +3,14 @@ import {
   type AtomCommandResult,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type IssueTrackerCatalog } from "@t3tools/contracts/issues";
 import {
   issueTrackersOf,
-  type EnvironmentId,
-  type IssueTrackerCatalog,
   type OnesIssueTrackerConnection,
   type OnesIssueTrackerKind,
   type ServerSettings,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
 import { useEffect, useState } from "react";
 
 import { serverEnvironment } from "../state/server";

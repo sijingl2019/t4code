@@ -1,12 +1,8 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import type {
-  BotCreateResult,
-  BotImportSource,
-  BotTemplate,
-  EnvironmentId,
-  ModelSelection,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { BotCreateResult, BotImportSource, BotTemplate } from "@t3tools/contracts/bots";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { BotAgentPicker } from "./BotAgentPicker";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";

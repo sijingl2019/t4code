@@ -1,12 +1,9 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
-import type {
-  EnvironmentId,
-  OrchestrationMessageContext,
-  ThreadId,
-  TranslationSettings,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
+import type { TranslationSettings } from "@t3tools/contracts/translation";
 import { create } from "zustand";
 
 import { appAtomRegistry } from "../rpc/atomRegistry";

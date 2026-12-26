@@ -2,25 +2,22 @@
  * Bots (ported from Orca): each bot is a home folder under `<baseDir>/bots` registered as a T4
  * project, so its chats are that project's threads and its agent loads the home's AGENTS.md.
  */
+import { type McpServerName, type McpServerTransport } from "@t3tools/contracts/agentTools";
+import { CommandId, MessageId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   BotError,
-  CommandId,
   DEFAULT_BOT_AVATAR,
-  DEFAULT_PROVIDER_INTERACTION_MODE,
-  MessageId,
   newBotName,
-  ProjectId,
   type Bot,
   type BotCreateInput,
   type BotCreateResult,
   type BotDetails,
   type BotTool,
   type BotToolSetInput,
-  type McpServerName,
-  type McpServerTransport,
-  type ServerSettings,
   type BotUpdateInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/bots";
+import { DEFAULT_PROVIDER_INTERACTION_MODE } from "@t3tools/contracts/providerPolicy";
+import { type ServerSettings } from "@t3tools/contracts/settings";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";

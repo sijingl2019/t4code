@@ -3,7 +3,7 @@
  * The thread is recognised by its first message, which the issue picker and auto-dev both write
  * with `buildIssuePrompt` (`[ONES-123] <title>` first, then a `## 问题描述` section).
  */
-import type { ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { issueCommitMessage, parseIssuePrompt } from "@t3tools/shared/issueCommitMessage";
 import * as Effect from "effect/Effect";
 

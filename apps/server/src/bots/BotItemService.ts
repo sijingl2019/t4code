@@ -3,19 +3,17 @@
  * them. Self-created `t4_bot_*` tables in statev2.sqlite, outside `persistence/Migrations`, so upstream
  * migration numbers never collide. The owner's comments and status changes are mailed to the item's chat.
  */
+import { CommandId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   BotError,
-  CommandId,
   isOpenBotItemStatus,
-  MessageId,
-  ThreadId,
   BotItemAsk,
   BotItemLink,
   type BotItem,
   type BotItemDetails,
   type BotItemEvent,
   type BotItemStatus,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/bots";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

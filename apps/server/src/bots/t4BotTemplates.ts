@@ -1,5 +1,5 @@
 // T4 Code's own bot templates, kept apart from Orca's generated catalog (botTemplateCatalog.ts).
-import type { BotTemplate } from "@t3tools/contracts";
+import type { BotTemplate } from "@t3tools/contracts/bots";
 
 export const T4_BOT_TEMPLATES: ReadonlyArray<BotTemplate> = [
   {

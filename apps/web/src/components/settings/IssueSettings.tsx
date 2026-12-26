@@ -1,15 +1,15 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
 import { useAtomValue } from "@effect/atom-react";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type IssueTrackerStatus } from "@t3tools/contracts/issues";
 import {
   issueTrackersOf,
   OnesIssueTrackerKind,
-  type EnvironmentId,
   type IssueProjectBinding,
   type IssueStatusFilter,
   type OnesIssueTrackerConnection,
-  type IssueTrackerStatus,
   type ServerSettingsPatch,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
 import { ChevronDownIcon, PlusIcon, RefreshCwIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 

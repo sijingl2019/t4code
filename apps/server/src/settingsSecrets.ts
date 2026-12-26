@@ -1,25 +1,30 @@
+import { EasDeviceHostConfig, SimlockDeviceHostConfig } from "@t3tools/contracts/device";
+import type {
+  ProviderInstanceConfig,
+  ProviderInstanceId,
+} from "@t3tools/contracts/providerInstance";
 import {
   AntigravitySettings,
-  BotFeishu,
   ClaudeSettings,
   CloudSpeechCredentials,
-  OnesSettings,
   CodexSettings,
-  EasDeviceHostConfig,
-  type OnesIssueTrackerConnection,
-  LEGACY_ISSUE_TRACKER_ID,
-  type ProviderInstanceConfig,
-  type ProviderInstanceId,
-  type ServerSettings,
-  type SettingsSecretValue,
-  SimlockDeviceHostConfig,
   TextGeneratorConfig,
-  TranslationService,
   UsageLimitSourceConfig,
-  type UsageLimitSourceId,
-  isSecretReference,
   secretSettingsFields,
-} from "@t3tools/contracts";
+  type ServerSettings,
+} from "@t3tools/contracts/settings";
+import { BotFeishu } from "@t3tools/contracts/bots";
+import {
+  LEGACY_ISSUE_TRACKER_ID,
+  OnesSettings,
+  type OnesIssueTrackerConnection,
+} from "@t3tools/contracts/settings";
+import { TranslationService } from "@t3tools/contracts/translation";
+import {
+  type SettingsSecretValue,
+  isSecretReference,
+} from "@t3tools/contracts/settingsSecretValue";
+import type { UsageLimitSourceId } from "@t3tools/contracts/usageLimitSourceId";
 import * as Predicate from "effect/Predicate";
 import { acpRegistryClient } from "@t3tools/provider-acp-registry/client";
 import { cursorClient } from "@t3tools/provider-cursor/client";

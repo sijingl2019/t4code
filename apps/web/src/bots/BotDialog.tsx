@@ -1,6 +1,8 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { DEFAULT_BOT_AVATAR, type EnvironmentId, type ModelSelection } from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { DEFAULT_BOT_AVATAR } from "@t3tools/contracts/bots";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 

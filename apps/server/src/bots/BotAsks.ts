@@ -3,15 +3,12 @@
  * the final message of the run that answers it is sent back into the asking chat. The asker ends its
  * turn instead of waiting, and never has to read the other chat's history.
  */
+import { CommandId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { BotError, type Bot } from "@t3tools/contracts/bots";
 import {
-  BotError,
-  CommandId,
-  MessageId,
-  ThreadId,
-  type Bot,
   type OrchestrationV2DomainEvent,
   type OrchestrationV2ThreadShell,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

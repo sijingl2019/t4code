@@ -3,19 +3,17 @@
  * what it can and leaves Suggestions for its owner, and overnight it tidies its MEMORY.md. Both run in
  * one Upkeep chat per bot, each in a fresh session.
  */
+import { CommandId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   BotError,
   botLookAround,
   botTidyUp,
-  CommandId,
   LOOK_AROUND_EVERY,
-  MessageId,
-  ThreadId,
   type Bot,
   type BotLookAround,
   type BotSuggestion,
   type BotTidyUp,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/bots";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

@@ -1,9 +1,6 @@
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import {
-  TRANSLATION_LANGUAGES,
-  type EnvironmentId,
-  type TranslateResult,
-} from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { TRANSLATION_LANGUAGES, type TranslateResult } from "@t3tools/contracts/translation";
 import { useGT } from "gt-react";
 import { CopyIcon, LanguagesIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";

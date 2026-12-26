@@ -1,6 +1,6 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { isOlderSettledThreadShell } from "@t3tools/contracts";
-import type { EnvironmentId } from "@t3tools/contracts";
+import { isOlderSettledThreadShell } from "@t3tools/contracts/orchestrationV2";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 import { olderSettledThreads } from "./threads";
 

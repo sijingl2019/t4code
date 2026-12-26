@@ -6,7 +6,7 @@ import {
   MIN_GLOBAL_MEMORY_EVERY_MINUTES,
   MIN_GLOBAL_MEMORY_EVERY_TURNS,
   type GlobalMemorySettings as GlobalMemorySettingsValue,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/memory";
 import { createModelSelection } from "@t3tools/shared/model";
 import { useEffect, useState } from "react";
 
@@ -168,7 +168,11 @@ function MemoryModelRow() {
     selection.model,
   );
   const instanceEntry = instanceEntries.find((entry) => entry.instanceId === selection.instanceId);
-  const modelDisabledReason = useScopedModelDisabledReason(settings, instanceEntries);
+  const modelDisabledReason = useScopedModelDisabledReason(
+    "textGenerationModelSelection",
+    settings,
+    instanceEntries,
+  );
   const setModel = (next: ReturnType<typeof createModelSelection> | null) => {
     const reason = next === null ? null : modelDisabledReason(next.instanceId, next.model);
     if (reason) {

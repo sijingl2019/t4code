@@ -1,9 +1,7 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { planProjectRemoval } from "@t3tools/client-runtime/state/projects";
-import { mapAtomCommandResult, settlePromise } from "@t3tools/client-runtime/state/runtime";
-import type { ProjectIconOverride } from "@t3tools/contracts";
-import { useMessages } from "gt-react";
+import { settlePromise } from "@t3tools/client-runtime/state/runtime";
+import type { ProjectIconOverride } from "@t3tools/contracts/project";
 import {
   ArchiveIcon,
   ArchiveRestoreIcon,
@@ -16,15 +14,11 @@ import {
   XIcon,
 } from "lucide-react";
 import { useLocation, useNavigate } from "@tanstack/react-router"; // t4code
+import { useRemoveProjectMembers } from "../../hooks/useRemoveProjectMembers";
 import { lazy, Suspense, useState } from "react";
 
 import { useComposerDraftStore } from "../../composerDraftStore";
-import {
-  checkProjectAccess,
-  reportProjectFailure,
-  useProjectGroupUpdate,
-  useProjectPin,
-} from "../../hooks/useProjectGroupUpdate";
+import { useProjectGroupUpdate, useProjectPin } from "../../hooks/useProjectGroupUpdate";
 import { editorLabelForPlatform } from "../../editorLabels";
 import { usePreferredEditor } from "../../editorPreferences";
 import {
@@ -46,11 +40,8 @@ import {
   waitForProjectRemoval,
 } from "../../state/entities";
 import { usePrimaryEnvironmentId } from "../../state/environments";
-import { projectEnvironment } from "../../state/projects";
 import { shellEnvironment } from "../../state/shell";
-import { readUnloadedThreadCount } from "../../state/olderSettledShelf";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { useOrchestrationCommand } from "../../state/use-orchestration-command";
 import { editorIconOptions } from "../editorIcons";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { Button } from "../ui/button";
@@ -66,7 +57,8 @@ import { Input } from "../ui/input";
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
 import { RefreshIcon } from "../ui/refresh-icon";
 import { useHasIssueBinding } from "./OnesIssuePickerDialog";
-import { botForProject, type EnvironmentId, type ProjectId } from "@t3tools/contracts"; // t4code
+import { type EnvironmentId, type ProjectId } from "@t3tools/contracts/baseSchemas";
+import { botForProject } from "@t3tools/contracts/bots"; // t4code
 
 const ProjectIconPickerDialog = lazy(() =>
   import("../settings/ProjectIconPickerDialog").then((module) => ({
@@ -296,44 +288,8 @@ function useRemoveBot(group: SidebarProjectSnapshot) {
 
 /** Same removal as Settings → Project → Danger, for the whole group. */
 function useRemoveProjectGroup(group: SidebarProjectSnapshot) {
-  const m = useMessages();
-  const threads = useQuietThreadShells();
-  const deleteProject = useOrchestrationCommand(projectEnvironment.delete, {
-    reportFailure: false,
-  });
-  return async () => {
-    const members = group.memberProjects;
-    if (checkProjectAccess(members, "Failed to remove project", m)) return;
-    const api = readLocalApi();
-    if (!api) return;
-    const { projectThreads, confirmationMessage } = planProjectRemoval({
-      members,
-      groupMemberCount: members.length,
-      hasOtherMembers: false,
-      displayName: group.displayName,
-      threads,
-      unloadedThreadCount: readUnloadedThreadCount(members, threads),
-    });
-    const confirmed = await settlePromise(() =>
-      api.dialogs.confirm(confirmationMessage, { variant: "destructive" }),
-    );
-    if (confirmed._tag === "Failure" || !confirmed.value) return;
-    for (const member of members) {
-      if (checkProjectAccess([member], "Failed to remove project", m)) return;
-      const result = mapAtomCommandResult(
-        await deleteProject({
-          environmentId: member.environmentId,
-          input: { projectId: member.id, force: true },
-        }),
-        () => undefined,
-      );
-      if (result._tag === "Failure") {
-        reportProjectFailure(`Failed to remove "${member.title}"`, result, m);
-        return;
-      }
-      await cleanupRemovedProjectDrafts(member.environmentId, member.id, projectThreads);
-    }
-  };
+  const removeMembers = useRemoveProjectMembers();
+  return () => removeMembers(group.memberProjects, group, group.memberProjects);
 }
 
 function EditProjectDialog({

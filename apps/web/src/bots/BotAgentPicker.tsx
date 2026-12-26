@@ -1,5 +1,6 @@
 /* oxlint-disable t3code/no-untranslated-copy -- t4code-only UI is not translated yet; keep the merge scoped. */
-import type { EnvironmentId, ModelSelection } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { useEffect } from "react";
 import { createModelSelection } from "@t3tools/shared/model";
 import { ProviderModelPicker } from "../components/chat/ProviderModelPicker";

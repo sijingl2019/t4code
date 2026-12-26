@@ -1,8 +1,6 @@
-import type {
-  EnvironmentId,
-  ExecutionEnvironmentPlatformOs,
-  ProjectScript,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ExecutionEnvironmentPlatformOs } from "@t3tools/contracts/environment";
+import type { ProjectScript } from "@t3tools/contracts/project";
 import { parse } from "jsonc-parser";
 import { useEffect, useEffectEvent } from "react";
 

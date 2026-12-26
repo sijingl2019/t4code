@@ -6,7 +6,7 @@
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 
-import type { Bot } from "@t3tools/contracts";
+import type { Bot } from "@t3tools/contracts/bots";
 
 /** A bot's final message ending with this has nothing worth reporting. */
 const BOT_QUIET_MARKER = "NO_REPLY";

@@ -1,5 +1,5 @@
+import { settingsSecretLiteral } from "@t3tools/contracts/settingsSecretValue";
 import {
-  settingsSecretLiteral,
   TRANSLATION_LANGUAGES,
   TranslationError,
   type TranslateInput,
@@ -8,7 +8,7 @@ import {
   type TranslationLanguage,
   type TranslationService,
   type TranslationSettings,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/translation";
 import * as Effect from "effect/Effect";
 
 import { SECRET_REDACTED } from "../settingsSecrets.ts";

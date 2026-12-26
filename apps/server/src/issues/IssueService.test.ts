@@ -1,11 +1,11 @@
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   autoDevProjectMatches,
   autoDevProjectName,
   hasAutoDevMarker,
-  ProjectId,
   stripAutoDevDirective,
   type Issue,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/issues";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

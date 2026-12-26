@@ -1,12 +1,7 @@
 import { RegistryProvider } from "@effect/atom-react";
-import { Atom } from "effect/reactivity";
-import {
-  DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
-  IsoDateTime,
-  ProjectId,
-  type ServerSettings,
-} from "@t3tools/contracts";
+import * as Atom from "effect/reactivity/Atom";
+import { EnvironmentId, IsoDateTime, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { DEFAULT_SERVER_SETTINGS, type ServerSettings } from "@t3tools/contracts/settings";
 import { GTProvider } from "gt-react";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";

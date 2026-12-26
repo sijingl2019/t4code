@@ -1,11 +1,10 @@
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   MemoryStoreError,
   type MemoryObservation,
   type MemoryObservationDraft,
   type MemoryObservationType,
-  ProjectId,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/memory";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

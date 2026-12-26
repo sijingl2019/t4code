@@ -1,9 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
-import {
-  AuthOrchestrationOperateScope,
-  type EditorId,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type EditorId } from "@t3tools/contracts/editor";
 import { mediaKindFromPath } from "@t3tools/shared/mediaPreview";
 
 import { documentChipKindForFileName } from "./pierre-icons";

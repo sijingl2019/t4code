@@ -3,7 +3,8 @@ import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
-import { ProjectId, type Bot } from "@t3tools/contracts";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
+import { type Bot } from "@t3tools/contracts/bots";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 
 import { botFolderSlug, reserveBotFolder, writeBotHome } from "./botHome.ts";

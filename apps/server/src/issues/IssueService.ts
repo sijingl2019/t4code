@@ -6,18 +6,13 @@
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 
+import { CommandId, MessageId, ProjectId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   autoDevProjectMatches,
   autoDevProjectName,
-  CommandId,
-  DEFAULT_PROVIDER_INTERACTION_MODE,
   hasAutoDevMarker,
-  issueTrackersOf,
   IssueTrackerError,
-  LEGACY_ISSUE_TRACKER_ID,
   stripAutoDevDirective,
-  MessageId,
-  ProjectId,
   type IssueAutoDevCandidate,
   type IssueAutoDevDispatch,
   type IssueBoard,
@@ -27,14 +22,18 @@ import {
   type IssueFile,
   type IssueGetResult,
   type IssueTrackerCatalog,
-  type OnesIssueTrackerConnection,
   type IssueTestConnectionResult,
   type IssueTrackerStatus,
-  type OrchestrationV2DomainEvent,
-  type Project,
+} from "@t3tools/contracts/issues";
+import { type OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
+import { type Project } from "@t3tools/contracts/project";
+import { DEFAULT_PROVIDER_INTERACTION_MODE } from "@t3tools/contracts/providerPolicy";
+import {
+  issueTrackersOf,
+  LEGACY_ISSUE_TRACKER_ID,
+  type OnesIssueTrackerConnection,
   type ServerSettings,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import * as Clock from "effect/Clock";

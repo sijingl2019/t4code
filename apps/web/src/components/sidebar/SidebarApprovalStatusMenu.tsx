@@ -4,14 +4,13 @@ import type {
   ChildThreadApproval,
   ThreadPendingApproval,
 } from "@t3tools/client-runtime/state/thread-requests";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { type EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
   type ProviderApprovalDecision,
   type ProviderApprovalOption,
-  type ScopedThreadRef,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerPolicy";
 import { ChevronDownIcon, TriangleAlertIcon } from "lucide-react";
 import { T, useGT, useMessages } from "gt-react";
 import { useState, type ReactNode } from "react";

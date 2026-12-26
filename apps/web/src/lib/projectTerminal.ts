@@ -1,12 +1,11 @@
 // t4code: one terminal drawer per project (a bot's home is a project), shared by all its chats.
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
+import { type ScopedProjectRef, type ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
   PROJECT_TERMINAL_THREAD_PREFIX,
-  ProjectId,
   projectTerminalThreadId,
-  type ScopedProjectRef,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/terminal";
 
 import { useComposerDraftStore } from "../composerDraftStore";
 import { readThreadShell } from "../state/entities";

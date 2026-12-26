@@ -4,7 +4,7 @@
  * auto-dev both write with the server's `buildIssuePrompt` (`[ONES-123] <title>` first, then a
  * `## 问题描述` section).
  */
-import { stripAutoDevDirective } from "@t3tools/contracts";
+import { stripAutoDevDirective } from "@t3tools/contracts/issues";
 
 export interface ThreadIssue {
   readonly key: string;

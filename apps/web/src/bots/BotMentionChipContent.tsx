@@ -1,4 +1,5 @@
-import { DEFAULT_BOT_AVATAR, type EnvironmentId } from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { DEFAULT_BOT_AVATAR } from "@t3tools/contracts/bots";
 import type { ReactNode } from "react";
 
 import { ContextChipLabel } from "../components/ContextChip";

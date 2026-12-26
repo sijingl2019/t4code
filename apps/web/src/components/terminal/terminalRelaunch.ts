@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { TerminalLaunchLocation } from "./useThreadTerminalActions";
 
 /** What a script terminal ran, so Restart can run it again. Client memory only. */

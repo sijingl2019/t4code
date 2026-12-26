@@ -5,10 +5,10 @@
  */
 import type {
   IssueAttachmentRef,
-  IssueStatusFilter,
   IssueTrackerProject,
   IssueTrackerStatus,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/issues";
+import type { IssueStatusFilter } from "@t3tools/contracts/settings";
 
 import {
   IssueTrackerClient,

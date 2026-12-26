@@ -3,20 +3,18 @@
  * its own chat for the group, which is sent the posts it has not seen; its final message is posted to
  * the room as its reply. Members @-mentioned in a bot's reply are asked next, a few hops at most.
  */
+import { CommandId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   BotError,
-  CommandId,
   mentionedBotIds,
-  MessageId,
-  ThreadId,
   type Bot,
   type BotGroup,
   type BotGroupCreateInput,
   type BotGroupPost,
   type BotGroupRoom,
   type BotGroupUpdateInput,
-  type OrchestrationV2DomainEvent,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/bots";
+import { type OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

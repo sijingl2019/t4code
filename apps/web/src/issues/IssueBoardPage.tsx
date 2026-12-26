@@ -4,13 +4,13 @@ import {
   threadRuntimeIsActive,
   type EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/models";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   autoDevProjectMatches,
   autoDevProjectName,
-  type EnvironmentId,
   type IssueBoard,
   type IssueBoardRow,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/issues";
 import { ArrowDownIcon, ArrowUpIcon, ExternalLinkIcon, PlayIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 

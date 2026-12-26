@@ -2,7 +2,9 @@
 import * as NodePath from "node:path";
 
 import { assert, describe, it } from "@effect/vitest";
-import { ProjectId, ThreadId, type Bot, type OrchestrationV2ThreadShell } from "@t3tools/contracts";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type Bot } from "@t3tools/contracts/bots";
+import { type OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
 import { serializeComposerFileLink } from "@t3tools/shared/composerTrigger";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";
