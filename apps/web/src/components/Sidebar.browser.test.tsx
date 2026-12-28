@@ -94,6 +94,9 @@ vi.mock("./sidebar/SidebarChrome", () => ({
   SidebarChromeFooter: () => null,
 }));
 
+// The Working shelf and Active groups only exist outside project folders.
+const flatSidebarSettings = { ...DEFAULT_CLIENT_SETTINGS, boringSidebarEnabled: false };
+
 function project(id: string): Project {
   return {
     id: ProjectId.make(id),
@@ -210,6 +213,9 @@ it("hides and restores an environment's threads and drafts from the project pick
 
 it("offers a way back when the environment filter hides every thread", async () => {
   using stack = new DisposableStack();
+  const previousSettings = getClientSettings();
+  stack.defer(() => __setClientSettingsForTests(previousSettings));
+  __setClientSettingsForTests(flatSidebarSettings);
   const ui = useUiStateStore.getState();
   stack.defer(() => useUiStateStore.setState(ui, true));
   const local = project("web");
@@ -486,7 +492,7 @@ describe("sidebar render isolation", () => {
 
     const previousSettings = getClientSettings();
     stack.defer(() => __setClientSettingsForTests(previousSettings));
-    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, sidebarProjectSortOrder: "manual" });
+    __setClientSettingsForTests({ ...flatSidebarSettings, sidebarProjectSortOrder: "manual" });
 
     const previousScopeKeys = useUiStateStore.getState().sidebarProjectScopeKeys;
     useUiStateStore.getState().setSidebarProjectScopeKeys([]);
@@ -1342,7 +1348,7 @@ describe("sidebar thread card layout", () => {
     stack.defer(() => style.remove());
     const previousSettings = getClientSettings();
     stack.defer(() => __setClientSettingsForTests(previousSettings));
-    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, sidebarRowLayout: layout });
+    __setClientSettingsForTests({ ...flatSidebarSettings, sidebarRowLayout: layout });
     const shortProject = project("web");
     const longName = "a-project-name-long-enough-to-crowd-any-line-it-is-placed-on";
     const remoteId = EnvironmentId.make("remote");
@@ -1532,7 +1538,7 @@ describe("sidebar thread card layout", () => {
     using stack = new DisposableStack();
     const previousSettings = getClientSettings();
     stack.defer(() => __setClientSettingsForTests(previousSettings));
-    __setClientSettingsForTests(DEFAULT_CLIENT_SETTINGS);
+    __setClientSettingsForTests(flatSidebarSettings);
     const proj = project("t3code");
     const workingWithSubagents = makeThreadFixture({
       environmentId: proj.environmentId,
@@ -1632,6 +1638,9 @@ describe("sidebar thread group collapse", () => {
   // regression: #51884 toggling a group in Snoozed collapsed the same group in Active above it
   it("expands a group in Snoozed without collapsing it in Active", async () => {
     using stack = new DisposableStack();
+    const previousSettings = getClientSettings();
+    stack.defer(() => __setClientSettingsForTests(previousSettings));
+    __setClientSettingsForTests(flatSidebarSettings);
     for (const key of ["t3code:sidebar:collapsed-groups", "t3code:sidebar:snoozed-expanded"]) {
       const previous = window.localStorage.getItem(key);
       stack.defer(() =>
@@ -1700,7 +1709,7 @@ describe("sidebar thread group rows", () => {
   it("hides the project icon on a grouped row when the layout hides it", async () => {
     const previousSettings = getClientSettings();
     __setClientSettingsForTests({
-      ...DEFAULT_CLIENT_SETTINGS,
+      ...flatSidebarSettings,
       sidebarRowLayout: { hidden: ["projectIcon"] },
     });
     await using _restore = {
