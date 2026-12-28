@@ -3,6 +3,7 @@ import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
+import { symlinksSupported } from "@t3tools/shared/testing/symlinks";
 import { expect, it } from "vite-plus/test";
 
 import { copiedFileName, hostFileOutsideState } from "./copyFilePaths.ts";
@@ -43,7 +44,7 @@ it("vouches only for regular files outside T3's own state", async () => {
   await NodeFSP.mkdir(stateDir);
   await NodeFSP.writeFile(file, "report");
   await NodeFSP.writeFile(secret, "secret");
-  await NodeFSP.symlink(secret, link);
+  if (symlinksSupported) await NodeFSP.symlink(secret, link);
 
   expect(await hostFileOutsideState(file, stateDir)).toBe(file);
   for (const refused of [secret, link, root, `/${file}`, "report.txt", `${file}.missing`]) {

@@ -4,6 +4,7 @@ import * as NodeChildProcess from "node:child_process";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import { symlinksSupported } from "@t3tools/shared/testing/symlinks";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
@@ -135,76 +136,78 @@ const fakePowerShell = (initial: string, inherited: Record<string, string> = {})
 const hasPosixShell = NodeChildProcess.spawnSync("sh", ["-c", "true"]).status === 0;
 
 it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
-  it.effect("links the launcher onto PATH and removes only that link", () =>
-    Effect.gen(function* () {
-      const env: NodeJS.ProcessEnv = { PATH: "", SHELL: "/bin/zsh" };
-      const fs = yield* FileSystem.FileSystem;
-      const path = yield* Path.Path;
-      const home = yield* fs.makeTempDirectoryScoped();
-      const command = yield* commandIn({ home, env });
-      const link = path.join(home, ".local", "bin", "t3");
+  it.effect.skipIf(!symlinksSupported)(
+    "links the launcher onto PATH and removes only that link",
+    () =>
+      Effect.gen(function* () {
+        const env: NodeJS.ProcessEnv = { PATH: "", SHELL: "/bin/zsh" };
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const home = yield* fs.makeTempDirectoryScoped();
+        const command = yield* commandIn({ home, env });
+        const link = path.join(home, ".local", "bin", "t3");
 
-      expect(yield* command.state).toEqual({
-        supported: true,
-        installedPath: null,
-        onPath: false,
-        launcherPath: null,
-      });
-      yield* command.installOnFirstLaunch;
-      expect((yield* command.state).installedPath).toBe(link);
-      const installed = yield* command.install;
-      expect(installed.installedPath).toBe(link);
-      expect(installed.launcherPath).toBe(path.join(home, ".t3", "bin", "t3"));
-      expect(installed.pathSetup).toEqual({ file: "~/.zshrc", added: false });
-      expect(yield* fs.readLink(link)).toBe(path.join(home, ".t3", "bin", "t3"));
-      expect((yield* command.install).installedPath).toBe(link);
+        expect(yield* command.state).toEqual({
+          supported: true,
+          installedPath: null,
+          onPath: false,
+          launcherPath: null,
+        });
+        yield* command.installOnFirstLaunch;
+        expect((yield* command.state).installedPath).toBe(link);
+        const installed = yield* command.install;
+        expect(installed.installedPath).toBe(link);
+        expect(installed.launcherPath).toBe(path.join(home, ".t3", "bin", "t3"));
+        expect(installed.pathSetup).toEqual({ file: "~/.zshrc", added: false });
+        expect(yield* fs.readLink(link)).toBe(path.join(home, ".t3", "bin", "t3"));
+        expect((yield* command.install).installedPath).toBe(link);
 
-      // Add to PATH appends one line, once, and keeps a final line with no newline intact.
-      const zshrc = path.join(home, ".zshrc");
-      yield* fs.writeFileString(zshrc, "# mine");
-      // A folder already on PATH needs nothing.
-      env.PATH = path.join(home, ".local", "bin");
-      yield* command.addToPath;
-      expect(yield* fs.readFileString(zshrc)).toBe("# mine");
-      env.PATH = "";
-      yield* Effect.all([command.addToPath, command.addToPath], { concurrency: "unbounded" });
-      expect((yield* command.addToPath).pathSetup).toEqual({ file: "~/.zshrc", added: true });
-      expect(yield* fs.readFileString(zshrc)).toBe(
-        '# mine\n# Added by T4 Code\nexport PATH="$PATH:$HOME/.local/bin"\n',
-      );
+        // Add to PATH appends one line, once, and keeps a final line with no newline intact.
+        const zshrc = path.join(home, ".zshrc");
+        yield* fs.writeFileString(zshrc, "# mine");
+        // A folder already on PATH needs nothing.
+        env.PATH = path.join(home, ".local", "bin");
+        yield* command.addToPath;
+        expect(yield* fs.readFileString(zshrc)).toBe("# mine");
+        env.PATH = "";
+        yield* Effect.all([command.addToPath, command.addToPath], { concurrency: "unbounded" });
+        expect((yield* command.addToPath).pathSetup).toEqual({ file: "~/.zshrc", added: true });
+        expect(yield* fs.readFileString(zshrc)).toBe(
+          '# mine\n# Added by T4 Code\nexport PATH="$PATH:$HOME/.local/bin"\n',
+        );
 
-      expect((yield* command.uninstall).installedPath).toBeNull();
-      expect(yield* fs.exists(link)).toBe(false);
-      expect(yield* fs.exists(path.join(home, ".t3", "bin", "t3"))).toBe(true);
-      // Removed stays removed: first launch never installs again.
-      yield* command.installOnFirstLaunch;
-      expect(yield* fs.exists(link)).toBe(false);
+        expect((yield* command.uninstall).installedPath).toBeNull();
+        expect(yield* fs.exists(link)).toBe(false);
+        expect(yield* fs.exists(path.join(home, ".t3", "bin", "t3"))).toBe(true);
+        // Removed stays removed: first launch never installs again.
+        yield* command.installOnFirstLaunch;
+        expect(yield* fs.exists(link)).toBe(false);
 
-      // Also when first launch was put off (no shell PATH yet) and the user removed it meanwhile.
-      const laterHome = yield* fs.makeTempDirectoryScoped();
-      const later = yield* commandIn({ home: laterHome, env });
-      yield* later.install;
-      yield* later.uninstall;
-      yield* later.installOnFirstLaunch;
-      expect(yield* fs.exists(path.join(laterHome, ".local", "bin", "t3"))).toBe(false);
+        // Also when first launch was put off (no shell PATH yet) and the user removed it meanwhile.
+        const laterHome = yield* fs.makeTempDirectoryScoped();
+        const later = yield* commandIn({ home: laterHome, env });
+        yield* later.install;
+        yield* later.uninstall;
+        yield* later.installOnFirstLaunch;
+        expect(yield* fs.exists(path.join(laterHome, ".local", "bin", "t3"))).toBe(false);
 
-      // An app that ran before left its settings or launcher. Its user may have removed t3 or
-      // chosen another, so first launch leaves it to Settings, where Install still works.
-      for (const left of ["userdata/desktop-settings.json", "bin/t3"]) {
-        const upgradedHome = yield* fs.makeTempDirectoryScoped();
-        const leftFile = path.join(upgradedHome, ".t3", left);
-        yield* fs.makeDirectory(path.dirname(leftFile), { recursive: true });
-        yield* fs.writeFileString(leftFile, `#!/bin/sh\n# ${DesktopCliShim.MARKER}\n`);
-        const upgraded = yield* commandIn({ home: upgradedHome, env });
-        yield* upgraded.installOnFirstLaunch;
-        const upgradedLink = path.join(upgradedHome, ".local", "bin", "t3");
-        expect(yield* fs.exists(upgradedLink)).toBe(false);
-        expect((yield* upgraded.install).installedPath).toBe(upgradedLink);
-      }
-    }),
+        // An app that ran before left its settings or launcher. Its user may have removed t3 or
+        // chosen another, so first launch leaves it to Settings, where Install still works.
+        for (const left of ["userdata/desktop-settings.json", "bin/t3"]) {
+          const upgradedHome = yield* fs.makeTempDirectoryScoped();
+          const leftFile = path.join(upgradedHome, ".t3", left);
+          yield* fs.makeDirectory(path.dirname(leftFile), { recursive: true });
+          yield* fs.writeFileString(leftFile, `#!/bin/sh\n# ${DesktopCliShim.MARKER}\n`);
+          const upgraded = yield* commandIn({ home: upgradedHome, env });
+          yield* upgraded.installOnFirstLaunch;
+          const upgradedLink = path.join(upgradedHome, ".local", "bin", "t3");
+          expect(yield* fs.exists(upgradedLink)).toBe(false);
+          expect((yield* upgraded.install).installedPath).toBe(upgradedLink);
+        }
+      }),
   );
 
-  it.effect("never replaces or removes a t3 it did not create", () =>
+  it.effect.skipIf(!symlinksSupported)("never replaces or removes a t3 it did not create", () =>
     Effect.gen(function* () {
       const env: NodeJS.ProcessEnv = { PATH: "", SHELL: "/bin/zsh" };
       const fs = yield* FileSystem.FileSystem;
@@ -336,7 +339,8 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       expect(yield* Effect.promise(() => store.read())).toBe("C:\\Alpha;%USERPROFILE%\\Beta");
     }),
   );
-  it.effect.skipIf(!hasPosixShell)(
+  // The fake distro needs POSIX paths; Git Bash gives win32 a shell but not those.
+  it.effect.skipIf(!hasPosixShell || HostProcess.Platform.defaultValue() === "win32")(
     "in WSL-only mode installs t3 in the distro, where it follows the backend's runtime",
     () =>
       Effect.gen(function* () {

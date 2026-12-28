@@ -215,7 +215,7 @@ describe("DesktopLinuxUrlHandler", () => {
       const previousEntry = DesktopLinuxUrlHandler.renderUrlHandlerDesktopEntry({
         displayName: "T4 Code (Beta)",
         execTarget: previous,
-        scheme: "t3code",
+        scheme: "t4code",
       });
       assert.equal(
         DesktopLinuxUrlHandler.replacedVersionedAppImagePath({
@@ -242,7 +242,7 @@ describe("DesktopLinuxUrlHandler", () => {
           "/home/alice/.local/share/applications/com.t3tools.T3Code.desktop",
         );
         assert.include(recorded.files[0]?.content, `Exec=${HANDLER_PATH} %U`);
-        assert.include(recorded.files[0]?.content, "MimeType=x-scheme-handler/t3code;");
+        assert.include(recorded.files[0]?.content, "MimeType=x-scheme-handler/t4code;");
         assert.deepEqual(recorded.commands, [
           {
             command: "update-desktop-database",
@@ -250,7 +250,7 @@ describe("DesktopLinuxUrlHandler", () => {
           },
           {
             command: "xdg-mime",
-            args: ["default", "com.t3tools.T3Code.desktop", "x-scheme-handler/t3code"],
+            args: ["default", "com.t3tools.T3Code.desktop", "x-scheme-handler/t4code"],
           },
         ]);
       });
@@ -283,8 +283,10 @@ describe("DesktopLinuxUrlHandler", () => {
 
   it.effect("falls back to the process executable outside an AppImage", () => {
     const recorded = emptyRecording();
+    const execPath = process.execPath;
 
     return Effect.gen(function* () {
+      process.execPath = "/opt/t3code/t3code";
       yield* runRegister(recorded, { environment: { appImagePath: Option.none() } });
 
       assert.include(
@@ -292,11 +294,17 @@ describe("DesktopLinuxUrlHandler", () => {
         DesktopLinuxUrlHandler.renderUrlHandlerDesktopEntry({
           displayName: "T4 Code (Alpha)",
           execTarget: process.execPath,
-          scheme: "t3code",
+          scheme: "t4code",
           iconPath: "/home/alice/.local/share/icons/com.t3tools.T3Code.desktop.png",
         }),
       );
-    });
+    }).pipe(
+      Effect.ensuring(
+        Effect.sync(() => {
+          process.execPath = execPath;
+        }),
+      ),
+    );
   });
 
   it.effect("registers a .deb install in a path with spaces so generic xdg-open finds it", () => {
