@@ -5,7 +5,10 @@ import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { resolveNewThreadModelSelection } from "@t3tools/shared/usageLimits";
 
 import type { useComposerDraftStore } from "../composerDraftStore";
-import { resolveProjectDefaultProviderModelSelection } from "../providerInstances";
+import {
+  providerInstanceEntriesFor,
+  resolveProjectDefaultProviderModelSelection,
+} from "../providerInstances";
 
 type DraftStore = ReturnType<typeof useComposerDraftStore.getState>;
 
@@ -15,11 +18,28 @@ export const readStickySelection = (state: DraftStore): ModelSelection | null =>
     ? (state.stickyModelSelectionByProvider[state.stickyActiveProvider] ?? null)
     : null;
 
-/** What a new thread in this project would use: its default, else the last used, else any. */
+/** A saved pick lasts only as long as its agent is on and still offers the model. */
+function usablePick(
+  config: ServerConfig,
+  projectId: EnvironmentProject["id"] | null,
+  pick: ModelSelection | null,
+): ModelSelection | null {
+  const entry = providerInstanceEntriesFor(config.providers, config.settings, projectId).find(
+    (candidate) => candidate.instanceId === pick?.instanceId,
+  );
+  const offered =
+    entry?.enabled === true &&
+    entry.isAvailable &&
+    (entry.models.length === 0 || entry.models.some((model) => model.slug === pick?.model));
+  return offered ? pick : null;
+}
+
+/** What a new chat here would use: the model picked here, the project's default, the last used, any. */
 export function newQuickChatDefaults(
   config: ServerConfig,
   project: EnvironmentProject | null,
   sticky: ModelSelection | null,
+  pick: ModelSelection | null,
 ) {
   const projectId = project?.id ?? null;
   const { settings } = resolveProjectSettings(config.settings, projectId, project);
@@ -27,6 +47,7 @@ export function newQuickChatDefaults(
     (provider) => provider.instanceId === sticky?.instanceId && provider.enabled,
   );
   const { selection } = resolveNewThreadModelSelection({
+    explicitSelection: usablePick(config, projectId, pick),
     defaultSelection:
       settings.defaultModelSelection ??
       (usable ? sticky : null) ??

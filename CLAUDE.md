@@ -376,7 +376,9 @@ Features:
   normal thread in the picked project's local checkout, "No project" at first. Files (paperclip, paste, drop) wait in the
   store and upload on send, once the environment is known (`quickChatFiles.ts`). The box is the composer's own
   editor, `@` / `$` / `/` menu and voice input (`QuickChatInput.tsx`; chip records in `quickChatContexts.ts`); auto translation
-  follows the global setting only (no per-chat switch). Its see-through page is a style sheet, not
+  follows the global setting only (no per-chat switch). The model button (`QuickChatModelList.tsx`, `quickChatModel.ts`) opens
+  the app picker's list and effort column inside the page, since a popup would be cut off by the window; the pick is kept in
+  `localStorage` for new quick chats, ahead of the project's default model, and changes the open chat from its next message. Its see-through page is a style sheet, not
   inline styles, which the theme mirroring overwrites; `syncAppearance` must skip the window too. `t4code://quick-chat?prompt=…` (dev:
   `t4code-dev:`; a PowerToys Command Palette bookmark with `{query}`) opens it on a new chat with the box filled, read by the
   prompt-link rules (`parseThreadLinkPrompt`) and never sent, since any web page can open such a link: `DesktopClerk.ts`

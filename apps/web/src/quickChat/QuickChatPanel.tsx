@@ -43,6 +43,8 @@ import {
   type QuickChatFile,
   releaseQuickChatFiles,
 } from "./quickChatFiles";
+import { useQuickChatModel } from "./quickChatModel";
+import { QuickChatModelButton, QuickChatModelList } from "./QuickChatModelList";
 import { type PendingQuickChatMessage, quickChatMessages } from "./quickChatMessages";
 import { NO_QUICK_CHAT_CONTEXTS } from "./quickChatContexts";
 import { QuickChatInput, type QuickChatInputParts } from "./QuickChatInput";
@@ -243,18 +245,23 @@ export function QuickChatPanel({ view }: { readonly view: QuickChatView }) {
       : scopeProjectRef(threadRef.environmentId, shell.projectId),
   );
   const navigate = useNavigate();
-  const { scratchEnvironmentId } = useScratchProject();
+  const { scratchEnvironmentId, scratchWorkspaceRootFor } = useScratchProject();
   const chosen = threadRef === null ? project : threadProject;
   const environmentId = (threadRef ?? chosen)?.environmentId ?? scratchEnvironmentId(null);
+  const { config, selection, pick } = useQuickChatModel({ environmentId, project: chosen, shell });
   const { send, sending, error: sendError, setError, pending } = useQuickChatSend(environmentId);
   const error = sendError ?? linkNotice;
-  const [picking, setPicking] = useState(false);
+  const [picking, setPicking] = useState<"project" | "model" | null>(null);
   const [preparing, setPreparing] = useState(0);
   const m = useMessages();
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<ComposerPromptEditorHandle>(null);
+  const stopPicking = () => {
+    setPicking(null);
+    inputRef.current?.focus();
+  };
   const hide = () => void window.desktopBridge?.quickChat?.hide();
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- fits the native window to its content and puts the caret in the box when it comes up
@@ -309,7 +316,7 @@ export function QuickChatPanel({ view }: { readonly view: QuickChatView }) {
     if (!hasContent) return;
     setQuickChatDraft("");
     useQuickChatStore.setState({ files: [] });
-    setPicking(false);
+    setPicking(null);
     if (await send(message, files, contexts)) {
       if (useQuickChatStore.getState().draft === "") {
         useQuickChatStore.setState({ contexts: NO_QUICK_CHAT_CONTEXTS });
@@ -322,7 +329,7 @@ export function QuickChatPanel({ view }: { readonly view: QuickChatView }) {
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "Escape" || event.nativeEvent.isComposing || event.defaultPrevented) return;
     event.preventDefault();
-    if (picking) setPicking(false);
+    if (picking) stopPicking();
     else hide();
   };
   const openInApp = (ref: ScopedThreadRef) => {
@@ -335,6 +342,10 @@ export function QuickChatPanel({ view }: { readonly view: QuickChatView }) {
   };
   const conversing = threadRef !== null || pending.length > 0 || error !== null;
   const projectLabel = chosen === null || chosen.isScratch === true ? "No project" : chosen.title;
+  const model =
+    environmentId === null || config === undefined || selection === null
+      ? null
+      : { environmentId, projectId: chosen?.id ?? null, config, selection };
   const bar = (input: QuickChatInputParts | null) => (
     <>
       <form
@@ -359,13 +370,21 @@ export function QuickChatPanel({ view }: { readonly view: QuickChatView }) {
             <span className="text-muted-foreground">T4 Code is still connecting…</span>
           )}
         </div>
+        {model === null ? null : (
+          <QuickChatModelButton
+            {...model}
+            expanded={picking === "model"}
+            disabled={sending || (threadRef !== null && shell === null)}
+            onClick={() => (picking === "model" ? stopPicking() : setPicking("model"))}
+          />
+        )}
         <Button
           size="sm"
           variant="ghost"
           aria-label={`Project: ${projectLabel}`}
-          aria-expanded={picking}
+          aria-expanded={picking === "project"}
           disabled={threadRef !== null || sending}
-          onClick={() => setPicking(!picking)}
+          onClick={() => setPicking(picking === "project" ? null : "project")}
         >
           <span className="max-w-40 truncate" dir="auto">
             {projectLabel}
@@ -411,12 +430,14 @@ export function QuickChatPanel({ view }: { readonly view: QuickChatView }) {
           environmentId={environmentId}
           project={chosen}
           threadRef={threadRef}
+          selection={selection}
           editorRef={inputRef}
           formRef={formRef}
           onSubmit={() => void submit()}
           onFiles={(picked) => void addFiles(picked)}
           onEdit={() => {
             if (error !== null) setError(null);
+            setPicking(null);
           }}
         >
           {bar}
@@ -427,14 +448,28 @@ export function QuickChatPanel({ view }: { readonly view: QuickChatView }) {
           <QuickChatFileList files={files} preparing={preparing > 0} onRemove={removeFile} />
         </div>
       ) : null}
-      {picking ? (
-        <div className={cn(SURFACE, "mt-2 overflow-hidden")}>
+      {picking === "model" && model !== null ? (
+        <div className={cn(SURFACE, "mt-2 overflow-hidden bg-background/95")}>
+          <QuickChatModelList
+            {...model}
+            threadRef={threadRef}
+            shell={shell}
+            cwd={
+              shell?.worktreePath ??
+              chosen?.workspaceRoot ??
+              scratchWorkspaceRootFor(model.environmentId)
+            }
+            onPick={pick}
+            onClose={stopPicking}
+          />
+        </div>
+      ) : picking === "project" ? (
+        <div className={cn(SURFACE, "mt-2 overflow-hidden bg-background/95")}>
           <ProjectList
             selected={projectRef}
             onPick={(ref) => {
               setQuickChatProject(ref);
-              setPicking(false);
-              inputRef.current?.focus();
+              stopPicking();
             }}
           />
         </div>

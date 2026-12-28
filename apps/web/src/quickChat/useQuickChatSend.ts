@@ -38,6 +38,7 @@ import {
   quickChatMessageContext,
 } from "./quickChatContexts";
 import type { PendingQuickChatMessage } from "./quickChatMessages";
+import { threadQuickChatModel } from "./quickChatModel";
 import { setQuickChatThread, useQuickChatStore } from "./quickChatStore";
 import { newQuickChatDefaults, readStickySelection } from "./quickChatTarget";
 
@@ -66,14 +67,14 @@ export function useQuickChatSend(targetEnvironmentId: EnvironmentId | null) {
   };
 
   const resolveTarget = async () => {
-    const { threadRef } = useQuickChatStore.getState();
+    const { threadRef, threadPick, modelPick } = useQuickChatStore.getState();
     if (threadRef !== null) {
       const shell = readThreadShell(threadRef);
       if (shell === null) throw new Error("This chat is not available. Start a new one.");
       return {
         threadRef,
         project: null,
-        modelSelection: shell.modelSelection,
+        modelSelection: threadQuickChatModel(shell, threadPick),
         runtimeMode: shell.runtimeMode,
         interactionMode: shell.interactionMode,
       };
@@ -85,6 +86,7 @@ export function useQuickChatSend(targetEnvironmentId: EnvironmentId | null) {
       config,
       project,
       readStickySelection(useComposerDraftStore.getState()),
+      modelPick,
     );
     if (modelSelection === null) throw new Error("Set up an agent in T4 Code first.");
     return {

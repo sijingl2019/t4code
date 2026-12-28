@@ -9,6 +9,7 @@ import {
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { ProviderDriverKind, type ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
   environmentContextRecord,
@@ -49,7 +50,6 @@ import {
   isPathSuggestionCurrent,
   replaceTextRange,
 } from "../composer-logic";
-import { useComposerDraftStore } from "../composerDraftStore";
 import { useScratchProject } from "../hooks/useScratchProject";
 import { useEnvironmentSettings } from "../hooks/useSettings";
 import { useStableCallback } from "../hooks/useStableCallback";
@@ -68,7 +68,6 @@ import { useLinkedEnvironments } from "../state/peerLinks";
 import { environmentServerConfigsAtom, primaryServerKeybindingsAtom } from "../state/server";
 import type { QuickChatContexts } from "./quickChatContexts";
 import { setQuickChatDraft, useQuickChatStore } from "./quickChatStore";
-import { newQuickChatDefaults, readStickySelection } from "./quickChatTarget";
 
 const NO_ITEMS: ReadonlyArray<never> = [];
 const SPEECH_OWNER = "t4code:quick-chat";
@@ -90,6 +89,8 @@ export function QuickChatInput(props: {
   readonly environmentId: EnvironmentId;
   readonly project: EnvironmentProject | null;
   readonly threadRef: ScopedThreadRef | null;
+  /** What the next message runs on; its agent's skills and commands are the ones listed. */
+  readonly selection: ModelSelection | null;
   readonly editorRef: RefObject<ComposerPromptEditorHandle | null>;
   readonly formRef: RefObject<HTMLFormElement | null>;
   readonly onSubmit: () => void;
@@ -97,21 +98,17 @@ export function QuickChatInput(props: {
   readonly onEdit: () => void;
   readonly children: (parts: QuickChatInputParts) => ReactNode;
 }) {
-  const { environmentId, project, threadRef, editorRef } = props;
+  const { environmentId, project, threadRef, selection, editorRef } = props;
   const text = useQuickChatStore((state) => state.draft);
   const contexts = useQuickChatStore((state) => state.contexts);
   const shell = useQuietThreadShell(threadRef);
   const config = useAtomValue(environmentServerConfigsAtom).get(environmentId);
   const settings = useEnvironmentSettings(environmentId);
-  const sticky = useComposerDraftStore(readStickySelection);
   const { scratchWorkspaceRootFor } = useScratchProject();
   const { resolvedTheme } = useTheme();
   const cwd =
     shell?.worktreePath ?? project?.workspaceRoot ?? scratchWorkspaceRootFor(environmentId);
 
-  const selection =
-    shell?.modelSelection ??
-    (config ? newQuickChatDefaults(config, project, sticky).modelSelection : null);
   const provider = config?.providers.find((entry) => entry.instanceId === selection?.instanceId);
   const skills = provider ? resolveProviderSkillsForCwd(provider, cwd) : NO_ITEMS;
   const slashCommands = provider ? resolveProviderSlashCommandsForCwd(provider, cwd) : NO_ITEMS;
