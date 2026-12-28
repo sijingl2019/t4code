@@ -25,6 +25,7 @@ import { clerkFrontendApiHostnameFromPublishableKey } from "@t3tools/shared/rela
 import * as ElectronApp from "../electron/ElectronApp.ts";
 import * as ElectronProtocol from "../electron/ElectronProtocol.ts";
 import * as ElectronWindow from "../electron/ElectronWindow.ts";
+import { isQuickChatLink } from "../window/DesktopQuickChat.ts"; // t4code
 import * as DesktopUserData from "./DesktopUserData.ts";
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 import * as DesktopState from "./DesktopState.ts";
@@ -68,6 +69,7 @@ export class DesktopClerk extends Context.Service<
         reportFailure: Effect.Effect<void>,
       ) => Effect.Effect<void>;
       readonly awaitLanguageReady?: Effect.Effect<void>;
+      readonly openQuickChatLink?: (url: string) => Effect.Effect<void>; // t4code
     }) => Effect.Effect<
       void,
       never,
@@ -328,6 +330,15 @@ export const make = Effect.gen(function* () {
         return true;
       };
       const openAppLink = (value: string | undefined) => {
+        // t4code
+        if (
+          value &&
+          options?.openQuickChatLink &&
+          isQuickChatLink(value, environment.isDevelopment)
+        ) {
+          void runPromise(options.openQuickChatLink(value));
+          return true;
+        }
         if (!value || (promptLinkAppPath(value) === null && readPairingAppLink(value) === null))
           return false;
         void runPromise(webLinks.receive(value));

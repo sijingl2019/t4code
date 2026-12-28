@@ -56,7 +56,7 @@ product name "T4 Code"):
 `apps/desktop/package.json`, `apps/desktop/scripts/electron-launcher.mjs`,
 `apps/desktop/src/app/{DesktopEnvironment,DesktopStatePaths,DesktopUserData}.ts`,
 `apps/desktop/src/electron/ElectronProtocol.ts`, `apps/server/src/{os-jank,httpCors}.ts`,
-`packages/shared/src/{codexAuthHandoff,providerAuthReturnUrl}.ts`, `scripts/build-desktop-artifact.ts`
+`packages/shared/src/{codexAuthHandoff,providerAuthReturnUrl,promptLinks,remote}.ts`, `scripts/build-desktop-artifact.ts`
 (also: staged package name `t4code` so the default install dir is `%LOCALAPPDATA%\Programs\t4code`, not T3's;
 mac/linux protocol schemes `t4code`; NSIS assisted installer with a choosable install directory;
 `WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT` raised from 80 to 400, the current payload is 330 files (most are server-compile-cache entries, which grow with the server code); `apps/desktop/resources/installer.nsh` `customHeader` undefines
@@ -367,6 +367,21 @@ Features:
   marked `t4code`).
 - Composer height follows its width: from 56rem wide (Chat width Wide / Full on a large window) an empty composer is four
   lines tall instead of two (editor `className` in `ChatComposer.tsx`, marked `t4code`).
+- Quick chat (desktop only): a system-wide shortcut (client settings `quickChatEnabled` / `quickChatShortcut`, default
+  Ctrl+Alt+Q) or the tray's "Quick chat" shows a floating see-through box over any app, with the reply, approvals and
+  questions below it, and "Open in T4 Code". One frameless always-on-top window whose height follows its content, drawn by
+  the main page like a thread pop-out (`apps/web/src/quickChat/`, mounted in `routes/__root.tsx`;
+  `apps/desktop/src/window/{DesktopQuickChat,QuickChatWindow}.ts`, `ipc/methods/quickChat.ts`, `DesktopBridge.quickChat`).
+  Its size observer must be the quick window's own: the main page's stop while that window is minimized. Each chat is a
+  normal thread in the picked project's local checkout, "No project" at first. `t4code://quick-chat?prompt=…` (dev:
+  `t4code-dev:`; a PowerToys Command Palette bookmark with `{query}`) opens it on a new chat with the box filled, read by the
+  prompt-link rules (`parseThreadLinkPrompt`) and never sent, since any web page can open such a link: `DesktopClerk.ts`
+  `openAppLink` → `DesktopQuickChat.openLink`. The page pulls the request (`quickChat.takeRequest`) on the
+  `quick-chat.open` action and once when it mounts, so one made while the app starts is kept. Settings row `settings/QuickChatSettings.tsx`
+  (Labs). Lines marked `t4code` in desktop `app/{DesktopApp,DesktopClerk}.ts`, `main.ts`, `preload.ts`, `ipc/{channels,DesktopIpcHandlers}.ts`,
+  `ipc/methods/clientSettings.ts`, `window/{DesktopWindow,DesktopTray}.ts`; web `threadPopoutStore.ts` and
+  `ThreadPopoutHost.tsx` (exported helpers), `ThreadNotificationCoordinator.tsx`, `LabsSettingsPanel.tsx`,
+  `settingsSearch.ts`; contracts `ipc.ts`, `settings.ts`.
 - Terminal font picker: already upstream (`TypographySettings.tsx`, `FontFamilyPicker.tsx`).
 
 ## Desktop dev

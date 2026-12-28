@@ -17,6 +17,12 @@ export const PASTE_AS_TEXT_CHANNEL = "desktop:paste-as-text";
 export const REVEAL_WINDOW_CHANNEL = "desktop:reveal-window";
 export const ALLOW_THREAD_POPOUT_CHANNEL = "desktop:allow-thread-popout";
 export const REVEAL_THREAD_POPOUT_CHANNEL = "desktop:reveal-thread-popout";
+// t4code
+export const QUICK_CHAT_SHOW_CHANNEL = "desktop:quick-chat-show";
+export const QUICK_CHAT_TAKE_REQUEST_CHANNEL = "desktop:quick-chat-take-request";
+export const QUICK_CHAT_HIDE_CHANNEL = "desktop:quick-chat-hide";
+export const QUICK_CHAT_HEIGHT_CHANNEL = "desktop:quick-chat-height";
+export const QUICK_CHAT_SHORTCUT_REGISTERED_CHANNEL = "desktop:quick-chat-shortcut-registered";
 export const SNAP_SHOT_EVENT_CHANNEL = "desktop:snap-shot-event";
 export const WEB_LINK_OPEN_CHANNEL = "desktop:web-link-open";
 export const WEB_LINK_READY_CHANNEL = "desktop:web-link-ready";

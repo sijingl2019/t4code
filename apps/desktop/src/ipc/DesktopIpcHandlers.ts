@@ -89,6 +89,13 @@ import {
   setSnapShotAnimationDestination,
   setSnapShotShortcutSuppressed,
 } from "./methods/snapShot.ts";
+import {
+  hideQuickChatWindow,
+  isQuickChatShortcutRegistered,
+  takeQuickChatRequest,
+  resizeQuickChatWindow,
+  showQuickChatWindow,
+} from "./methods/quickChat.ts"; // t4code
 import * as PreviewIpc from "./methods/preview.ts";
 import * as AppActivationIpc from "./methods/appActivation.ts";
 import * as WebLinksIpc from "./methods/webLinks.ts";
@@ -194,6 +201,12 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(revealWindow);
   yield* ipc.handle(allowThreadPopout);
   yield* ipc.handle(revealThreadPopout);
+  // t4code
+  yield* ipc.handle(showQuickChatWindow);
+  yield* ipc.handle(hideQuickChatWindow);
+  yield* ipc.handle(takeQuickChatRequest);
+  yield* ipc.handle(resizeQuickChatWindow);
+  yield* ipc.handle(isQuickChatShortcutRegistered);
   yield* ipc.handle(syncHtmlFullscreen);
   yield* ipc.handle(probeRemoteEditors);
   yield* ipc.handle(getUpdateState);

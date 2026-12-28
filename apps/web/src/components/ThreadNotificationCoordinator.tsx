@@ -48,6 +48,7 @@ import {
   type ThreadNotificationKind,
   type ThreadNotificationObservation,
 } from "./ThreadNotificationCoordinator.logic";
+import { isQuickChatFocused } from "../quickChat/quickChatWindowRef"; // t4code
 import { isThreadPoppedOut, isThreadPopoutFocused, revealThreadPopout } from "../threadPopoutStore";
 import { toastManager } from "./ui/toast";
 import { selectProjectGroupingSettings } from "@t3tools/client-runtime/state/project-grouping";
@@ -296,7 +297,7 @@ export function startThreadNotifications(
     }
     const threadRef = { environmentId, threadId: thread.id };
     // A thread watched in its own focused window needs no toast or OS notification.
-    if (isThreadPopoutFocused(threadRef)) return;
+    if (isThreadPopoutFocused(threadRef) || isQuickChatFocused(threadRef)) return; // t4code
     const openThread = () =>
       void router.navigate({
         to: "/$environmentId/$threadId",

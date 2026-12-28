@@ -1149,6 +1149,8 @@ export const DesktopAppleSpeechTranscribeInputSchema = Schema.Struct({
 export const SystemSettingsPaneSchema = Schema.Literals(["full-disk-access"]);
 export type SystemSettingsPane = typeof SystemSettingsPaneSchema.Type;
 
+/** t4code */
+export const QUICK_CHAT_WINDOW_NAME_PREFIX = "t4-quick-chat:";
 export interface DesktopBridge {
   isCustomFrontend?: () => boolean;
   restoreBundledFrontend?: () => Promise<void>;
@@ -1183,6 +1185,15 @@ export interface DesktopBridge {
    */
   allowThreadPopout: (name: string) => Promise<void>;
   revealThreadPopout: (name: string) => Promise<void>;
+  /** t4code: the floating quick chat, a pop-out named with `QUICK_CHAT_WINDOW_NAME_PREFIX`. */
+  quickChat?: {
+    readonly show: () => Promise<void>;
+    /** The search part of the link to open, "" to only show the box, null for no request. */
+    readonly takeRequest: () => Promise<string | null>;
+    readonly hide: () => Promise<void>;
+    readonly setHeight: (height: number) => Promise<void>;
+    readonly isShortcutRegistered: () => Promise<boolean>;
+  };
   /**
    * The OS locale as a BCP-47 tag, which the renderer cannot read for itself:
    * the packaged app ships only the `en-US` Chromium locale pak, so

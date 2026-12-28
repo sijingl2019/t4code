@@ -614,6 +614,14 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/labs",
     searchTerms: [msg("streaming screen sharing privacy secrets")],
   },
+  // t4code
+  {
+    id: "quick-chat",
+    title: msg("Quick chat"),
+    to: "/settings/labs",
+    searchTerms: [msg("floating window global shortcut ask overlay launcher")],
+    desktopOnly: true,
+  },
   {
     id: "thread-popout-windows",
     title: msg("Thread pop-out windows"),

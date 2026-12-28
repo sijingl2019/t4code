@@ -16,6 +16,7 @@ import * as ElectronApp from "../electron/ElectronApp.ts";
 import * as ElectronWindow from "../electron/ElectronWindow.ts";
 import { m, onLocaleChange } from "../i18n/messages.ts";
 import * as DesktopClientSettings from "../settings/DesktopClientSettings.ts";
+import * as DesktopQuickChat from "./DesktopQuickChat.ts"; // t4code
 import * as DesktopWindow from "./DesktopWindow.ts";
 
 export class DesktopTray extends Context.Service<
@@ -34,6 +35,7 @@ export const make = Effect.gen(function* () {
   const assets = yield* DesktopAssets.DesktopAssets;
   const state = yield* DesktopState.DesktopState;
   const desktopWindow = yield* DesktopWindow.DesktopWindow;
+  const quickChat = yield* DesktopQuickChat.DesktopQuickChat; // t4code
   const electronApp = yield* ElectronApp.ElectronApp;
   const electronWindow = yield* ElectronWindow.ElectronWindow;
   const clientSettings = yield* DesktopClientSettings.DesktopClientSettings;
@@ -54,6 +56,11 @@ export const make = Effect.gen(function* () {
     target.setContextMenu(
       Electron.Menu.buildFromTemplate([
         { label: m(msg`Open ${{ appName: environment.displayName }}`), click: activate },
+        {
+          // t4code
+          label: m(msg("Quick chat")),
+          click: () => void runPromise(quickChat.toggle),
+        },
         {
           // t4code
           label: m(msg("Settings")),

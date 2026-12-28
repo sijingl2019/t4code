@@ -7,6 +7,7 @@ import { create } from "zustand";
 import { isElectron } from "./env";
 import { readAppliedThemeCss, subscribeThemeCss } from "./themeCss";
 import { trackPenPresses } from "./lib/pressPointer";
+import { focusedQuickChatWindow } from "./quickChat/quickChatWindowRef"; // t4code
 
 export interface ThreadPopout {
   readonly key: string;
@@ -116,7 +117,8 @@ export function focusedThreadPopout(): ThreadPopout | undefined {
  * while it has focus, and a click in a pop-out leaves this page's document without it.
  */
 export function focusedClipboard(): Clipboard {
-  return (focusedThreadPopout()?.window.navigator ?? navigator).clipboard;
+  const view = focusedThreadPopout()?.window ?? focusedQuickChatWindow(); // t4code
+  return (view?.navigator ?? navigator).clipboard;
 }
 
 /**
@@ -143,7 +145,7 @@ function windowControlsOverlayOf(view: Window | null): WindowControlsOverlay | u
  * Copies this page's styles and root attributes into `child`, and keeps them current. The `wco`
  * class is the child's own: each window reports whether its native buttons cover its page.
  */
-function mirrorDocumentStyles(child: Document): () => void {
+export function mirrorDocumentStyles(child: Document): () => void {
   const copies = new Map<Node, Node>();
   const overlay = windowControlsOverlayOf(child.defaultView);
   const syncHead = () => {
@@ -218,7 +220,7 @@ function trackWindowButtons(child: Document, name: string): () => void {
  * into a node of their own, make nodes with the document they draw in. The pop-out's document
  * makes them with this page's document instead, and adopts them when they are inserted.
  */
-function makeNodesWithThisDocument(child: Document): void {
+export function makeNodesWithThisDocument(child: Document): void {
   Object.defineProperties(child, {
     createElement: { value: document.createElement.bind(document) },
     createElementNS: { value: document.createElementNS.bind(document) },
@@ -228,7 +230,7 @@ function makeNodesWithThisDocument(child: Document): void {
   });
 }
 
-function createPopoutContainer(child: Document): HTMLElement {
+export function createPopoutContainer(child: Document): HTMLElement {
   const container = document.createElement("div");
   child.body.appendChild(container);
   return container;
@@ -238,7 +240,7 @@ function createPopoutContainer(child: Document): HTMLElement {
  * The packaged app loads its styles from files. A chat drawn before they arrive is measured
  * unstyled, and the timeline keeps the widest width it has measured.
  */
-function stylesLoaded(child: Document): Promise<unknown> {
+export function stylesLoaded(child: Document): Promise<unknown> {
   const pending = [
     ...child.head.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
   ].filter((link) => link.sheet === null);

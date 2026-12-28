@@ -314,6 +314,15 @@ export function snapShotModifierPairLabel(modifier: SnapShotModifier, apple: boo
 const DEFAULT_SNAP_SHOT_SHORTCUT: SnapShotShortcut = {
   kind: "both-shift-keys",
 };
+/** t4code */
+const DEFAULT_QUICK_CHAT_SHORTCUT: SnapShotKeyChord = {
+  key: "q",
+  metaKey: false,
+  ctrlKey: true,
+  shiftKey: false,
+  altKey: true,
+  modKey: false,
+};
 
 export const NotificationMode = Schema.Literals([
   "off",
@@ -570,6 +579,11 @@ export const ClientSettingsSchema = Schema.Struct({
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_QUIT_CONFIRMATION_MODE)),
   ),
   keepRunningInTray: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))), // t4code
+  // t4code: the floating quick chat and its system-wide shortcut.
+  quickChatEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
+  quickChatShortcut: SnapShotKeyChord.pipe(
+    Schema.withDecodingDefault(Effect.succeed(DEFAULT_QUICK_CHAT_SHORTCUT)),
+  ),
   confirmThreadArchive: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   confirmTerminalClose: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   confirmThreadDelete: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),

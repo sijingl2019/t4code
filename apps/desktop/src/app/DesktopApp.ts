@@ -43,6 +43,7 @@ import * as DesktopState from "./DesktopState.ts";
 import * as DesktopRemoteUpdates from "../updates/DesktopRemoteUpdates.ts";
 import * as DesktopUpdates from "../updates/DesktopUpdates.ts";
 import * as DesktopSnapShot from "../snapShot/DesktopSnapShot.ts";
+import * as DesktopQuickChat from "../window/DesktopQuickChat.ts"; // t4code
 import * as DesktopTray from "../window/DesktopTray.ts";
 import * as DesktopWslBackend from "../wsl/DesktopWslBackend.ts";
 import * as DesktopWslEnvironment from "../wsl/DesktopWslEnvironment.ts";
@@ -344,6 +345,7 @@ const bootstrap = Effect.fn("desktop.bootstrap")(function* (backendStarted: bool
   yield* Effect.forkScoped(tray.initialize, {
     startImmediately: true,
   });
+  yield* Effect.forkScoped((yield* DesktopQuickChat.DesktopQuickChat).initialize); // t4code
   // Only the user's own login shell PATH shows every t3 a new terminal runs; a fresh install has
   // no cached one. Without it, the command is left to Settings.
   const installCli = (yield* DesktopCliCommand.DesktopCliCommand).installOnFirstLaunch;
@@ -446,6 +448,7 @@ const startup = Effect.gen(function* () {
         .relaunch(reason, { execPath, reportFailure })
         .pipe(Effect.provideContext(lifecycleContext)),
     awaitLanguageReady: Deferred.await(languageReady),
+    openQuickChatLink: (yield* DesktopQuickChat.DesktopQuickChat).openLink, // t4code
   });
 
   yield* electronApp.whenReady.pipe(

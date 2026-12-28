@@ -50,7 +50,7 @@ import { SharedTooltipProvider } from "./ui/shared-tooltip";
  * to show that place: in the window of the thread it names, or else in the main window, which
  * comes to the front.
  */
-function createPopoutRouter(router: AppRouter): AppRouter {
+export function createPopoutRouter(router: AppRouter): AppRouter {
   const navigate = (options: NavigateOptions) => {
     const location = router.buildLocation(options);
     const target = useThreadPopoutStore

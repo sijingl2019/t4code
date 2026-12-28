@@ -58,6 +58,11 @@ import { linuxTrayHostAvailable } from "./LinuxTrayHost.ts";
 import { watchMacKeyHold } from "./MacKeyHold.ts";
 import { makeQuitShortcutHandler } from "./QuitHold.ts";
 import { copyContextMenuImage } from "./ContextMenuImage.ts";
+import {
+  attachQuickChatWindow,
+  isQuickChatWindowName,
+  quickChatWindowOptions,
+} from "./QuickChatWindow.ts"; // t4code
 import { installMainWindowRemoteRequestHeaderPolicy } from "./RemoteRequestHeaders.ts";
 import { resolveSpellCheckerLanguages } from "./SpellCheckerLanguages.ts";
 import { holdBackgroundThrottlingOff } from "./backgroundThrottling.ts";
@@ -931,6 +936,10 @@ export const make = Effect.gen(function* () {
       if (details.url !== "about:blank" || !allowedThreadPopoutNames.delete(details.frameName)) {
         return openWebLink(details);
       }
+      // t4code
+      if (isQuickChatWindowName(details.frameName)) {
+        return { action: "allow", overrideBrowserWindowOptions: quickChatWindowOptions() };
+      }
       const { workAreaSize } = Electron.screen.getDisplayMatching(window.getBounds());
       return {
         action: "allow",
@@ -1057,6 +1066,14 @@ export const make = Effect.gen(function* () {
           void runPromise(electronShell.openExternal(url));
         }
       });
+      // t4code: hidden, the quick chat alone does not keep this page unthrottled.
+      if (isQuickChatWindowName(frameName)) {
+        attachQuickChatWindow(popout, environment.platform, (visible) => {
+          if (window.isDestroyed()) return;
+          const held = visible || threadPopouts.size > 1;
+          holdBackgroundThrottlingOff(window.webContents, "thread-popouts", held);
+        });
+      }
       popout.once("closed", () => {
         threadPopouts.delete(frameName);
         if (threadPopouts.size === 0 && !window.isDestroyed()) {
@@ -1668,7 +1685,8 @@ export const make = Effect.gen(function* () {
         syncWindowAppearance(window, titleBarOverlay, shouldUseDarkColors, environment.platform),
       );
       // Chromium makes a pop-out's window, so ElectronWindow does not know it has an overlay.
-      for (const popout of threadPopouts.values()) {
+      for (const [name, popout] of threadPopouts) {
+        if (isQuickChatWindowName(name)) continue; // t4code: it stays transparent
         yield* syncWindowAppearance(popout, true, shouldUseDarkColors, environment.platform);
       }
     }).pipe(Effect.withSpan("desktop.window.syncAppearance")),

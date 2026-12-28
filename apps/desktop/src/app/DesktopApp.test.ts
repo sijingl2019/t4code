@@ -54,6 +54,7 @@ import * as PreviewPasskeys from "../preview/Passkeys.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopShellEnvironment from "../shell/DesktopShellEnvironment.ts";
 import * as DesktopSnapShot from "../snapShot/DesktopSnapShot.ts";
+import * as DesktopQuickChat from "../window/DesktopQuickChat.ts"; // t4code
 import * as DesktopTray from "../window/DesktopTray.ts";
 import * as DesktopRendererHistory from "../telemetry/DesktopRendererHistory.ts";
 import * as DesktopUpdates from "../updates/DesktopUpdates.ts";
@@ -183,6 +184,10 @@ const runStubbedDesktop = (stub: StubbedDesktop) =>
         Effect.provideService(DesktopSnapShot.DesktopSnapShot, {
           initialize: stub.initializeSnapShot ?? Effect.void,
         } as DesktopSnapShot.DesktopSnapShot["Service"]),
+        // t4code
+        Effect.provideService(DesktopQuickChat.DesktopQuickChat, {
+          initialize: Effect.void,
+        } as DesktopQuickChat.DesktopQuickChat["Service"]),
         Effect.provideService(DesktopTray.DesktopTray, {
           initialize: stub.record("tray"),
           configure: () => Effect.void,

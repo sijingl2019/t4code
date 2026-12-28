@@ -155,6 +155,15 @@ contextBridge.exposeInMainWorld("desktopBridge", {
   revealWindow: () => ipcRenderer.invoke(IpcChannels.REVEAL_WINDOW_CHANNEL),
   allowThreadPopout: (name) => ipcRenderer.invoke(IpcChannels.ALLOW_THREAD_POPOUT_CHANNEL, name),
   revealThreadPopout: (name) => ipcRenderer.invoke(IpcChannels.REVEAL_THREAD_POPOUT_CHANNEL, name),
+  // t4code
+  quickChat: {
+    show: () => ipcRenderer.invoke(IpcChannels.QUICK_CHAT_SHOW_CHANNEL),
+    takeRequest: () => ipcRenderer.invoke(IpcChannels.QUICK_CHAT_TAKE_REQUEST_CHANNEL),
+    hide: () => ipcRenderer.invoke(IpcChannels.QUICK_CHAT_HIDE_CHANNEL),
+    setHeight: (height) => ipcRenderer.invoke(IpcChannels.QUICK_CHAT_HEIGHT_CHANNEL, height),
+    isShortcutRegistered: () =>
+      ipcRenderer.invoke(IpcChannels.QUICK_CHAT_SHORTCUT_REGISTERED_CHANNEL),
+  },
   getPrimaryPasteEnabled: () => primaryPasteEnabled,
   getSystemLocale: () => {
     const result = ipcRenderer.sendSync(IpcChannels.GET_SYSTEM_LOCALE_CHANNEL);
