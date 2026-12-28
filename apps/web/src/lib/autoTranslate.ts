@@ -11,7 +11,7 @@ import { useServerConfigs } from "../state/entities";
 import { environmentServerConfigsAtom, serverEnvironment } from "../state/server";
 import { useAtomCommand } from "../state/use-atom-command";
 
-/** t4code: chats whose composer switch differs from the "Translate input" setting. */
+/** t4code: chats whose composer switch differs from the "Auto translate input" setting. */
 const STORAGE_KEY = "t4code:auto-translate:v1";
 
 function readStored(): Record<string, boolean> {

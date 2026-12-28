@@ -5,51 +5,47 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import type { ServerConfig } from "@t3tools/contracts/server";
-import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
-import { resolveNewThreadModelSelection } from "@t3tools/shared/usageLimits";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import {
+  ATTACHMENT_ONLY_BOOTSTRAP_PROMPT,
+  threadContextsOutsideEnvironment,
+} from "@t3tools/shared/composerContextReferences";
 import { useMessages } from "gt-react";
 import { useRef, useState } from "react";
 
+import { prepareTurnAttachments } from "../components/chat/chatViewSend";
 import { useComposerDraftStore } from "../composerDraftStore";
 import { useScratchProject } from "../hooks/useScratchProject";
 import { usePrepareTranslation, withAutoTranslate } from "../lib/autoTranslate";
+import {
+  readAttachmentUpload,
+  retryAttachmentUpload,
+  startAttachmentUpload,
+} from "../lib/attachmentUploadQueue";
 import { newMessageId, newThreadId } from "../lib/utils";
-import { resolveProjectDefaultProviderModelSelection } from "../providerInstances";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { readProject, readThreadShell } from "../state/entities";
 import { environmentServerConfigsAtom } from "../state/server";
+import { useLinkedEnvironments } from "../state/peerLinks";
 import { threadEnvironment } from "../state/threads";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
+import { type QuickChatFile, quickChatFilesProblem, releaseQuickChatFiles } from "./quickChatFiles";
+import {
+  type QuickChatContexts,
+  quickChatDisplayText,
+  quickChatMessageContext,
+} from "./quickChatContexts";
 import type { PendingQuickChatMessage } from "./quickChatMessages";
 import { setQuickChatThread, useQuickChatStore } from "./quickChatStore";
+import { newQuickChatDefaults, readStickySelection } from "./quickChatTarget";
 
 const MAX_TITLE_LENGTH = 80;
 
-/** What a new thread in this project would use: its default, else the last used, else any. */
-function newChatDefaults(config: ServerConfig, project: EnvironmentProject) {
-  const { settings } = resolveProjectSettings(config.settings, project.id, project);
-  const { stickyActiveProvider, stickyModelSelectionByProvider } = useComposerDraftStore.getState();
-  const sticky = stickyActiveProvider ? stickyModelSelectionByProvider[stickyActiveProvider] : null;
-  const usable = config.providers.some(
-    (provider) => provider.instanceId === sticky?.instanceId && provider.enabled,
-  );
-  const { selection } = resolveNewThreadModelSelection({
-    defaultSelection:
-      settings.defaultModelSelection ??
-      (usable ? sticky : null) ??
-      resolveProjectDefaultProviderModelSelection(config.providers, config.settings, project.id),
-    fallbackSelection: config.settings.fallbackModelSelection ?? null,
-    providers: config.providers,
-    settings: config.settings,
-    projectId: project.id,
-    now: Date.now(),
-  });
-  return { modelSelection: selection, runtimeMode: settings.defaultRuntimeMode };
-}
-
-export function useQuickChatSend() {
+/** `targetEnvironmentId` is where the next message goes. */
+export function useQuickChatSend(targetEnvironmentId: EnvironmentId | null) {
+  const linkedEnvironments = useLinkedEnvironments(targetEnvironmentId);
   const m = useMessages();
   const startTurn = useOrchestrationCommand(threadEnvironment.startTurn, { reportFailure: false });
   const prepareTranslation = usePrepareTranslation();
@@ -85,7 +81,11 @@ export function useQuickChatSend() {
     const project = await openProject();
     const config = appAtomRegistry.get(environmentServerConfigsAtom).get(project.environmentId);
     if (config === undefined) throw new Error("T4 Code is still connecting. Try again.");
-    const { modelSelection, runtimeMode } = newChatDefaults(config, project);
+    const { modelSelection, runtimeMode } = newQuickChatDefaults(
+      config,
+      project,
+      readStickySelection(useComposerDraftStore.getState()),
+    );
     if (modelSelection === null) throw new Error("Set up an agent in T4 Code first.");
     return {
       threadRef: scopeThreadRef(project.environmentId, newThreadId()),
@@ -96,14 +96,56 @@ export function useQuickChatSend() {
     };
   };
 
-  const deliver = async (text: string, messageId: ReturnType<typeof newMessageId>) => {
+  const upload = async (files: ReadonlyArray<QuickChatFile>, threadRef: ScopedThreadRef) => {
+    if (files.length === 0) return [];
+    const { environmentId } = threadRef;
+    const config = appAtomRegistry.get(environmentServerConfigsAtom).get(environmentId) ?? null;
+    const problem = quickChatFilesProblem(files, environmentId, config, m);
+    if (problem !== null) throw new Error(problem);
+    for (const image of files) {
+      const failed = readAttachmentUpload(image.id)?.status === "failed";
+      (failed ? retryAttachmentUpload : startAttachmentUpload)({ environmentId, image });
+    }
+    return prepareTurnAttachments({
+      environmentId,
+      attachments: files,
+      usesAttachmentUploads: true,
+      draftTarget: threadRef,
+    });
+  };
+
+  const deliver = async (
+    typed: string,
+    files: ReadonlyArray<QuickChatFile>,
+    contexts: QuickChatContexts,
+    messageId: ReturnType<typeof newMessageId>,
+  ) => {
+    const text = typed || ATTACHMENT_ONLY_BOOTSTRAP_PROMPT;
     const { threadRef, project, ...modes } = await resolveTarget();
     const { environmentId, threadId } = threadRef;
-    const translationError = await prepareTranslation(environmentId, threadId, [text]);
+    const stranded = threadContextsOutsideEnvironment({
+      text,
+      records: contexts.threads,
+      environmentId,
+      linkedEnvironments,
+    })[0];
+    if (stranded) {
+      throw new Error(
+        `"${stranded.title}" is on another machine, which this agent can't read. Remove it to send.`,
+      );
+    }
+    const attachments = await upload(files, threadRef);
+    const translationError = await prepareTranslation(environmentId, threadId, [typed]);
     if (translationError !== null) throw new Error(translationError);
-    const context = withAutoTranslate(undefined, environmentId, threadId);
+    const context = withAutoTranslate(
+      quickChatMessageContext(text, contexts),
+      environmentId,
+      threadId,
+    );
     const createdAt = new Date().toISOString();
-    const title = text.split("\n", 1)[0]!.slice(0, MAX_TITLE_LENGTH);
+    const title = (quickChatDisplayText(typed) || files[0]!.name)
+      .split("\n", 1)[0]!
+      .slice(0, MAX_TITLE_LENGTH);
     const result = await startTurn({
       environmentId,
       input: {
@@ -112,7 +154,7 @@ export function useQuickChatSend() {
           messageId,
           role: "user",
           text,
-          attachments: [],
+          attachments,
           ...(context ? { context } : {}),
         },
         ...modes,
@@ -144,16 +186,22 @@ export function useQuickChatSend() {
   };
 
   /** False when the message was not sent; the box then keeps its text. */
-  const send = async (text: string): Promise<boolean> => {
+  const send = async (
+    text: string,
+    files: ReadonlyArray<QuickChatFile>,
+    contexts: QuickChatContexts,
+  ): Promise<boolean> => {
     if (inFlight.current) return false;
     inFlight.current = true;
     setSending(true);
     setError(null);
     const messageId = newMessageId();
     const { chat } = useQuickChatStore.getState();
-    setPending((current) => [...current, { id: messageId, text }]);
+    const names = files.map((file) => file.name);
+    setPending((current) => [...current, { id: messageId, text, files: names }]);
     try {
-      const threadRef = await deliver(text, messageId);
+      const threadRef = await deliver(text, files, contexts, messageId);
+      releaseQuickChatFiles(files);
       if (useQuickChatStore.getState().chat === chat) setQuickChatThread(threadRef);
       return true;
     } catch (failure) {

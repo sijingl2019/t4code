@@ -135,7 +135,7 @@ function TranslationSettingsForm({ environmentId }: { environmentId: Environment
         }
       />
       <SettingsRow
-        title="Translate input"
+        title="Auto translate input"
         description={
           services.some((service) => service.enabled)
             ? "Send your messages to the agent in English; the chat keeps what you typed. Each message box has its own switch."
@@ -146,7 +146,7 @@ function TranslationSettingsForm({ environmentId }: { environmentId: Environment
             disabled={!canEdit || !services.some((service) => service.enabled)}
             checked={settings.autoTranslateInput}
             onCheckedChange={(checked) => void save({ autoTranslateInput: Boolean(checked) })}
-            aria-label="Translate input"
+            aria-label="Auto translate input"
           />
         }
       />

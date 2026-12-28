@@ -373,7 +373,11 @@ Features:
   the main page like a thread pop-out (`apps/web/src/quickChat/`, mounted in `routes/__root.tsx`;
   `apps/desktop/src/window/{DesktopQuickChat,QuickChatWindow}.ts`, `ipc/methods/quickChat.ts`, `DesktopBridge.quickChat`).
   Its size observer must be the quick window's own: the main page's stop while that window is minimized. Each chat is a
-  normal thread in the picked project's local checkout, "No project" at first. `t4code://quick-chat?prompt=…` (dev:
+  normal thread in the picked project's local checkout, "No project" at first. Files (paperclip, paste, drop) wait in the
+  store and upload on send, once the environment is known (`quickChatFiles.ts`). The box is the composer's own
+  editor, `@` / `$` / `/` menu and voice input (`QuickChatInput.tsx`; chip records in `quickChatContexts.ts`); auto translation
+  follows the global setting only (no per-chat switch). Its see-through page is a style sheet, not
+  inline styles, which the theme mirroring overwrites; `syncAppearance` must skip the window too. `t4code://quick-chat?prompt=…` (dev:
   `t4code-dev:`; a PowerToys Command Palette bookmark with `{query}`) opens it on a new chat with the box filled, read by the
   prompt-link rules (`parseThreadLinkPrompt`) and never sent, since any web page can open such a link: `DesktopClerk.ts`
   `openAppLink` → `DesktopQuickChat.openLink`. The page pulls the request (`quickChat.takeRequest`) on the

@@ -60,6 +60,7 @@ import { makeQuitShortcutHandler } from "./QuitHold.ts";
 import { copyContextMenuImage } from "./ContextMenuImage.ts";
 import {
   attachQuickChatWindow,
+  isQuickChatWindow,
   isQuickChatWindowName,
   quickChatWindowOptions,
 } from "./QuickChatWindow.ts"; // t4code
@@ -1682,11 +1683,18 @@ export const make = Effect.gen(function* () {
     syncAppearance: Effect.gen(function* () {
       shouldUseDarkColors = yield* electronTheme.shouldUseDarkColors;
       yield* electronWindow.syncAllAppearance((window, { titleBarOverlay }) =>
-        syncWindowAppearance(window, titleBarOverlay, shouldUseDarkColors, environment.platform),
+        isQuickChatWindow(window) // t4code: it stays transparent
+          ? Effect.void
+          : syncWindowAppearance(
+              window,
+              titleBarOverlay,
+              shouldUseDarkColors,
+              environment.platform,
+            ),
       );
       // Chromium makes a pop-out's window, so ElectronWindow does not know it has an overlay.
       for (const [name, popout] of threadPopouts) {
-        if (isQuickChatWindowName(name)) continue; // t4code: it stays transparent
+        if (isQuickChatWindowName(name)) continue; // t4code
         yield* syncWindowAppearance(popout, true, shouldUseDarkColors, environment.platform);
       }
     }).pipe(Effect.withSpan("desktop.window.syncAppearance")),

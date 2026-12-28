@@ -11,6 +11,8 @@ import {
   mirrorDocumentStyles,
   stylesLoaded,
 } from "../threadPopoutStore";
+import { NO_QUICK_CHAT_CONTEXTS, type QuickChatContexts } from "./quickChatContexts";
+import type { QuickChatFile } from "./quickChatFiles";
 import { quickChatWindowRef } from "./quickChatWindowRef";
 
 export interface QuickChatView {
@@ -46,6 +48,9 @@ export const useQuickChatStore = create<{
   readonly draft: string;
   /** The draft as a link left it. Unedited, the next link replaces it. */
   readonly linkedDraft: string;
+  /** Files the next message takes along. They upload when it is sent, once its project is known. */
+  readonly files: ReadonlyArray<QuickChatFile>;
+  readonly contexts: QuickChatContexts;
   /** What was wrong with the last link. */
   readonly linkNotice: string | null;
 }>(() => ({
@@ -55,6 +60,8 @@ export const useQuickChatStore = create<{
   chat: 0,
   draft: "",
   linkedDraft: "",
+  files: [],
+  contexts: NO_QUICK_CHAT_CONTEXTS,
   linkNotice: null,
 }));
 
@@ -127,11 +134,12 @@ export async function openQuickChat(
     const view = child;
     makeNodesWithThisDocument(view.document);
     const stopMirroringStyles = mirrorDocumentStyles(view.document);
-    // The app paints its page color on both; the desktop has to show through here.
-    for (const element of [view.document.documentElement, view.document.body]) {
-      element.style.setProperty("background", "transparent", "important");
-      element.style.overflow = "hidden";
-    }
+    // The app paints its page color on both; the desktop has to show through here. A sheet, since
+    // mirroring replaces the root's inline style whenever the app applies its theme again.
+    const seeThrough = view.document.createElement("style");
+    seeThrough.textContent =
+      "html, body { background: transparent !important; overflow: hidden !important; }";
+    view.document.head.append(seeThrough);
     const [{ QuickChatPanel }] = await Promise.all([loadPanel(), stylesLoaded(view.document)]);
     if (view.closed) {
       stopMirroringStyles();

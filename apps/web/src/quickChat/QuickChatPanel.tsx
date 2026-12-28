@@ -7,24 +7,28 @@ import {
 } from "@t3tools/client-runtime/state/thread-execution";
 import { derivePendingThreadRequests } from "@t3tools/client-runtime/state/thread-requests";
 import type { ScopedProjectRef, ScopedThreadRef } from "@t3tools/contracts/environment";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts/chatAttachment";
 import { useNavigate } from "@tanstack/react-router";
 import * as Option from "effect/Option";
+import { useMessages } from "gt-react";
 import {
   ArrowUpIcon,
   ChevronDownIcon,
   ExternalLinkIcon,
   FolderIcon,
+  PaperclipIcon,
   PlusIcon,
   SquareIcon,
 } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import ChatMarkdown from "../components/ChatMarkdown";
+import { ComposerAttachInput } from "../components/chat/ComposerAttachmentStrip";
 import { ChildThreadApprovals } from "../components/chat/ChildThreadApprovals";
 import { ThreadVisitWatermark } from "../components/chat/ThreadVisitWatermark";
+import type { ComposerPromptEditorHandle } from "../components/ComposerPromptEditorTiptap";
 import { Button } from "../components/ui/button";
 import { Spinner } from "../components/ui/spinner";
-import { Textarea } from "../components/ui/textarea";
 import { useScratchProject } from "../hooks/useScratchProject";
 import { deriveCanInterruptRunningThread, derivePhase } from "../session-logic";
 import { useProject, useProjects, useQuietThreadShell } from "../state/entities";
@@ -32,7 +36,16 @@ import { threadEnvironment, useEnvironmentThread } from "../state/threads";
 import { useAtomCommand } from "../state/use-atom-command";
 import { buildThreadRouteParams } from "../threadRoutes";
 import { cn } from "../lib/utils";
+import { QuickChatFileList } from "./QuickChatFileList";
+import {
+  prepareQuickChatFile,
+  QUICK_CHAT_FILES_FULL,
+  type QuickChatFile,
+  releaseQuickChatFiles,
+} from "./quickChatFiles";
 import { type PendingQuickChatMessage, quickChatMessages } from "./quickChatMessages";
+import { NO_QUICK_CHAT_CONTEXTS } from "./quickChatContexts";
+import { QuickChatInput, type QuickChatInputParts } from "./QuickChatInput";
 import { QuickChatApproval, QuickChatQuestions } from "./QuickChatRequests";
 import {
   type QuickChatView,
@@ -166,6 +179,13 @@ function Conversation(props: {
                 className="max-w-[85%] self-end rounded-xl bg-secondary px-3 py-1.5 text-sm whitespace-pre-wrap wrap-anywhere"
               >
                 {message.text}
+                {message.files.map((name, index) => (
+                  // oxlint-disable-next-line react/no-array-index-key -- names can repeat and never reorder
+                  <span key={index} className="flex items-center gap-1.5 text-muted-foreground">
+                    <PaperclipIcon className="size-3.5 shrink-0" />
+                    {name}
+                  </span>
+                ))}
               </p>
             ) : (
               <ChatMarkdown
@@ -214,7 +234,7 @@ function Conversation(props: {
 
 /** t4code: a box to ask from any app, with the reply below it. */
 export function QuickChatPanel({ view }: { readonly view: QuickChatView }) {
-  const { threadRef, projectRef, draft: text, linkNotice } = useQuickChatStore();
+  const { threadRef, projectRef, draft: text, files, contexts, linkNotice } = useQuickChatStore();
   const project = useProject(projectRef);
   const shell = useQuietThreadShell(threadRef);
   const threadProject = useProject(
@@ -223,11 +243,18 @@ export function QuickChatPanel({ view }: { readonly view: QuickChatView }) {
       : scopeProjectRef(threadRef.environmentId, shell.projectId),
   );
   const navigate = useNavigate();
-  const { send, sending, error: sendError, setError, pending } = useQuickChatSend();
+  const { scratchEnvironmentId } = useScratchProject();
+  const chosen = threadRef === null ? project : threadProject;
+  const environmentId = (threadRef ?? chosen)?.environmentId ?? scratchEnvironmentId(null);
+  const { send, sending, error: sendError, setError, pending } = useQuickChatSend(environmentId);
   const error = sendError ?? linkNotice;
   const [picking, setPicking] = useState(false);
+  const [preparing, setPreparing] = useState(0);
+  const m = useMessages();
+  const formRef = useRef<HTMLFormElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const inputRef = useRef<ComposerPromptEditorHandle>(null);
   const hide = () => void window.desktopBridge?.quickChat?.hide();
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- fits the native window to its content and puts the caret in the box when it comes up
@@ -250,12 +277,46 @@ export function QuickChatPanel({ view }: { readonly view: QuickChatView }) {
     };
   }, [view.window]);
 
+  const addFiles = async (picked: ReadonlyArray<File>) => {
+    if (picked.length === 0) return;
+    setError(null);
+    setPreparing((count) => count + 1);
+    for (const source of picked) {
+      try {
+        if (useQuickChatStore.getState().files.length >= PROVIDER_SEND_TURN_MAX_ATTACHMENTS) {
+          setError(QUICK_CHAT_FILES_FULL);
+          break;
+        }
+        const file = await prepareQuickChatFile(source, m);
+        useQuickChatStore.setState((state) => ({ files: [...state.files, file] }));
+      } catch (failure) {
+        setError(failure instanceof Error ? failure.message : "Could not attach the file.");
+      }
+    }
+    setPreparing((count) => count - 1);
+    inputRef.current?.focus();
+  };
+  const removeFile = (file: QuickChatFile) => {
+    useQuickChatStore.setState((state) => ({
+      files: state.files.filter((candidate) => candidate !== file),
+    }));
+    releaseQuickChatFiles([file]);
+  };
+  const hasContent = (text.trim() !== "" || files.length > 0) && !sending && preparing === 0;
+
   const submit = async () => {
     const message = text.trim();
-    if (message === "" || sending) return;
+    if (!hasContent) return;
     setQuickChatDraft("");
+    useQuickChatStore.setState({ files: [] });
     setPicking(false);
-    if (await send(message)) return;
+    if (await send(message, files, contexts)) {
+      if (useQuickChatStore.getState().draft === "") {
+        useQuickChatStore.setState({ contexts: NO_QUICK_CHAT_CONTEXTS });
+      }
+      return;
+    }
+    useQuickChatStore.setState((state) => ({ files: [...files, ...state.files] }));
     if (useQuickChatStore.getState().draft === "") setQuickChatDraft(message);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -273,31 +334,31 @@ export function QuickChatPanel({ view }: { readonly view: QuickChatView }) {
     if (!sending) startNewQuickChat();
   };
   const conversing = threadRef !== null || pending.length > 0 || error !== null;
-  const chosen = threadRef === null ? project : threadProject;
   const projectLabel = chosen === null || chosen.isScratch === true ? "No project" : chosen.title;
-  return (
-    <div ref={rootRef} className="flex flex-col p-3" onKeyDown={onKeyDown}>
-      <div
-        className={cn(SURFACE, "drag-region flex items-end gap-2 p-2 **:[textarea]:resize-none")}
+  const bar = (input: QuickChatInputParts | null) => (
+    <>
+      <form
+        ref={formRef}
+        className={cn(SURFACE, "drag-region flex items-end gap-2 p-2")}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit();
+        }}
       >
-        <Textarea
-          unstyled
-          ref={inputRef}
-          rows={1}
-          className="min-w-0 flex-1"
-          aria-label="Ask T4 Code"
-          placeholder={threadRef === null ? "Ask anything…" : "Ask a follow-up…"}
-          value={text}
-          onChange={(event) => {
-            setQuickChatDraft(event.target.value);
-            if (error !== null) setError(null);
-          }}
-          onKeyDown={(event) => {
-            if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
-            event.preventDefault();
-            void submit();
-          }}
-        />
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          aria-label="Attach files"
+          disabled={sending}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <PaperclipIcon className="translate-y-px" />
+        </Button>
+        <div className="min-w-0 flex-1 self-center text-sm [-webkit-app-region:no-drag]">
+          {input?.editor ?? (
+            <span className="text-muted-foreground">T4 Code is still connecting…</span>
+          )}
+        </div>
         <Button
           size="sm"
           variant="ghost"
@@ -311,15 +372,61 @@ export function QuickChatPanel({ view }: { readonly view: QuickChatView }) {
           </span>
           {threadRef === null ? <ChevronDownIcon /> : null}
         </Button>
+        {input?.speechControls}
         <Button
+          type="submit"
           size="icon-sm"
           aria-label="Send"
-          disabled={text.trim() === "" || sending}
-          onClick={() => void submit()}
+          disabled={!hasContent || input === null || input.blocksSubmission}
         >
           <ArrowUpIcon />
         </Button>
-      </div>
+      </form>
+      {input?.menu ? (
+        <div className="mt-2 overflow-hidden rounded-2xl bg-background/85 [--chat-composer-attachment-overlap:0px]">
+          {input.menu}
+        </div>
+      ) : null}
+    </>
+  );
+  return (
+    <div
+      ref={rootRef}
+      className="flex flex-col p-3"
+      onKeyDown={onKeyDown}
+      onDragOver={(event) => {
+        if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+      }}
+      onDrop={(event) => {
+        if (event.dataTransfer.files.length === 0) return;
+        event.preventDefault();
+        void addFiles(Array.from(event.dataTransfer.files));
+      }}
+    >
+      <ComposerAttachInput ref={fileInputRef} onPickFiles={(picked) => void addFiles(picked)} />
+      {environmentId === null ? (
+        bar(null)
+      ) : (
+        <QuickChatInput
+          environmentId={environmentId}
+          project={chosen}
+          threadRef={threadRef}
+          editorRef={inputRef}
+          formRef={formRef}
+          onSubmit={() => void submit()}
+          onFiles={(picked) => void addFiles(picked)}
+          onEdit={() => {
+            if (error !== null) setError(null);
+          }}
+        >
+          {bar}
+        </QuickChatInput>
+      )}
+      {files.length > 0 || preparing > 0 ? (
+        <div className={cn(SURFACE, "mt-2 p-2")}>
+          <QuickChatFileList files={files} preparing={preparing > 0} onRemove={removeFile} />
+        </div>
+      ) : null}
       {picking ? (
         <div className={cn(SURFACE, "mt-2 overflow-hidden")}>
           <ProjectList

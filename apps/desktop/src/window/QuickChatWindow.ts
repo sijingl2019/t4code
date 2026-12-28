@@ -65,6 +65,8 @@ export function attachQuickChatWindow(
   });
 }
 
+export const isQuickChatWindow = (window: Electron.BrowserWindow): boolean => window === quickChat;
+
 const openQuickChat = () => (quickChat === null || quickChat.isDestroyed() ? null : quickChat);
 
 /** Shows the window where the user is working; on that display already, it stays where it was put. */
