@@ -1557,7 +1557,7 @@ function emptyListBoundary(
 }
 
 /** Clones the selection and restores enclosing list markers and table wrappers. */
-function cloneWithListMarkers(range: Range, container: Element): void {
+export function cloneWithListMarkers(range: Range, container: Element): void {
   const originalAncestor = range.commonAncestorContainer;
   const start = emptyListBoundary(
     originalAncestor,

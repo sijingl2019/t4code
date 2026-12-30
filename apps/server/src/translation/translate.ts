@@ -107,24 +107,36 @@ export async function callService(
   target: TranslationLanguage,
   /** Sent ahead of the service's own prompts; a plain translation API takes none. */
   rule?: string,
+  segmented = false,
 ): Promise<string> {
   const apiKey = settingsSecretLiteral(service.apiKey);
   if (service.kind === "google") {
     const base = trimSlash(service.baseUrl || "https://translation.googleapis.com");
-    const json = (await postJson(
-      `${base}/language/translate/v2?key=${encodeURIComponent(apiKey)}`,
-      {
-        q: text,
-        target: TRANSLATION_LANGUAGES[target].google,
-        format: "text",
-        ...(service.model ? { model: service.model } : {}),
-      },
-      {},
-      service.timeoutMs,
-    )) as { data?: { translations?: Array<{ translatedText?: string }> } };
-    const translated = json.data?.translations?.[0]?.translatedText;
-    if (translated === undefined) throw new Error("Google returned no translation.");
-    return translated;
+    const parts = segmented ? text.split("\n\n") : [text];
+    const translated: string[] = [];
+    // Cloud Translation v2 accepts up to 128 strings per request.
+    for (let index = 0; index < parts.length; index += 128) {
+      const batch = parts.slice(index, index + 128);
+      const json = (await postJson(
+        `${base}/language/translate/v2?key=${encodeURIComponent(apiKey)}`,
+        {
+          q: batch.length === 1 ? batch[0] : batch,
+          target: TRANSLATION_LANGUAGES[target].google,
+          format: "text",
+          ...(service.model ? { model: service.model } : {}),
+        },
+        {},
+        service.timeoutMs,
+      )) as { data?: { translations?: Array<{ translatedText?: string }> } };
+      const results = json.data?.translations;
+      if (results?.length !== batch.length)
+        throw new Error("Google returned an incomplete translation.");
+      for (const result of results) {
+        if (result.translatedText === undefined) throw new Error("Google returned no translation.");
+        translated.push(result.translatedText);
+      }
+    }
+    return translated.join("\n\n");
   }
   if (!service.baseUrl) throw new Error("Base URL is required.");
   if (!service.model) throw new Error("Model is required.");
@@ -188,7 +200,7 @@ export const translateText = Effect.fn("Translation.translate")(function* (
     services,
     (service) =>
       Effect.promise(() =>
-        callService(service, sourceText, source, target).then(
+        callService(service, sourceText, source, target, undefined, input.segmented).then(
           (text): TranslateServiceResult => ({ serviceId: service.id, name: service.name, text }),
           (error: unknown): TranslateServiceResult => ({
             serviceId: service.id,

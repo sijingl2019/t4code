@@ -1,7 +1,13 @@
 import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
 
 import type { readHtmlRenderSelection } from "@t3tools/shared/htmlRender";
-import { MARKDOWN_CHROME_SELECTOR, mathWrapperOf } from "@t3tools/shared/markdownClipboard";
+import {
+  cloneWithListMarkers,
+  MARKDOWN_CHROME_SELECTOR,
+  mathWrapperOf,
+  serializeCodeBlockToMarkdown,
+  serializeRenderedMarkdownFragment,
+} from "@t3tools/shared/markdownClipboard";
 import type { MouseEvent } from "react";
 
 export {
@@ -88,6 +94,40 @@ const BLOCK_SELECTOR =
 type TextChunk = { node: Text | Element; start: number; end: number };
 
 const isText = (node: Node): node is Text => node.nodeType === 3;
+
+// Keep the selected structure local. Only prose goes to the translator, one paragraph per run.
+export function assistantTranslation(range: Range, fallback: string) {
+  const container = range.startContainer.ownerDocument!.createElement("div");
+  cloneWithListMarkers(range, container);
+  for (const element of container.querySelectorAll(EXCLUDED_SELECTOR)) element.remove();
+  for (const pre of container.querySelectorAll("pre")) {
+    const language = pre.closest("[data-language]")?.getAttribute("data-language") ?? null;
+    pre.setAttribute(
+      "data-markdown-copy",
+      serializeCodeBlockToMarkdown(pre.textContent ?? "", language),
+    );
+  }
+  const walker = container.ownerDocument.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  const runs: { node: Text; original: string; prose: string }[] = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!isText(node) || node.parentElement?.closest("code, pre, [data-markdown-copy]")) continue;
+    const prose = node.data.trim();
+    if (/\p{L}/u.test(prose)) runs.push({ node, original: node.data, prose });
+  }
+  if (!runs.length) return { text: fallback };
+  const text = runs.map(({ prose }) => prose.replace(/\n\s*\n/g, "\n")).join("\n\n");
+  return {
+    text,
+    restore(translated: string) {
+      const parts = translated.trim().split(/\r?\n\s*\r?\n/);
+      if (parts.length !== runs.length) return translated;
+      for (const [index, run] of runs.entries()) {
+        run.node.data = run.original.replace(run.prose, () => parts[index]!.trim());
+      }
+      return serializeRenderedMarkdownFragment(container) || translated;
+    },
+  };
+}
 
 function readAssistantText(root: HTMLElement) {
   const parts: string[] = [];

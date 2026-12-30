@@ -81,6 +81,13 @@ import type { DetailRoutes } from "../../routes.ts";
 import type { DraftAttachment } from "../../state/composerAttachments.ts";
 import { orchestrationEnvironment } from "../../state/orchestration.ts";
 import { projectEnvironment } from "../../state/projects.ts";
+import {
+  comparisonAtom,
+  comparisonRows,
+  toggleComparison,
+  type MessageComparison,
+} from "@t3tools/client-runtime/translation-comparison";
+import { serverEnvironment } from "../../state/server.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { useScheduledTaskTitle } from "../../state/server.ts";
 import { environmentThreadDetails, environmentThreadShells } from "../../state/threads.ts";
@@ -966,6 +973,41 @@ const noStreamingText = Atom.make<string | null>(null);
 const noThread = Atom.make(null);
 const selectThreadTitle = (shell: { readonly title: string } | null) => shell?.title.trim();
 
+function InlineComparison({ comparison }: { comparison: MessageComparison }) {
+  const [active, setActive] = useState(-1);
+  const theme = useTheme();
+  const m = useMessages();
+  const error =
+    comparison.error ??
+    (comparison.result?.services.every((service) => service.error)
+      ? comparison.result.services[0]?.error
+      : undefined);
+  return (
+    <View layout={{ gap: 4 }}>
+      {error || !comparison.result ? (
+        <Text color={theme.secondary}>{error ?? m(msg("Translating…"))}</Text>
+      ) : null}
+      {comparisonRows(comparison).map((row) => (
+        <Pressable
+          key={row.group}
+          onPress={() => setActive(row.group)}
+          layout={{ flexDirection: "row", gap: 10, padding: 4 }}
+          style={{
+            background: active === row.group ? theme.subtle : "transparent",
+            cornerRadius: 6,
+          }}
+        >
+          <Text layout={{ flex: 1 }} color={theme.foreground}>
+            {row.left}
+          </Text>
+          <Text layout={{ flex: 1 }} color={theme.foreground}>
+            {row.right}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
 const AssistantMessage = memo(function AssistantMessage(props: {
   readonly entry: Extract<ThreadFeedEntry, { type: "message" }>;
   readonly showMeta: boolean;
@@ -982,6 +1024,8 @@ const AssistantMessage = memo(function AssistantMessage(props: {
       ? environmentThreadDetails.assistantMessageTextAtom(threadRef, itemId)
       : noStreamingText,
   );
+  const comparisonKey = `${threadRef.environmentId}:${threadRef.threadId}:${message.id}`;
+  const comparison = useAtomValue(comparisonAtom(comparisonKey));
   const onCite = useCiteSelection(message.id);
   const text = liveText ?? message.text;
   const shownText = useMemo(() => blankCodexQuestionFences(text), [text]);
@@ -990,7 +1034,9 @@ const AssistantMessage = memo(function AssistantMessage(props: {
   if (!hasText && attachments.length === 0) return null;
   return (
     <View layout={props.showMeta ? ASSISTANT_OUTER_META : ASSISTANT_OUTER_COMPACT}>
-      {hasText ? (
+      {comparison ? (
+        <InlineComparison comparison={comparison} />
+      ) : hasText ? (
         <AssistantMarkdown
           threadRef={threadRef}
           workspaceRoot={workspaceRoot}
@@ -1025,6 +1071,27 @@ const AssistantMessage = memo(function AssistantMessage(props: {
       {props.showMeta ? (
         <View layout={ASSISTANT_META_LAYOUT}>
           <CopyButton text={text} size={30} />
+          {!message.streaming && hasText ? (
+            <Pressable
+              accessibilityTitle={comparison ? m(msg("Restore original")) : m(msg("Translate"))}
+              onPress={() =>
+                toggleComparison(
+                  appAtomRegistry,
+                  serverEnvironment.translateText,
+                  threadRef.environmentId,
+                  comparisonKey,
+                  shownText,
+                )
+              }
+              layout={COPY_LAYOUT_30}
+            >
+              <Icon
+                name={comparison ? "arrow.uturn.backward" : "translate"}
+                size={13}
+                color={theme.iconSubtle}
+              />
+            </Pressable>
+          ) : null}
           {canQuote && hasText ? (
             <Pressable
               onPress={() =>

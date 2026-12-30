@@ -17,6 +17,7 @@ import {
 import { createPortal } from "react-dom";
 import { resolveShortcutCommand, type ShortcutMatchContext } from "~/keybindings";
 import {
+  assistantTranslation,
   captureAssistantTextSelection,
   withCiteClick,
   type AssistantCitationSourceAnchor,
@@ -72,7 +73,7 @@ export function AssistantSelectionToolbar({
   const citeButtonRef = useRef<HTMLButtonElement>(null);
   // t4code: Translate opens a result panel beside the toolbar.
   const [translation, setTranslation] = useState<{
-    text: string;
+    selection: ReturnType<typeof assistantTranslation>;
     position: { x: number; y: number };
   } | null>(null);
   const closeTranslation = useStableCallback(() => setTranslation(null));
@@ -229,7 +230,7 @@ export function AssistantSelectionToolbar({
   const translationPanel = translation ? (
     <TranslationPopover
       environmentId={threadRef.environmentId}
-      text={translation.text}
+      selection={translation.selection}
       position={translation.position}
       onClose={closeTranslation}
     />
@@ -263,7 +264,7 @@ export function AssistantSelectionToolbar({
   const translate = () => {
     const rect = toolbarRef.current?.getBoundingClientRect();
     setTranslation({
-      text: selection.citation.text,
+      selection: assistantTranslation(selection.sourceAnchor.range, selection.citation.text),
       position: { x: rect?.left ?? 0, y: rect?.bottom ?? 0 },
     });
     dismiss();

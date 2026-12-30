@@ -158,6 +158,7 @@ import IconUserPlus from "@tabler/icons-react-native/IconUserPlus";
 import IconUsers from "@tabler/icons-react-native/IconUsers";
 import IconWifi from "@tabler/icons-react-native/IconWifi";
 import IconWifiOff from "@tabler/icons-react-native/IconWifiOff";
+import IconLanguage from "@tabler/icons-react-native/IconLanguage";
 import IconWorld from "@tabler/icons-react-native/IconWorld";
 import IconX from "@tabler/icons-react-native/IconX";
 import type { AndroidSymbol, SFSymbol, SymbolViewProps } from "expo-symbols";
@@ -247,6 +248,7 @@ const ANDROID_ICON_BY_SF_SYMBOL = {
   "folder.fill": IconFolder,
   gearshape: IconSettings,
   globe: IconWorld,
+  translate: IconLanguage,
   hammer: IconHammer,
   headphones: IconHeadphones,
   house: IconHome,

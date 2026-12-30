@@ -119,6 +119,8 @@ export const TranslationSettingsPatch = Schema.Struct({
 
 export const TranslateInput = Schema.Struct({
   text: Schema.String.check(Schema.isMaxLength(20_000)),
+  /** Blank lines separate independent runs in a formatted selection. */
+  segmented: Schema.optionalKey(Schema.Boolean),
   /** Translate with this (unsaved) service only, e.g. to test it; a redacted key uses the saved one. */
   service: Schema.optionalKey(TranslationService),
 });

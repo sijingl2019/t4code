@@ -404,6 +404,12 @@ import { useModelMentions } from "../../state/model-mentions";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
 import { composerDocumentAttachmentRecord } from "../../lib/composerContext";
 import * as Option from "effect/Option";
+import {
+  comparisonAtom,
+  comparisonRows,
+  toggleComparison,
+  type MessageComparison,
+} from "@t3tools/client-runtime/translation-comparison";
 import { appAtomRegistry } from "../../state/atom-registry";
 import {
   environmentThreadDetails,
@@ -2236,6 +2242,32 @@ type AssistantMessageRowProps = {
  * Isolated leaf that subscribes to `assistantMessageTextAtom` while streaming, so
  * assistant text deltas only re-render this row instead of `ThreadFeed` or its parent screen.
  */
+function InlineComparison({ comparison }: { comparison: MessageComparison }) {
+  const [active, setActive] = useState(-1);
+  const m = useMessages();
+  const error =
+    comparison.error ??
+    (comparison.result?.services.every((service) => service.error)
+      ? comparison.result.services[0]?.error
+      : undefined);
+  return (
+    <View className="w-full gap-1">
+      {error || !comparison.result ? (
+        <Text className="text-foreground-muted">{error ?? m(msg("Translating…"))}</Text>
+      ) : null}
+      {comparisonRows(comparison).map((row) => (
+        <Pressable
+          key={row.group}
+          onPress={() => setActive(row.group)}
+          className={cn("flex-row gap-3 rounded-md p-1", active === row.group && "bg-blue-500/20")}
+        >
+          <Text className="flex-1 text-foreground">{row.left}</Text>
+          <Text className="flex-1 text-foreground">{row.right}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
 const AssistantMessageRow = memo(function AssistantMessageRow(props: AssistantMessageRowProps) {
   const m = useMessages();
   const parentGallery = useContext(FilePreviewGallery);
@@ -2246,6 +2278,8 @@ const AssistantMessageRow = memo(function AssistantMessageRow(props: AssistantMe
       ? environmentThreadDetails.assistantMessageTextAtom(detailRef, itemId)
       : EMPTY_ASSISTANT_MESSAGE_TEXT_ATOM,
   );
+  const comparisonKey = `${props.environmentId}:${props.threadId}:${message.id}`;
+  const comparison = useAtomValue(comparisonAtom(comparisonKey));
   const renderedText = liveText ?? message.text;
   // Only an agent's reply holds a Codex question block; plans and reasoning stay as written.
   const shownMarkdown = useMemo(() => blankCodexQuestionFences(renderedText), [renderedText]);
@@ -2265,7 +2299,9 @@ const AssistantMessageRow = memo(function AssistantMessageRow(props: AssistantMe
       )}
       {...(enterAnimated ? { entering: FadeIn.duration(220) } : {})}
     >
-      {renderedText.trim().length > 0 ? (
+      {comparison ? (
+        <InlineComparison comparison={comparison} />
+      ) : renderedText.trim().length > 0 ? (
         <MarkdownImageAvailableWidthContext value={props.markdownContentWidth}>
           <AssistantMarkdownContent
             markdown={shownMarkdown}
@@ -2299,6 +2335,29 @@ const AssistantMessageRow = memo(function AssistantMessageRow(props: AssistantMe
             buttonSize={props.replyActionSize.button}
             iconSize={props.replyActionSize.icon}
           />
+          {!message.streaming && renderedText.trim() ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={comparison ? m(msg("Restore original")) : m(msg("Translate"))}
+              onPress={() =>
+                toggleComparison(
+                  appAtomRegistry,
+                  serverEnvironment.translateText,
+                  props.environmentId,
+                  comparisonKey,
+                  shownMarkdown,
+                )
+              }
+              className="h-7 w-7 items-center justify-center"
+            >
+              <SymbolView
+                name={comparison ? "arrow.uturn.backward" : "translate"}
+                size={props.replyActionSize.icon}
+                tintColor={iconSubtleColor}
+                type="monochrome"
+              />
+            </Pressable>
+          ) : null}
           <AssistantShareButton
             text={renderedText}
             iconColor={iconSubtleColor}
