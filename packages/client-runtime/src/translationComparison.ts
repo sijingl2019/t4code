@@ -12,7 +12,7 @@ import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { runAtomCommand, squashAtomCommandFailure } from "./state/runtime.ts";
 import type { createServerEnvironmentAtoms } from "./state/server.ts";
 
-export function prepareComparison(markdown: string) {
+function prepareComparison(markdown: string) {
   const tree = comparisonTree(markdown);
   const rows: { text: string; translate: boolean; group: number }[] = [];
   let group = 0;
@@ -53,8 +53,8 @@ export function prepareComparison(markdown: string) {
   return { tree, rows };
 }
 
-export type Comparison = ReturnType<typeof prepareComparison>;
-export type ComparedService = { serviceId: string; name: string; lines: string[]; error?: string };
+type Comparison = ReturnType<typeof prepareComparison>;
+type ComparedService = { serviceId: string; name: string; lines: string[]; error?: string };
 
 export function translatedTree(source: Comparison, lines: string[]) {
   function copy(node: Element): Element {
@@ -73,7 +73,7 @@ export function translatedTree(source: Comparison, lines: string[]) {
   };
 }
 
-export async function translateComparison(
+async function translateComparison(
   registry: AtomRegistry.AtomRegistry,
   command: ReturnType<typeof createServerEnvironmentAtoms>["translateText"],
   environmentId: EnvironmentId,
