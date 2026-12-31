@@ -13,7 +13,7 @@ export const isQuickChatWindowName = (name: string): boolean =>
   name.startsWith(QUICK_CHAT_WINDOW_NAME_PREFIX);
 
 /** Upper middle of the display, leaving room for the reply below the box. */
-export function quickChatPlacement(workArea: Electron.Rectangle): { x: number; y: number } {
+function quickChatPlacement(workArea: Electron.Rectangle): { x: number; y: number } {
   return {
     x: Math.round(workArea.x + Math.max(0, workArea.width - WIDTH) / 2),
     y: Math.round(workArea.y + workArea.height * 0.16),
@@ -21,7 +21,7 @@ export function quickChatPlacement(workArea: Electron.Rectangle): { x: number; y
 }
 
 /** Keeps the bottom edge on the display; the page scrolls what does not fit. */
-export function quickChatHeight(requested: number, y: number, workArea: Electron.Rectangle) {
+function quickChatHeight(requested: number, y: number, workArea: Electron.Rectangle) {
   const available = workArea.y + workArea.height - EDGE_GAP - y;
   return Math.round(Math.max(INITIAL_HEIGHT, Math.min(requested, available)));
 }

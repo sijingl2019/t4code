@@ -261,10 +261,7 @@ export function SidebarBotsShelfHeader(props: {
 }
 
 /** Stacked project icons (at most 10, then a circled +) with a trailing count. */
-export function ProjectAvatarStack(props: {
-  projects: readonly SidebarProjectSnapshot[];
-  count: number;
-}) {
+function ProjectAvatarStack(props: { projects: readonly SidebarProjectSnapshot[]; count: number }) {
   if (props.projects.length === 0) return null;
   const visible = props.projects.slice(0, MAX_STACKED_PROJECT_AVATARS);
   const circle =

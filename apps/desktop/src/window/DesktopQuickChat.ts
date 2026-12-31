@@ -39,7 +39,7 @@ export function isQuickChatLink(value: string, isDevelopment: boolean): boolean 
 
 const { logWarning } = makeComponentLogger("desktop-quick-chat");
 
-export const make = Effect.gen(function* () {
+const make = Effect.gen(function* () {
   const desktopWindow = yield* DesktopWindow.DesktopWindow;
   const electronWindow = yield* ElectronWindow.ElectronWindow;
   const clientSettings = yield* DesktopClientSettings.DesktopClientSettings;
