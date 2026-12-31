@@ -95,7 +95,7 @@ interface ThreadDetailsPanelProps extends Pick<
   onStartFromOriginChange: (startFromOrigin: boolean) => void;
   onCheckoutPullRequestRequest?: (reference: string) => void;
   onComposerFocusRequest: () => void;
-  onOpenChanges?: () => void;
+  onOpenChanges?: (repositoryPath: string | null, scope: "branch" | "unstaged") => void;
   onRunProjectScript: (script: ProjectScript) => void;
   onRunLaunchScript?: (script: VscodeLaunchScript) => void; // t4code: .vscode/launch.json
   isActionRunning?: (actionId: string) => boolean; // t4code
@@ -339,6 +339,8 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               reachesTracked={props.worktreePath === null ? tracksFolders : taskFolder !== null}
               onTaskFolderChange={taskFolderQuery.refresh}
               explainsEmpty={!folderIsRepo}
+              workspaceMutationId={props.workspaceMutationId}
+              onOpenChanges={showChanges ? props.onOpenChanges : undefined}
               showActions={visible.gitActions}
             />
           ) : null,
