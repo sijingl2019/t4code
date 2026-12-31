@@ -151,14 +151,14 @@ export function ComparisonPanel({
       </div>
       <div
         ref={panes}
-        className="grid max-h-[65dvh] min-h-0 grid-cols-2 divide-x text-sm [&_[data-pair]]:cursor-pointer [&_[data-pair]]:rounded-sm [&_[data-pair]:hover]:bg-accent [&_[data-selected-pair]]:bg-primary/20 [&_[data-selected-pair]]:ring-inset [&_[data-selected-pair]]:ring-1 [&_[data-selected-pair]]:ring-primary/30"
+        className="grid max-h-[65dvh] grid-cols-2 grid-rows-1 divide-x overflow-hidden text-sm [&_[data-pair]]:cursor-pointer [&_[data-pair]]:rounded-sm [&_[data-pair]:hover]:bg-accent [&_[data-selected-pair]]:bg-primary/20 [&_[data-selected-pair]]:ring-inset [&_[data-selected-pair]]:ring-1 [&_[data-selected-pair]]:ring-primary/30"
         onClick={(event) => {
           if (!translated || event.currentTarget.ownerDocument.getSelection()?.toString()) return;
           const node = (event.target as Element).closest<HTMLElement>("[data-pair]");
           if (node) select(groups.indexOf(Number(node.dataset.pair)), node);
         }}
       >
-        <div className="overflow-auto px-3 py-2">
+        <div className="min-h-0 overflow-auto px-3 py-2">
           <ChatMarkdown
             text={text}
             tree={source.tree}
@@ -166,7 +166,7 @@ export function ComparisonPanel({
             environmentId={environmentId}
           />
         </div>
-        <div ref={right} className="overflow-auto px-3 py-2">
+        <div ref={right} className="min-h-0 overflow-auto px-3 py-2">
           {translated ? (
             <ChatMarkdown
               text={text}
