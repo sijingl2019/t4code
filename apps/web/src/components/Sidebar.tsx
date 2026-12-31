@@ -42,7 +42,10 @@ import {
   createInboxReturnTracker,
   inboxActiveOrder,
   isThreadInWorkingShelf, // t4code
+  isThreadWaiting,
 } from "@t3tools/client-runtime/state/thread-inbox";
+import { resolveThreadListRowStatus } from "@t3tools/client-runtime/state/thread-status";
+import { backgroundWorkHoldsCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import {
   createMemoizedSettledThreadSorter,
   deriveThreadListShelves,
@@ -247,7 +250,6 @@ import {
   useThreadJumpHintsVisible,
   type SidebarListItem,
   type SidebarSection,
-  resolveThreadStatusPill,
 } from "./Sidebar.logic";
 import {
   createSidebarCollisionDetection,
@@ -1476,10 +1478,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     ? quietListedThreads.filter(
         (thread) =>
           threadRuntimeIsActive(thread.runtime) ||
-          // t4code: also keep threads waiting on approval, input, a sub-thread, or background work
-          ["Waiting", "Pending Approval", "Awaiting Input"].includes(
-            resolveThreadStatusPill({ thread })?.label ?? "",
-          ),
+          isThreadWaiting(thread) ||
+          resolveThreadListRowStatus(thread) === "waiting" ||
+          backgroundWorkHoldsCompletion(thread.pendingBackgroundTasks ?? []),
       )
     : quietListedThreads;
   const routeRowThreadKey =
@@ -4962,7 +4963,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                   onChange={filterSettled}
                                 />
                               } // t4code
-                              dragging={from !== null}
                               dragging={from !== null && projectFolders === null}
                               isDropTarget={dragTargetSection === "settled"}
                               toggle={{

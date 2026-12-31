@@ -227,7 +227,7 @@ export function QuickChatInput(props: {
     menuOpen,
     disabled: false,
     terminalOpen: false,
-    modelPickerOpen: false,
+    isModelPickerOpen: () => false,
     targetRef: props.formRef,
   });
 

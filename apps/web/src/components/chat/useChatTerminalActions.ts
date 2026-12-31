@@ -198,7 +198,7 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
       return;
     // An open drawer behind the panel is shown, not closed unseen.
     if (uncoverDrawer() && !nextOpen) {
-      focusActiveDrawerTerminal(activeThreadRef);
+      focusActiveDrawerTerminal(drawerRef);
       return;
     }
     if (nextOpen && hasTerminalWriteAccess() && terminalUiState.terminalIds.length === 0) {
