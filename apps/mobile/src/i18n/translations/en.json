@@ -7486,6 +7486,8 @@
   "7f879e9053679146": "Name (optional)",
   "f5b1b8a844c0bd76": "Endpoint URL",
   "49d25a72875dfca5": "Hub URL",
+  "54cc409f4767ddae": ["Delete ", ["name"], "?"],
+  "61dcc4eb4e4ea337": "Could not delete the model",
   "eb3fb9030c47ad09": "Agents here can then launch, message and wait on threads there. It appears under Clients in that machine's Sharing & access, where it can be revoked.",
   "0f50fb9f56cfb67d": "Create a link on a machine: Settings → Sharing & access → Clients → Create link, then paste its code here.",
   "2dda864ac26b7a41": ["Create a link on ", { "i": 1, "v": "v" }, ": Settings → Sharing & access → Clients → Create link, then paste its code here."],

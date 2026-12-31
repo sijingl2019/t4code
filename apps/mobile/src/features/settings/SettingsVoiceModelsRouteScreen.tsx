@@ -40,7 +40,7 @@ export function SettingsVoiceModelsRouteScreen({
   const [query, setQuery] = useState("");
   const searching = query.trim() !== "";
   // Catalog order, not state order: re-sorting when a download finishes would move rows under a tap.
-  const models = voice.models
+  const models = (voice.botModel ? [voice.botModel, ...voice.models] : voice.models)
     .map((model) => {
       const benchmark = benchmarks.get(model.id);
       return benchmark ? { ...model, benchmark } : model;

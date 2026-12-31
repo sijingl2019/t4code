@@ -260,6 +260,7 @@ export const EnvironmentSpeechModel = Schema.Struct({
 export type EnvironmentSpeechModel = typeof EnvironmentSpeechModel.Type;
 
 export const EnvironmentSpeechModels = Schema.Struct({
+  botModel: Schema.optionalKey(EnvironmentSpeechModel),
   models: Schema.Array(EnvironmentSpeechModel),
 });
 export type EnvironmentSpeechModels = typeof EnvironmentSpeechModels.Type;

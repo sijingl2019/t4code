@@ -90,8 +90,15 @@ export class OnesClient extends IssueTrackerClient {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: this.connection.email, password: this.connection.password }),
     });
-    if (res.status === 401)
-      throw new IssueTrackerClientError("ONES login rejected (check email/password).");
+    if (res.status === 401) {
+      // ONES answers with a JSON `errcode`; an access gate in front of it sends its own page.
+      const rejection: J = await res.json().catch(() => null);
+      throw new IssueTrackerClientError(
+        rejection?.errcode
+          ? "ONES login rejected (check email/password)."
+          : `${new URL(res.url || this.baseUrl).origin} refused the request before it reached ONES: check the URL.`,
+      );
+    }
     if (res.status === 404)
       throw new IssueTrackerClientError("ONES login endpoint not found: check the URL.");
     if (!res.ok) throw new IssueTrackerClientError(`ONES login failed: HTTP ${res.status}`);

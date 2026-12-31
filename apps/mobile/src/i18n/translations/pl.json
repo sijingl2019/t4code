@@ -8582,6 +8582,8 @@
   "7f879e9053679146": "Nazwa (opcjonalnie)",
   "f5b1b8a844c0bd76": "Adres URL punktu końcowego",
   "49d25a72875dfca5": "Adres URL huba",
+  "54cc409f4767ddae": ["Usunąć ", ["name"], "?"],
+  "61dcc4eb4e4ea337": "Nie udało się usunąć modelu",
   "eb3fb9030c47ad09": "Agenci w tym środowisku mogą wtedy uruchamiać wątki tam, wysyłać do nich wiadomości i czekać na wynik. Ta aplikacja pojawi się w sekcji Klienci w Udostępnianiu i dostępie tej maszyny, gdzie można odwołać ten dostęp.",
   "0f50fb9f56cfb67d": "Utwórz połączenie na maszynie: Ustawienia → Udostępnianie i dostęp → Klienci → Utwórz połączenie, a następnie wklej tutaj jego kod.",
   "2dda864ac26b7a41": ["Utwórz połączenie na ", { "i": 1, "v": "v" }, ": Ustawienia → Udostępnianie i dostęp → Klienci → Utwórz połączenie, a następnie wklej tutaj jego kod."],

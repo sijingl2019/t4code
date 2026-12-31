@@ -7961,6 +7961,8 @@
   "7f879e9053679146": "Nombre (opcional)",
   "f5b1b8a844c0bd76": "URL del punto de conexión",
   "49d25a72875dfca5": "URL del hub",
+  "54cc409f4767ddae": ["¿Eliminar ", ["name"], "?"],
+  "61dcc4eb4e4ea337": "No se pudo eliminar el modelo",
   "eb3fb9030c47ad09": "Así los agentes de aquí podrán iniciar hilos allí, enviarles mensajes y esperarlos. Aparece en Clientes, en Compartir y acceso de esa máquina, donde se puede revocar.",
   "0f50fb9f56cfb67d": "Crea un enlace en una máquina: Ajustes → Compartir y acceso → Clientes → Crear enlace, y pega aquí su código.",
   "2dda864ac26b7a41": ["Crea un enlace en ", { "i": 1, "v": "v" }, ": Ajustes → Compartir y acceso → Clientes → Crear enlace, y pega aquí su código."],

@@ -6,6 +6,7 @@ import { useIsFocused, useNavigation } from "@react-navigation/native";
 import {
   cancelEnvironmentSpeechModelDownload,
   installEnvironmentSpeechModel,
+  removeEnvironmentSpeechModel,
   selectEnvironmentSpeechModel,
   unloadEnvironmentSpeechModel,
 } from "@t3tools/client-runtime/voice-input";
@@ -55,8 +56,13 @@ export function useVoiceModels(environmentId: EnvironmentId, label: string) {
   const [requested, setRequested] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const models = AsyncResult.getOrElse(modelsResult, () => null)?.models ?? [];
-  const downloading = requested !== null || models.some(isDownloading);
+  const catalog = AsyncResult.getOrElse(modelsResult, () => null);
+  const models = catalog?.models ?? [];
+  const botModel = catalog?.botModel;
+  const downloading =
+    requested !== null ||
+    (botModel && isDownloading(botModel)) === true ||
+    models.some(isDownloading);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- polls the environment's download progress while one runs
   useEffect(() => {
@@ -86,6 +92,19 @@ export function useVoiceModels(environmentId: EnvironmentId, label: string) {
     connection,
     status,
     models,
+    botModel,
+    removeBotModel: () => {
+      if (!ready || !botModel) return;
+      Dialog.confirm({
+        title: gt`Delete ${{ name: botModel.name }}?`,
+        message: botModel.name,
+        confirmText: gt({ context: "verb" })`Delete`,
+        onConfirm: () =>
+          void run(gt`Could not delete the model`, () =>
+            runSpeech(removeEnvironmentSpeechModel(connection, botModel.id)),
+          ),
+      });
+    },
     loading:
       modelsResult._tag === "Initial" ||
       (AsyncResult.isFailure(modelsResult) && modelsResult.waiting),
@@ -100,7 +119,10 @@ export function useVoiceModels(environmentId: EnvironmentId, label: string) {
       if (!ready) return;
       Dialog.confirm({
         title: gt`Download ${{ model: model.name }}?`,
-        message: gt`${{ environment: label }} will download ${{ size: formatBytes(model.size) }} and use it as its transcription model.`,
+        message:
+          model.id === botModel?.id
+            ? label + " · " + formatBytes(model.size)
+            : gt`${{ environment: label }} will download ${{ size: formatBytes(model.size) }} and use it as its transcription model.`,
         confirmText: gt({ context: "verb" })`Download`,
         onConfirm: () =>
           void run(
@@ -242,6 +264,17 @@ export function VoiceModelRow(props: {
   const gt = useGT();
   const { model, voice, separated } = props;
   const meta = <ModelStats model={model} language={props.language} />;
+  if (model.state === "installed" && model.id === voice.botModel?.id)
+    return (
+      <ListActionRow
+        icon="trash"
+        label={model.name}
+        description={model.description}
+        meta={meta}
+        disabled={!voice.canManage || voice.busy || voice.downloading}
+        onPress={voice.removeBotModel}
+      />
+    );
   if (model.state === "installed")
     return (
       <ListChoiceRow

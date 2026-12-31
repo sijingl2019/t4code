@@ -106,6 +106,7 @@ import { MemoryService } from "../memory/MemoryService.ts"; // t4code
 import { BotItemService } from "../bots/BotItemService.ts"; // t4code
 import { BotUpkeep } from "../bots/BotUpkeep.ts"; // t4code
 import { FeishuConnector } from "../bots/FeishuConnector.ts"; // t4code
+import { SpeechModelStore } from "../speech/SpeechModelStore.ts";
 import { BotAsks } from "../bots/BotAsks.ts"; // t4code
 import { BotMail } from "../bots/BotMail.ts"; // t4code
 import { BotPackages } from "../bots/BotPackages.ts"; // t4code
@@ -307,7 +308,10 @@ const layerVcsStatusAndTasks = Layer.mergeAll(
   TaskFolders.layer,
 ).pipe(Layer.provideMerge(layerGitWorkflow));
 
-const layerRuntime = RuntimeLayer.layerProduction.pipe(Layer.provideMerge(layerVcsStatusAndTasks));
+const layerRuntime = RuntimeLayer.layerProduction.pipe(
+  Layer.provide(Layer.mock(SpeechModelStore)({})),
+  Layer.provideMerge(layerVcsStatusAndTasks),
+);
 
 const layerPeerCore = Layer.mergeAll(PeerLinks.layer, HandoffGit.layer).pipe(
   Layer.provideMerge(layerRuntime),

@@ -250,6 +250,7 @@ it("tests the selected model after download and preserves its transcript across 
     gpuDevices: [],
   } satisfies EnvironmentSpeechStatus;
   let installed = false;
+  let botInstalled = false;
   const fetch = globalThis.fetch;
   using _network = vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
     const url = new URL(input instanceof Request ? input.url : input, window.location.href);
@@ -258,12 +259,24 @@ it("tests the selected model after download and preserves its transcript across 
         Response.json(installed ? status : { ...status, state: "missing-model" }),
       );
     if (url.pathname === "/api/voice/models/download") {
-      installed = true;
+      if (installed) botInstalled = true;
+      else installed = true;
       return Promise.resolve(Response.json({ models: [model] }));
     }
     if (url.pathname === "/api/voice/models")
       return Promise.resolve(
         Response.json({
+          ...(installed
+            ? {
+                botModel: {
+                  ...model,
+                  id: "TelegramMessenger/TinyASR",
+                  name: "TinyASR",
+                  active: botInstalled,
+                  state: botInstalled ? "installed" : "downloadable",
+                },
+              }
+            : {}),
           models: [
             installed ? model : { ...model, state: "downloadable", active: false },
             {
@@ -348,6 +361,11 @@ it("tests the selected model after download and preserves its transcript across 
           expect(screen.getByRole("button", { name: "Set up voice input" }).query()).toBeNull();
           await userEvent.click(download);
           await expect.element(screen.getByText("Ready", { exact: true })).toBeVisible();
+          await expect.element(screen.getByText("TinyASR", { exact: false })).toBeVisible();
+          await userEvent.click(download);
+          await expect
+            .element(screen.getByRole("button", { name: "Delete TinyASR" }))
+            .toBeVisible();
           await userEvent.click(screen.getByRole("button", { name: "Advanced", exact: true }));
           await expect.element(testModel).toBeVisible();
           expect(screen.getByRole("button", { name: "Set up voice input" }).query()).toBeNull();

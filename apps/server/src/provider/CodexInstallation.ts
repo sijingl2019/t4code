@@ -698,7 +698,7 @@ export const makeCodexInstallation = Effect.fn("makeCodexInstallation")(function
           }),
         ),
         Stream.run(fs.sink(archivePath, { flag: "wx", mode: 0o600 })),
-        Effect.timeout("45 minutes"),
+        Effect.timeout("90 minutes"),
         Effect.catchTags({
           TimeoutError: (cause) =>
             installationError(

@@ -162,6 +162,27 @@ describe("ONES issues", () => {
     expect(logins).toBe(2);
   });
 
+  it("blames the password only when ONES itself rejects the login", async () => {
+    const failure = (response: Response) =>
+      new OnesClient(
+        { baseUrl: "https://ones.example", teamUuid: "", email: "a@b", password: "x" },
+        (async () => response) as typeof fetch,
+      )
+        .testConnection()
+        .catch((e: Error) => e.message);
+    expect(
+      await failure(
+        Response.json({ code: 401, errcode: "AuthFailure.InvalidPassword" }, { status: 401 }),
+      ),
+    ).toBe("ONES login rejected (check email/password).");
+    const gateway = new Response("<h1>401 Authorization Required</h1>", { status: 401 });
+    // Where the request ended up after redirects.
+    Object.defineProperty(gateway, "url", { value: "https://gate.example/project/api/login" });
+    expect(await failure(gateway)).toBe(
+      "https://gate.example refused the request before it reached ONES: check the URL.",
+    );
+  });
+
   it("filters listed issues by status: default hides done, include/exclude use status ids", async () => {
     const queries: string[] = [];
     const fakeFetch = (async (url: string, init?: RequestInit) => {

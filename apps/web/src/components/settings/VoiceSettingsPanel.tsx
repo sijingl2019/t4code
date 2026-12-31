@@ -713,6 +713,7 @@ function useVoiceModels(prepared: PreparedConnection | null) {
   const gt = useGT();
   const canManage = useEnvironmentScope(prepared?.environmentId ?? null, AuthSettingsWriteScope);
   const [models, setModels] = useState<readonly EnvironmentSpeechModel[]>([]);
+  const [botModel, setBotModel] = useState<EnvironmentSpeechModel>();
   const [status, setStatus] = useState<EnvironmentSpeechStatus | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -723,6 +724,7 @@ function useVoiceModels(prepared: PreparedConnection | null) {
     setBusy(false);
     setRequestedDownload(null);
     setModels([]);
+    setBotModel(undefined);
     setStatus(null);
     setLoadFailed(false);
   }
@@ -739,6 +741,7 @@ function useVoiceModels(prepared: PreparedConnection | null) {
         ]);
         if (current !== epoch.current || revision !== refreshRevision.current) return;
         setStatus(nextStatus);
+        setBotModel(nextModels.botModel);
         setModels((previous) => {
           if (mode === "foreground") return nextModels.models;
           const benchmarks = new Map(previous.map((model) => [model.id, model.benchmark]));
@@ -772,6 +775,8 @@ function useVoiceModels(prepared: PreparedConnection | null) {
   }, [prepared, refresh]);
   const downloading =
     requestedDownload !== null ||
+    botModel?.state === "downloading" ||
+    botModel?.state === "verifying" ||
     models.some((model) => model.state === "downloading" || model.state === "verifying");
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- polls progress while a local request or the environment reports an active download
   useEffect(() => {
@@ -818,6 +823,7 @@ function useVoiceModels(prepared: PreparedConnection | null) {
   };
   return {
     models,
+    botModel,
     status,
     loading: prepared !== null && status === null && !loadFailed,
     run,
@@ -1013,10 +1019,12 @@ function SpeechEngineRows({
 
 /** One line on the model the destination uses, so the default view never needs the browser. */
 function SpeechModelSummaryRow({
+  bot,
   prepared,
   language,
-  catalog: { status, models, run, controlsDisabled, requestedDownload },
+  catalog: { status, models, run, controlsDisabled, requestedDownload, canCancel },
 }: {
+  bot?: EnvironmentSpeechModel;
   prepared: PreparedConnection;
   /** The person's dictation language setting, which picks the model offered before any is chosen. */
   language: string;
@@ -1026,7 +1034,7 @@ function SpeechModelSummaryRow({
   const gt = useGT();
   const [preferred] = useState(preferredSpeechLanguages);
   if (!status) return null;
-  const title = gt({ context: "speech-to-text model setting" })`Model`;
+  const title = bot ? gt`Bots` : gt({ context: "speech-to-text model setting" })`Model`;
   if (!status.supported)
     return (
       <SettingsRow
@@ -1036,7 +1044,7 @@ function SpeechModelSummaryRow({
     );
   // With nothing installed, offer what first-use setup would: a model that hears their language.
   const setupChoice =
-    status.state === "missing-model"
+    !bot && status.state === "missing-model"
       ? chooseSetupSpeechModel(models, {
           selectedModelId: status.modelId,
           intent: language,
@@ -1045,6 +1053,7 @@ function SpeechModelSummaryRow({
         })
       : null;
   const listed =
+    bot ??
     models.find((model) => model.active) ??
     setupChoice?.model ??
     models.find((model) => model.id === status.modelId);
@@ -1093,7 +1102,12 @@ function SpeechModelSummaryRow({
             onClick={() =>
               void run(
                 gt`Could not download the model`,
-                () => runEnvironmentSpeech(installEnvironmentSpeechModel(prepared, model.id)),
+                () =>
+                  runEnvironmentSpeech(
+                    bot
+                      ? downloadEnvironmentSpeechModel(prepared, model.id)
+                      : installEnvironmentSpeechModel(prepared, model.id),
+                  ),
                 model.id,
               )
             }
@@ -1101,6 +1115,36 @@ function SpeechModelSummaryRow({
             <DownloadIcon />
             <T>Download</T>
           </Button>
+        ) : bot ? (
+          model.state === "installed" ? (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={controlsDisabled}
+              aria-label={gt`Delete ${{ name: model.name }}`}
+              onClick={() =>
+                void run(gt`Could not delete the model`, () =>
+                  runEnvironmentSpeech(removeEnvironmentSpeechModel(prepared, model.id)),
+                )
+              }
+            >
+              <Trash2Icon />
+              <T>Delete</T>
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!canCancel}
+              onClick={() =>
+                void run(gt`Could not cancel the download`, () =>
+                  runEnvironmentSpeech(cancelEnvironmentSpeechModelDownload(prepared, model.id)),
+                )
+              }
+            >
+              <T>Cancel</T>
+            </Button>
+          )
         ) : needsSelection ? (
           <Button
             size="sm"
@@ -1792,6 +1836,14 @@ export function VoiceSettingsPanel() {
         )}
         {prepared ? (
           <SpeechModelSummaryRow
+            prepared={prepared}
+            language={settings.speechLanguage}
+            catalog={catalog}
+          />
+        ) : null}
+        {prepared && catalog.botModel ? (
+          <SpeechModelSummaryRow
+            bot={catalog.botModel}
             prepared={prepared}
             language={settings.speechLanguage}
             catalog={catalog}

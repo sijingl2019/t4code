@@ -1526,7 +1526,10 @@ export function VoiceModelsScreen() {
   const [requested, setRequested] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const models = AsyncResult.getOrElse(modelsResult, () => null)?.models ?? [];
+  const catalog = AsyncResult.getOrElse(modelsResult, () => null);
+  const models = catalog?.botModel
+    ? [catalog.botModel, ...catalog.models]
+    : (catalog?.models ?? []);
   const downloading = requested || models.some(isDownloading);
 
   // The environment reports download progress only when asked, so poll while one runs.
@@ -1683,7 +1686,9 @@ export function VoiceModelsScreen() {
                   onPress={() => void run("cancel", cancelVoiceModelDownload, model.id)}
                 />
               ) : null}
-              {model.state === "installed" && !model.active ? (
+              {model.state === "installed" &&
+              !model.active &&
+              model.id !== catalog?.botModel?.id ? (
                 <ActionRow
                   icon="checkmark.circle"
                   title={m(msg("Use this model"))}

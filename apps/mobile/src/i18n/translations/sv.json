@@ -7736,6 +7736,8 @@
   "7f879e9053679146": "Namn (valfritt)",
   "f5b1b8a844c0bd76": "Slutpunktens URL",
   "49d25a72875dfca5": "Hubb-URL",
+  "54cc409f4767ddae": ["Ta bort ", ["name"], "?"],
+  "61dcc4eb4e4ea337": "Det gick inte att ta bort modellen",
   "eb3fb9030c47ad09": "Agenter här kan sedan starta, skicka meddelanden till och vänta på trådar där. Den visas under Klienter i datorns Delning och åtkomst, där den kan återkallas.",
   "0f50fb9f56cfb67d": "Skapa en länk på en dator: Inställningar → Delning och åtkomst → Klienter → Skapa länk, och klistra sedan in koden här.",
   "2dda864ac26b7a41": ["Skapa en länk på ", { "i": 1, "v": "v" }, ": Inställningar → Delning och åtkomst → Klienter → Skapa länk och klistra sedan in dess kod här."],

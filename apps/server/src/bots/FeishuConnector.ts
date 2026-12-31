@@ -24,6 +24,7 @@ import * as ThreadManagementService from "../orchestration-v2/ThreadManagementSe
 import * as Scheduler from "../scheduling/Scheduler.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as ServerSettingsModule from "../serverSettings.ts";
+import { makeBotTranscriber } from "./botSpeech.ts";
 import { makeBotChatLauncher } from "./botChats.ts";
 import { botHomePath, botReplyText } from "./botHome.ts";
 
@@ -105,6 +106,65 @@ function feishuPrompt(input: {
   ].join("\n");
 }
 
+export const feishuMessageContent = Effect.fn("FeishuConnector.messageContent")(function* (
+  msg: Pick<Lark.NormalizedMessage, "rawContentType" | "resources" | "messageId" | "content">,
+  download: (
+    request: Parameters<Lark.Client["im"]["v1"]["messageResource"]["get"]>[0],
+  ) => Promise<AsyncIterable<unknown>>,
+  transcribe: (pcm: Float32Array) => Effect.Effect<string, BotError>,
+) {
+  if (msg.rawContentType !== "audio") return msg.content;
+  const audio = msg.resources.find((resource) => resource.type === "audio");
+  if (!audio) return yield* fail("Missing voice message");
+  const pcm = yield* Effect.tryPromise({
+    try: async () => {
+      const resource = await download({
+        params: { type: "file" },
+        path: { message_id: msg.messageId, file_key: audio.fileKey },
+      });
+      const chunks: Buffer[] = [];
+      let size = 0;
+      for await (const chunk of resource) {
+        if (!Buffer.isBuffer(chunk) || size + chunk.length > 4 * 1024 * 1024)
+          throw new Error("Invalid voice message size");
+        size += chunk.length;
+        chunks.push(chunk);
+      }
+      const bytes = Buffer.concat(chunks, size);
+      if (
+        bytes.toString("ascii", 0, 4) !== "OggS" ||
+        bytes.toString("ascii", 28, 36) !== "OpusHead"
+      )
+        throw new Error("Expected Ogg Opus audio");
+      const { OggOpusDecoder } = await import("ogg-opus-decoder");
+      // The decoder accepts sampleRate at runtime but omits it from its constructor type.
+      const options = { sampleRate: 16_000, forceStereo: false };
+      const decoder = new OggOpusDecoder(options);
+      try {
+        await decoder.ready;
+        const decoded = await decoder.decodeFile(bytes);
+        const samples = decoded.channelData[0];
+        if (
+          !samples?.length ||
+          decoded.errors.length ||
+          Number(decoded.sampleRate) !== options.sampleRate
+        )
+          throw new Error("Invalid voice recording");
+        for (let i = 0; i < samples.length; i++) {
+          samples[i] = Math.max(-1, Math.min(1, samples[i]!));
+        }
+        return samples;
+      } finally {
+        decoder.free();
+      }
+    },
+    catch: fail,
+  });
+  const text = (yield* transcribe(pcm)).trim();
+  if (!text) return yield* fail("No speech detected");
+  return text;
+});
+
 const IMAGE_FILE = /\.(png|jpe?g|gif|webp|bmp)$/i;
 
 const safeFileName = (name: string) =>
@@ -163,6 +223,7 @@ export const layer = Layer.effect(
     const orchestrator = yield* Orchestrator.OrchestratorV2;
     const projections = yield* ProjectionStore.ProjectionStoreV2;
     const scheduler = yield* Scheduler.Scheduler;
+    const botSpeech = yield* makeBotTranscriber;
     const config = yield* ServerConfig.ServerConfig;
     const launchChat = yield* makeBotChatLauncher;
     const runFork = Effect.runForkWith(yield* Effect.context<never>());
@@ -225,10 +286,35 @@ export const layer = Layer.effect(
         );
         return;
       }
+      if (msg.rawContentType === "audio" && !(yield* botSpeech.ready)) {
+        yield* send(
+          "Voice messages are disabled. My owner can download TinyASR in Settings → Voice. Please send text for now.",
+        );
+        return;
+      }
       yield* Effect.tryPromise({
         try: () => channel.addReaction(msg.messageId, WORKING_EMOJI),
         catch: fail,
       }).pipe(Effect.ignore);
+      const content = yield* feishuMessageContent(
+        msg,
+        async (request) =>
+          (await channel.rawClient.im.v1.messageResource.get(request)).getReadableStream(),
+        botSpeech.transcribe,
+      ).pipe(
+        Effect.catch((error) =>
+          Effect.gen(function* () {
+            yield* Effect.logWarning("Feishu voice transcription failed", { reason: error._tag });
+            yield* Effect.tryPromise({
+              try: () => channel.removeReactionByEmoji(msg.messageId, WORKING_EMOJI),
+              catch: fail,
+            }).pipe(Effect.ignore);
+            yield* send("I couldn't transcribe this voice message. Please try again or send text.");
+            return null;
+          }),
+        ),
+      );
+      if (content === null) return;
       const files = yield* saveFiles(bot, channel, msg).pipe(
         Effect.catch((error: BotError) =>
           Effect.logWarning("Feishu file download failed", { error: error.message }).pipe(
@@ -239,7 +325,7 @@ export const layer = Layer.effect(
       const text = feishuPrompt({
         senderName: msg.senderName ?? msg.senderId,
         direct: msg.chatType === "p2p",
-        content: msg.content,
+        content,
         files,
       });
       const messageId = feishuMessageId(bot.id, msg.chatId, msg.messageId);
@@ -274,7 +360,7 @@ export const layer = Layer.effect(
           .pipe(Effect.mapError(fail));
         return;
       }
-      const firstLine = msg.content.split("\n")[0]?.trim().slice(0, 60) || "message";
+      const firstLine = content.split("\n")[0]?.trim().slice(0, 60) || "message";
       // Where it came from, as Orca names Slack threads: the group's name, or the person in a DM.
       const place =
         msg.chatType === "p2p"

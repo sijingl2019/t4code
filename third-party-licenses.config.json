@@ -230,6 +230,46 @@
   ],
   "packageOverrides": [
     {
+      "name": "tinyasr-js",
+      "version": "0.2.0",
+      "generatedNotice": {
+        "licenseId": "Apache-2.0",
+        "copyrights": ["Copyright 2026 yb"]
+      }
+    },
+    {
+      "name": "ogg-opus-decoder",
+      "version": "1.7.5",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright 2021-2026 Ethan Halsall"]
+      }
+    },
+    {
+      "name": "@wasm-audio-decoders/common",
+      "version": "9.0.7",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright 2021-2026 Ethan Halsall"]
+      }
+    },
+    {
+      "name": "@wasm-audio-decoders/opus-ml",
+      "version": "0.0.3",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright 2021-2026 Ethan Halsall"]
+      }
+    },
+    {
+      "name": "opus-decoder",
+      "version": "0.7.12",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright 2021-2026 Ethan Halsall"]
+      }
+    },
+    {
       "name": "@microsoft/copilot-sdk",
       "version": "2.0.16",
       "sourceUrl": "https://github.com/github/copilot-sdk",

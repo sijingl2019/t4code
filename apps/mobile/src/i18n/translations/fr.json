@@ -7981,6 +7981,8 @@
   "7f879e9053679146": "Nom (facultatif)",
   "f5b1b8a844c0bd76": "URL du point de terminaison",
   "49d25a72875dfca5": "URL du hub",
+  "54cc409f4767ddae": ["Supprimer ", ["name"], " ?"],
+  "61dcc4eb4e4ea337": "Impossible de supprimer le modèle",
   "eb3fb9030c47ad09": "Les agents d’ici pourront alors lancer des fils là-bas, leur envoyer des messages et les attendre. L’association apparaît sous Clients dans Partage et accès de cette machine, où elle peut être révoquée.",
   "0f50fb9f56cfb67d": "Créez un lien sur une machine : Paramètres → Partage et accès → Clients → Créer un lien, puis collez son code ici.",
   "2dda864ac26b7a41": ["Créez un lien sur ", { "i": 1, "v": "v" }, " : Paramètres → Partage et accès → Clients → Créer un lien, puis collez son code ici."],

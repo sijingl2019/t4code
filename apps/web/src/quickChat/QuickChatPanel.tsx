@@ -20,7 +20,7 @@ import {
   PlusIcon,
   SquareIcon,
 } from "lucide-react";
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import ChatMarkdown from "../components/ChatMarkdown";
 import { ComposerAttachInput } from "../components/chat/ComposerAttachmentStrip";
@@ -112,6 +112,12 @@ function Conversation(props: {
   readonly onStartOver: () => void;
 }) {
   const { threadRef, sending } = props;
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const latestSendId = props.pending.at(-1)?.id;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- return to the bottom on send, but allow scrolling back during streaming
+  useLayoutEffect(() => {
+    if (latestSendId !== undefined && viewportRef.current) viewportRef.current.scrollTop = 0;
+  }, [latestSendId]);
   const thread = useEnvironmentThread(
     threadRef?.environmentId ?? null,
     threadRef?.threadId ?? null,
@@ -169,6 +175,7 @@ function Conversation(props: {
       </header>
       {/* Reversed, so it stays at the newest line while a reply streams. */}
       <div
+        ref={viewportRef}
         className="flex min-h-0 flex-col-reverse overflow-y-auto"
         style={{ maxHeight: props.maxHeight }}
       >

@@ -2,6 +2,14 @@
 
 Press the microphone or `mod+shift+d` on web or desktop. **Stop** lets you review the draft. **Send** finishes and submits immediately. Escape discards. Browser recording needs HTTPS or localhost. Use desktop for remote HTTP hosts.
 
+## Send a voice message to a Feishu bot
+
+On the environment running the bot, open **Settings → Voice** and download **TinyASR** for bots. On mobile, open the environment’s voice model list. The download includes Chinese, English, Russian, and Ukrainian. It leaves your dictation model unchanged.
+
+Until the download finishes, the bot asks for text without retrieving the recording. Delete TinyASR to disable voice messages again. The bot never downloads additional models or falls back to another transcription service.
+
+When an allowed sender sends a Feishu voice message, the bot transcribes it on that host and acts on the text immediately. The bot keeps the transcript in the conversation and discards the audio. If transcription fails, the bot asks the sender to retry or send text.
+
 ## Choose where audio goes
 
 Open **Settings → Voice → Transcribe with** (**Transcribe on** on mobile).

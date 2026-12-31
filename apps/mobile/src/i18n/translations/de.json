@@ -8105,6 +8105,8 @@
   "7f879e9053679146": "Name (optional)",
   "f5b1b8a844c0bd76": "Endpunkt-URL",
   "49d25a72875dfca5": "Hub-URL",
+  "54cc409f4767ddae": [["name"], " löschen?"],
+  "61dcc4eb4e4ea337": "Das Modell konnte nicht gelöscht werden",
   "eb3fb9030c47ad09": "Agenten hier können dort dann Threads starten, ihnen Nachrichten senden und auf sie warten. Sie erscheint unter „Clients“ in „Freigabe & Zugriff“ dieses Rechners und kann dort widerrufen werden.",
   "0f50fb9f56cfb67d": "Erstelle auf einem Rechner einen Link: Einstellungen → Freigabe & Zugriff → Clients → Link erstellen, und füge dann seinen Code hier ein.",
   "2dda864ac26b7a41": ["Erstelle einen Link auf ", { "i": 1, "v": "v" }, ": Einstellungen → Freigabe & Zugriff → Clients → Link erstellen, und füge den Code dann hier ein."],

@@ -7911,6 +7911,8 @@
   "7f879e9053679146": "Nome (opcional)",
   "f5b1b8a844c0bd76": "URL do endpoint",
   "49d25a72875dfca5": "URL do hub",
+  "54cc409f4767ddae": ["Excluir ", ["name"], "?"],
+  "61dcc4eb4e4ea337": "Não foi possível excluir o modelo",
   "eb3fb9030c47ad09": "Os agentes daqui poderão então iniciar threads lá, enviar mensagens e aguardá-las. Ele aparece em Clientes em Compartilhamento e acesso daquela máquina, onde pode ser revogado.",
   "0f50fb9f56cfb67d": "Crie um link em uma máquina: Configurações → Compartilhamento e acesso → Clientes → Criar link e cole o código aqui.",
   "2dda864ac26b7a41": ["Crie um link em ", { "i": 1, "v": "v" }, ": Configurações → Compartilhamento → Clientes → Criar link e cole o código aqui."],

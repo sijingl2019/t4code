@@ -62,7 +62,7 @@ import {
 } from "./localBinaryProbe.ts";
 
 const DRIVER = ProviderDriverKind.make("antigravity");
-const DOWNLOAD_TIMEOUT = "45 minutes";
+const DOWNLOAD_TIMEOUT = "90 minutes";
 const DOWNLOAD_STALLED_RETRIES = 3;
 const isInterruptedTransfer = (error: unknown): error is HttpClientError.HttpClientError =>
   HttpClientError.isHttpClientError(error) &&

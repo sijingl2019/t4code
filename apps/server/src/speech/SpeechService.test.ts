@@ -12,6 +12,7 @@ import * as PlatformError from "effect/PlatformError";
 import { DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS } from "@t3tools/contracts/speech";
 import * as ServerSettings from "../serverSettings.ts";
 import * as SpeechCleanupTagger from "./cleanup/CleanupTagger.ts";
+import { botFiles, botModel } from "../bots/botSpeech.ts";
 import * as SpeechModelStore from "./SpeechModelStore.ts";
 import * as SpeechService from "./SpeechService.ts";
 import type { loadNativeSpeechModel } from "./native.ts";
@@ -91,6 +92,32 @@ const makeHarness = (initialModelId = PRIMARY_MODEL_ID) => {
   );
   return { native, loadNative, download, readyModels, layer };
 };
+
+it.effect(
+  "enables bot speech only after explicit installation and keeps dictation separate",
+  () => {
+    const { download, readyModels, layer } = makeHarness();
+    return Effect.gen(function* () {
+      const speech = yield* SpeechService.SpeechService;
+      const before = yield* speech.models(false);
+      expect(before.botModel?.state).toBe("downloadable");
+      expect(before.models.some((model) => model.id === botModel.id)).toBe(false);
+      expect(download).not.toHaveBeenCalled();
+      download.mockImplementation((file) =>
+        Effect.sync(() => {
+          readyModels.add(file.id);
+          return file.filename;
+        }),
+      );
+      const installed = yield* speech.downloadModel(botModel.id);
+      expect(download).toHaveBeenCalledTimes(botFiles.length);
+      expect(installed.botModel?.state).toBe("installed");
+      expect(installed.models.find((model) => model.active)?.id).toBe(PRIMARY_MODEL_ID);
+      expect((yield* speech.removeModel(botModel.id)).botModel?.state).toBe("downloadable");
+      expect(readyModels.has(PRIMARY_MODEL_ID)).toBe(true);
+    }).pipe(Effect.provide(layer));
+  },
+);
 
 const pcm = () => new Uint8Array(new Float32Array([0.25]).buffer);
 

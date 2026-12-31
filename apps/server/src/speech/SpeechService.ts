@@ -26,6 +26,7 @@ import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 
+import { botFiles, botModel, botReady } from "../bots/botSpeech.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import {
   makeSpeechTextCorrector,
@@ -155,7 +156,10 @@ const isSpeechError = Schema.is(
 );
 
 type LoadedModel = Awaited<ReturnType<typeof loadNativeSpeechModel>>;
-type SpeechModels = { readonly models: ReadonlyArray<EnvironmentSpeechModel> };
+type SpeechModels = {
+  readonly models: ReadonlyArray<EnvironmentSpeechModel>;
+  readonly botModel?: EnvironmentSpeechModel;
+};
 
 export type SpeechStream = {
   readonly feed: (
@@ -187,7 +191,10 @@ export class SpeechService extends Context.Service<
     readonly models: (includeBenchmarks: boolean) => Effect.Effect<SpeechModels, SpeechError>;
     readonly downloadModel: (
       modelId: string,
-    ) => Effect.Effect<Required<EnvironmentSpeechModelDownload>, SpeechError>;
+    ) => Effect.Effect<
+      EnvironmentSpeechModelDownload & { readonly cancelled: boolean },
+      SpeechError
+    >;
     readonly selectModel: (modelId: string) => Effect.Effect<SpeechModels, SpeechError>;
     readonly cancelDownload: (modelId: string) => Effect.Effect<SpeechModels, SpeechError>;
     readonly removeModel: (modelId: string) => Effect.Effect<SpeechModels, SpeechError>;
@@ -373,7 +380,8 @@ const make = Effect.gen(function* () {
   // Publish the reservation before forking: a cached transfer can finish before forkIn returns.
   const downloadFiber = Effect.fn("SpeechService.downloadFiber")(function* (modelId: string) {
     const definition = getSpeechModel(modelId);
-    if (!definition) return yield* new SpeechModelNotFoundError({ modelId });
+    if (!definition && modelId !== botModel.id)
+      return yield* new SpeechModelNotFoundError({ modelId });
     if (closing || (downloading ? downloading.modelId !== modelId : activeOperation))
       return yield* new SpeechBusyError({ operation: "model download" });
     if (downloading) return yield* Deferred.await(downloading.fiber);
@@ -384,23 +392,32 @@ const make = Effect.gen(function* () {
       fiber: Deferred.makeUnsafe<Fiber.Fiber<string, SpeechError>>(),
     };
     downloading = transfer;
-    const fiber = yield* store
-      .download(definition, {
+    let offset = 0;
+    const fetchFile = (file: SpeechModelStore.ModelFile) =>
+      store.download(file, {
         onProgress: (downloaded) => {
-          transfer.downloaded = downloaded;
+          transfer.downloaded = offset + downloaded;
           transfer.verifying = false;
         },
         onVerificationStart: () => {
           transfer.verifying = true;
         },
-      })
-      .pipe(
-        (modelDownload) =>
-          Effect.all([modelDownload, acquireSilenceModel("installation")], { concurrency: 2 }),
-        Effect.map(([modelPath]) => modelPath),
-        Effect.mapError((cause) => speechError("model download", cause)),
-        Effect.forkIn(scope),
-      );
+      });
+    const downloadFiles = definition
+      ? Effect.all([fetchFile(definition), acquireSilenceModel("installation")], {
+          concurrency: 2,
+        }).pipe(Effect.map(([path]) => path))
+      : Effect.gen(function* () {
+          for (const file of botFiles) {
+            yield* fetchFile(file);
+            offset += file.size;
+          }
+          return modelId;
+        });
+    const fiber = yield* downloadFiles.pipe(
+      Effect.mapError((cause) => speechError("model download", cause)),
+      Effect.forkIn(scope),
+    );
     fiber.addObserver(() => {
       if (downloading !== transfer) return;
       downloading = undefined;
@@ -630,7 +647,23 @@ const make = Effect.gen(function* () {
         ),
       { concurrency: "unbounded" },
     );
-    return { models };
+    const operation = downloading?.modelId === botModel.id ? downloading : undefined;
+    const installed = yield* botReady(store);
+    return {
+      models,
+      botModel: {
+        ...botModel,
+        active: installed,
+        state: operation
+          ? operation.verifying
+            ? "verifying"
+            : "downloading"
+          : installed
+            ? "installed"
+            : "downloadable",
+        ...(operation ? { downloaded: operation.downloaded } : {}),
+      },
+    };
   });
 
   const freshStatus = (operation: string) =>
@@ -1150,6 +1183,11 @@ const make = Effect.gen(function* () {
       exclusive(
         "model removal",
         Effect.gen(function* () {
+          if (modelId === botModel.id) {
+            return yield* Effect.forEach(botFiles, (file) => store.remove(file), {
+              discard: true,
+            }).pipe(Effect.mapError((cause) => speechError("model removal", cause)));
+          }
           const settings = yield* readSettings("model removal");
           const definition = getSpeechModel(modelId);
           if (!definition) return yield* new SpeechModelNotFoundError({ modelId });
